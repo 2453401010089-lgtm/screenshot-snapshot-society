@@ -15,6 +15,8 @@ import { Route as CollectionRouteImport } from './routes/collection'
 import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
+import { Route as ShopCompleteRouteImport } from './routes/shop.complete'
+import { Route as ShopInformationRouteImport } from './routes/shop.information'
 import { Route as ShopReviewRouteImport } from './routes/shop.review'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +49,16 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopCompleteRoute = ShopCompleteRouteImport.update({
+  id: '/complete',
+  path: '/complete',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopInformationRoute = ShopInformationRouteImport.update({
+  id: '/information',
+  path: '/information',
+  getParentRoute: () => ShopRoute,
+} as any)
 const ShopReviewRoute = ShopReviewRouteImport.update({
   id: '/review',
   path: '/review',
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/collection': typeof CollectionRoute
   '/our-story': typeof OurStoryRoute
   '/shop': typeof ShopRouteWithChildren
+  '/shop/complete': typeof ShopCompleteRoute
+  '/shop/information': typeof ShopInformationRoute
   '/shop/review': typeof ShopReviewRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -67,6 +81,8 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/collection': typeof CollectionRoute
   '/our-story': typeof OurStoryRoute
+  '/shop/complete': typeof ShopCompleteRoute
+  '/shop/information': typeof ShopInformationRoute
   '/shop/review': typeof ShopReviewRoute
   '/shop': typeof ShopIndexRoute
 }
@@ -77,6 +93,8 @@ export interface FileRoutesById {
   '/collection': typeof CollectionRoute
   '/our-story': typeof OurStoryRoute
   '/shop': typeof ShopRouteWithChildren
+  '/shop/complete': typeof ShopCompleteRoute
+  '/shop/information': typeof ShopInformationRoute
   '/shop/review': typeof ShopReviewRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -88,10 +106,20 @@ export interface FileRouteTypes {
     | '/collection'
     | '/our-story'
     | '/shop'
+    | '/shop/complete'
+    | '/shop/information'
     | '/shop/review'
     | '/shop/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/collection' | '/our-story' | '/shop/review' | '/shop'
+  to:
+    | '/'
+    | '/about'
+    | '/collection'
+    | '/our-story'
+    | '/shop/complete'
+    | '/shop/information'
+    | '/shop/review'
+    | '/shop'
   id:
     | '__root__'
     | '/'
@@ -99,6 +127,8 @@ export interface FileRouteTypes {
     | '/collection'
     | '/our-story'
     | '/shop'
+    | '/shop/complete'
+    | '/shop/information'
     | '/shop/review'
     | '/shop/'
   fileRoutesById: FileRoutesById
@@ -155,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopIndexRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/shop/complete': {
+      id: '/shop/complete'
+      path: '/complete'
+      fullPath: '/shop/complete'
+      preLoaderRoute: typeof ShopCompleteRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/shop/information': {
+      id: '/shop/information'
+      path: '/information'
+      fullPath: '/shop/information'
+      preLoaderRoute: typeof ShopInformationRouteImport
+      parentRoute: typeof ShopRoute
+    }
     '/shop/review': {
       id: '/shop/review'
       path: '/review'
@@ -166,11 +210,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface ShopRouteChildren {
+  ShopCompleteRoute: typeof ShopCompleteRoute
+  ShopInformationRoute: typeof ShopInformationRoute
   ShopReviewRoute: typeof ShopReviewRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
 
 const ShopRouteChildren: ShopRouteChildren = {
+  ShopCompleteRoute: ShopCompleteRoute,
+  ShopInformationRoute: ShopInformationRoute,
   ShopReviewRoute: ShopReviewRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
