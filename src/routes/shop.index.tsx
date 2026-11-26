@@ -24,7 +24,7 @@ import { useOrder } from "@/lib/order-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/shop/")({
-  validateSearch: (s: Record<string, unknown>): { line?: LineId } =>
+  validateSearch: (s: Record<string, unknown>): { line?: LineId | undefined } =>
     isLineId(s["line"]) ? { line: s["line"] } : {},
   head: () => ({
     meta: [
