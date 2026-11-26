@@ -10,6 +10,8 @@ export const customerSchema = z.object({
     .refine((v) => /^(0|\+84)\d{9,10}$/.test(phoneDigits(v)), "Số điện thoại chưa đúng định dạng"),
   email: z.string().trim().email("Email chưa đúng định dạng").max(120),
   address: z.string().trim().min(8, "Vui lòng nhập địa chỉ nhận hàng đầy đủ").max(240),
+  deliveryDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Vui lòng chọn ngày giao hàng"),
+  deliveryTime: z.string().trim().regex(/^\d{2}:\d{2}$/, "Vui lòng chọn giờ giao hàng"),
   cardMessage: z.string().trim().max(300, "Lời nhắn tối đa 300 ký tự"),
   qrLink: z.string().trim().max(300),
   note: z.string().trim().max(400, "Ghi chú tối đa 400 ký tự"),
@@ -22,6 +24,8 @@ export const EMPTY_CUSTOMER: CustomerInfo = {
   phone: "",
   email: "",
   address: "",
+  deliveryDate: "",
+  deliveryTime: "",
   cardMessage: "",
   qrLink: "",
   note: "",
@@ -44,6 +48,9 @@ export interface PlacedOrder {
   createdAt: string;
   selection: z.infer<typeof selectionSchema>;
   customer: CustomerInfo;
+  distanceKm: number;
+  subtotal: number;
+  shippingFee: number;
   total: number;
   emailStatus: EmailStatus;
 }
