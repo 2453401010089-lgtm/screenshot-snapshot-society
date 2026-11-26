@@ -138,7 +138,7 @@ export function GardenIntro({ onDone }: { onDone: () => void }) {
       {phase !== "idle" && <PetalBurst />}
 
       {/* Top bar */}
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-6 md:px-10">
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 md:px-10">
         <button
           type="button"
           onClick={toggleSound}
