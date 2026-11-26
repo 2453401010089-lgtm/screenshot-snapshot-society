@@ -28,7 +28,7 @@ export function SiteFooter() {
           <div>
             <p className="eyebrow text-dusty">CONTACT</p>
             <ul className="mt-6 space-y-4 text-sm text-ivory/80">
-              <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-coral" />24 Nguyễn Văn Tráng, Quận 1, TP. Hồ Chí Minh</li>
+              <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-coral" />49 Đinh Tiên Hoàng, Tân Định, TP. Hồ Chí Minh</li>
               <li className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-coral" /><a href="tel:0909123456">0909 123 456</a></li>
               <li className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-coral" /><a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a></li>
             </ul>
