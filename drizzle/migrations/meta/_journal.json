@@ -8,6 +8,13 @@
       "when": 1795724876788,
       "tag": "0000_create_orders_table",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795739735297,
+      "tag": "0001_delivery_integrity_and_geocode_cache",
+      "breakpoints": true
     }
   ]
 }

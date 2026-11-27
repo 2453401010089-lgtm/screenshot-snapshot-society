@@ -13,7 +13,8 @@ export interface ShippingQuote {
 }
 
 export const STORE_ADDRESS = "49 Đinh Tiên Hoàng, phường Tân Định, TP. Hồ Chí Minh";
-export const STORE_COORDS: Coords = { lat: 10.78971, lng: 106.69892 };
+// Until the owner supplies a verified pin, resolve the store address through the geocoder.
+export const VERIFIED_STORE_COORDS: Coords | null = null;
 
 export const FREE_SHIPPING_RADIUS_KM = 3;
 export const STANDARD_SHIPPING_FEE = 15000;
@@ -29,15 +30,18 @@ function toRad(deg: number): number {
   return (deg * Math.PI) / 180;
 }
 
-/** Straight-line distance in kilometers using the Haversine formula, rounded to 2 decimals. */
+/** Never round before applying the 3 km policy. */
 export function haversineDistanceKm(a: Coords, b: Coords): number {
+  for (const coords of [a, b]) {
+    if (!Number.isFinite(coords.lat) || !Number.isFinite(coords.lng) || Math.abs(coords.lat) > 90 || Math.abs(coords.lng) > 180) throw new Error("Invalid coordinates");
+  }
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
   const sinLat = Math.sin(dLat / 2);
   const sinLng = Math.sin(dLng / 2);
-  const h = sinLat * sinLat + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  const h = Math.min(1, Math.max(0, sinLat * sinLat + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng));
   const dist = 2 * EARTH_RADIUS_KM * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  return Math.round(dist * 100) / 100;
+  return dist;
 }
 
 /** Store shipping policy: ≤ 3 km is free, > 3 km is 15.000 VNĐ. */
@@ -53,7 +57,7 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
   const inBounds =
     coords.lat >= 10.35 && coords.lat <= 11.2 && coords.lng >= 106.35 && coords.lng <= 107.05;
   if (!inBounds) return false;
-  if (!label) return true;
+  if (!label) return false;
 
   const lower = label.toLowerCase();
   const hcmcKeywords = [
@@ -68,8 +72,7 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
   ];
   if (hcmcKeywords.some((k) => lower.includes(k))) return true;
 
-  // Core urban HCMC bounding box fallback when geocoder omits city name
-  return coords.lat >= 10.68 && coords.lat <= 10.9 && coords.lng >= 106.58 && coords.lng <= 106.82;
+  return false;
 }
 
 /** Returns current date (YYYY-MM-DD) and time (HH:mm) in Asia/Ho_Chi_Minh (UTC+7). */

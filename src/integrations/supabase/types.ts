@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      geocode_cache: {
+        Row: {
+          address_key: string
+          expires_at: string
+          result: Json
+        }
+        Insert: {
+          address_key: string
+          expires_at: string
+          result: Json
+        }
+        Update: {
+          address_key?: string
+          expires_at?: string
+          result?: Json
+        }
+        Relationships: []
+      }
+      geocode_rate_limit: {
+        Row: {
+          next_at: string
+          provider: string
+        }
+        Insert: {
+          next_at: string
+          provider: string
+        }
+        Update: {
+          next_at?: string
+          provider?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           card_message: string
@@ -32,11 +65,14 @@ export type Database = {
           note: string
           order_code: string
           packaging: string | null
+          precise_distance_km: number | null
           product_line: string
           product_variant: string
           qr_link: string
           qr_memory: boolean
           shipping_fee: number
+          store_lat: number | null
+          store_lng: number | null
           subtotal: number
           total: number
           with_message: boolean
@@ -58,11 +94,14 @@ export type Database = {
           note?: string
           order_code: string
           packaging?: string | null
+          precise_distance_km?: number | null
           product_line: string
           product_variant: string
           qr_link?: string
           qr_memory?: boolean
           shipping_fee: number
+          store_lat?: number | null
+          store_lng?: number | null
           subtotal: number
           total: number
           with_message?: boolean
@@ -84,11 +123,14 @@ export type Database = {
           note?: string
           order_code?: string
           packaging?: string | null
+          precise_distance_km?: number | null
           product_line?: string
           product_variant?: string
           qr_link?: string
           qr_memory?: boolean
           shipping_fee?: number
+          store_lat?: number | null
+          store_lng?: number | null
           subtotal?: number
           total?: number
           with_message?: boolean
@@ -100,7 +142,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_geocode_slot: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -1,7 +1,8 @@
 import type { OrderSummary } from "@/lib/catalog";
 import { formatVND } from "@/lib/catalog";
 
-export function OrderLines({ summary }: { summary: OrderSummary }) {
+export function OrderLines({ summary, shippingFee, subtotal = summary.total }: { summary: OrderSummary; shippingFee?: number | null; subtotal?: number }) {
+  const includeShipping = shippingFee !== undefined;
   return (
     <div>
       <ul className="divide-y divide-border border-y border-border">
@@ -15,10 +16,14 @@ export function OrderLines({ summary }: { summary: OrderSummary }) {
           </li>
         ))}
       </ul>
+      {includeShipping && <dl className="space-y-3 border-b border-border py-5 text-sm">
+        <div className="flex justify-between gap-4"><dt className="eyebrow text-muted-foreground">SUBTOTAL</dt><dd>{formatVND(subtotal)}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="eyebrow text-muted-foreground">SHIPPING FEE</dt><dd data-testid="shipping-fee">{shippingFee === null ? "Chưa xác định" : shippingFee === 0 ? "FREE SHIPPING" : formatVND(shippingFee ?? 0)}</dd></div>
+      </dl>}
       <div className="flex items-baseline justify-between pt-6">
         <p className="eyebrow text-muted-foreground">TOTAL</p>
-        <p className="font-display text-4xl text-burgundy" data-testid="order-total">
-          {formatVND(summary.total)}
+        <p className="font-display text-3xl text-burgundy sm:text-4xl" data-testid="order-total">
+          {shippingFee === null ? "Chưa xác định" : formatVND(subtotal + (shippingFee ?? 0))}
         </p>
       </div>
     </div>

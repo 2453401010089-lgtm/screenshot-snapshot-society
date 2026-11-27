@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep delivery rules in a client-safe pure module and geocoding in a server-only helper; validate scheduling and recompute shipping before every order insert to prevent client-side price tampering.
+- Guest checkout writes only through a validated server function using the privileged client; orders and geocoding caches have no public read/write policies to keep customer information private.
+- Accept only geocoder house-number/street matches with verified city metadata; cache results and globally gate Nominatim requests through PostgreSQL to respect its one-request-per-second policy.

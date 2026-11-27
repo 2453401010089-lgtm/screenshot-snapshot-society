@@ -6,3 +6,7 @@
 - [x] Shop: chọn sản phẩm → Review → Customer Info → Order Completed (giá tự tính, giữ dữ liệu)
 - [ ] Email xác nhận gửi thật về email khách (đang chờ kết nối tên miền gửi email)
 - [x] Tests giá, head meta, build OK
+- [ ] Lịch giao bắt buộc 08:00–21:00, kiểm tra thời điểm đã qua, giao diện di động
+- [ ] Tính phí Haversine, kiểm tra địa chỉ, lưu phí và lịch giao vào đơn hàng
+- [ ] Xác minh tọa độ số 49 Đinh Tiên Hoàng (chờ liên kết ghim cửa hàng)
+- [ ] Kiểm thử giao hàng, tổng tiền và lưu đơn thực tế

@@ -1,11 +1,14 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { OrderLines } from "@/components/shop/OrderLines";
+import { DeliverySchedule } from "@/components/shop/DeliverySchedule";
+import { Button } from "@/components/ui/button";
+import { formatDistanceKm, validateDeliverySchedule, type ShippingQuote } from "@/lib/delivery";
 import { computeOrder } from "@/lib/catalog";
-import { submitOrder } from "@/lib/order.functions";
+import { calculateShipping, submitOrder } from "@/lib/order.functions";
 import { customerSchema, type CustomerInfo } from "@/lib/order-schema";
 import { useOrder } from "@/lib/order-store";
 
@@ -29,15 +32,35 @@ function InformationStep() {
   const navigate = useNavigate();
   const { selection, customer, setCustomer, completeOrder } = useOrder();
   const placeOrder = useServerFn(submitOrder);
+  const getShipping = useServerFn(calculateShipping);
   const summary = computeOrder(selection);
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [shipping, setShipping] = useState<{ address: string; quote: ShippingQuote | null; error: string | null; loading: boolean }>({ address: "", quote: null, error: null, loading: false });
+  const [retry, setRetry] = useState(0);
+  const shippingCurrent = shipping.address === customer.address;
+  const quote = shippingCurrent ? shipping.quote : null;
+  useEffect(() => {
+    let active = true;
+    const address = customer.address;
+    setShipping({ address, quote: null, error: null, loading: address.trim().length >= 8 });
+    if (address.trim().length < 8) return;
+    const timer = setTimeout(async () => {
+      try {
+        const result = await getShipping({ data: { address } });
+        if (active) setShipping({ address, quote: result.ok ? result.quote : null, error: result.ok ? null : result.error, loading: false });
+      } catch {
+        if (active) setShipping({ address, quote: null, error: "Chưa thể kiểm tra địa chỉ. Vui lòng thử lại.", loading: false });
+      }
+    }, 1100);
+    return () => { active = false; clearTimeout(timer); };
+  }, [customer.address, getShipping, retry]);
 
   const setField = (key: keyof CustomerInfo, value: string) => {
     setCustomer({ ...customer, [key]: value });
-    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    if (errors[key]) setErrors((e) => { const next = { ...e }; delete next[key]; return next; });
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -54,6 +77,9 @@ function InformationStep() {
       return;
     }
 
+    const schedule = validateDeliverySchedule(parsed.data.deliveryDate, parsed.data.deliveryTime);
+    if (!schedule.ok) { setErrors({ [schedule.field]: schedule.message }); return; }
+    if (!quote) { setSubmitError("Vui lòng chờ xác định địa chỉ và phí giao hàng trước khi hoàn tất đơn."); return; }
     setSubmitting(true);
     try {
       const order = await placeOrder({ data: { selection, customer: parsed.data } });
@@ -122,6 +148,12 @@ function InformationStep() {
           />
         </div>
 
+        <div aria-live="polite" className="mt-3 text-xs leading-6 text-muted-foreground">
+          {shippingCurrent && shipping.loading ? <p className="flex items-center gap-2"><Loader2 className="h-3 w-3 animate-spin" />Đang kiểm tra địa chỉ và phí giao hàng…</p> : quote ? <><p className="text-burgundy">{formatDistanceKm(quote.distanceKm)} · {quote.shippingFee === 0 ? "Miễn phí giao hoa" : "Phí giao hoa 15.000 VNĐ"}</p><p>{quote.normalizedAddress}</p></> : shippingCurrent && shipping.error ? <><p role="alert" className="text-destructive">{shipping.error}</p><Button type="button" variant="link" className="px-0" onClick={() => setRetry((r) => r + 1)}>RETRY</Button></> : <p>Chỉ giao trong khu vực TP. Hồ Chí Minh được hỗ trợ.</p>}
+          <p className="mt-1">Dữ liệu bản đồ © OpenStreetMap contributors.</p>
+        </div>
+        <DeliverySchedule date={customer.deliveryDate} time={customer.deliveryTime} onDate={(v) => setField("deliveryDate", v)} onTime={(v) => setField("deliveryTime", v)} dateError={errors.deliveryDate} timeError={errors.deliveryTime} />
+
         <div className="mt-8">
           <label htmlFor="cardMessage" className="eyebrow block text-[0.62rem] text-muted-foreground">
             Lời nhắn trên thiệp (không bắt buộc)
@@ -177,7 +209,7 @@ function InformationStep() {
           <Link to="/shop/review" className="btn-line">
             <ArrowLeft className="h-4 w-4" /> BACK
           </Link>
-          <button type="submit" disabled={submitting} className="btn-bloom">
+          <Button type="submit" disabled={submitting} className="btn-bloom h-auto rounded-none">
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" /> PROCESSING
@@ -187,7 +219,7 @@ function InformationStep() {
                 COMPLETE ORDER <ArrowRight className="h-4 w-4" />
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -203,7 +235,7 @@ function InformationStep() {
             </div>
           </div>
           <div className="mt-6">
-            <OrderLines summary={summary} />
+            <OrderLines summary={summary} shippingFee={quote?.shippingFee ?? null} />
           </div>
         </div>
       </aside>
