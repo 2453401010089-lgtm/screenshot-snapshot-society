@@ -1,184 +1,72 @@
-import {
-  STORE_COORDS,
-  calculateShippingFee,
-  haversineDistanceKm,
-  isWithinHcmc,
-  type ShippingQuote,
-} from "./delivery";
+import { z } from "zod";
+import { STORE_ADDRESS, VERIFIED_STORE_COORDS, calculateShippingFee, haversineDistanceKm, isWithinHcmc, type Coords, type ShippingQuote } from "./delivery";
 
-export type GeocodeResult =
-  | { ok: true; quote: ShippingQuote }
-  | { ok: false; error: string };
+export type GeocodeResult = { ok: true; quote: ShippingQuote & { storeLat: number; storeLng: number } } | { ok: false; error: string };
+const hitSchema = z.object({ lat: z.string(), lon: z.string(), display_name: z.string(), address: z.object({ house_number: z.string().optional(), road: z.string().optional(), city: z.string().optional(), state: z.string().optional(), country_code: z.string().optional(), "ISO3166-2-lvl4": z.string().optional() }) });
+const resolvedSchema = z.object({ lat: z.number(), lng: z.number(), label: z.string() });
+type Resolved = z.infer<typeof resolvedSchema>;
+const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-interface NominatimHit {
-  lat: string;
-  lon: string;
-  display_name?: string;
-}
-
-interface PhotonResponse {
-  features?: Array<{
-    geometry?: { coordinates?: [number, number] };
-    properties?: {
-      name?: string;
-      street?: string;
-      housenumber?: string;
-      district?: string;
-      city?: string;
-      state?: string;
-      country?: string;
-    };
-  }>;
-}
-
-async function searchNominatim(query: string): Promise<NominatimHit[]> {
+/** Resolve only a matching numbered address, never a street or city centroid. */
+export async function resolveAddress(address: string): Promise<Resolved | null> {
+  const house = /^\s*(\d+[a-zA-Z]?(?:[\/\-]\d+[a-zA-Z]?)*)(?:\s|,)/.exec(address)?.[1];
+  if (!house) return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const key = `nominatim-v3:${normalize(address)}`;
+  const { data: cached } = await supabaseAdmin.from("geocode_cache").select("result").eq("address_key", key).gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (cached) {
+    const parsed = resolvedSchema.safeParse(cached.result);
+    if (parsed.success) return parsed.data;
+    if (typeof cached.result === "object" && cached.result !== null && !Array.isArray(cached.result) && cached.result["found"] === false) return null;
+  }
+  let claimed = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: slot, error: slotError } = await supabaseAdmin.rpc("claim_geocode_slot");
+    if (slotError) throw new Error("Bản đồ đang bận. Vui lòng thử lại sau vài giây.");
+    if (slot) { claimed = true; break; }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1100));
+  }
+  if (!claimed) throw new Error("Bản đồ đang bận. Vui lòng thử lại sau vài giây.");
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");
   url.searchParams.set("countrycodes", "vn");
   url.searchParams.set("limit", "5");
+  // Nominatim does not reliably understand Vietnamese administrative abbreviations.
+  const query = address.replace(/(?:TP\.?\s*Hồ Chí Minh|TP\.?\s*HCM|TPHCM)/gi, "Thành phố Hồ Chí Minh");
   url.searchParams.set("q", query);
-
-  const res = await fetch(url.toString(), {
-    headers: {
-      "User-Agent": "MadeToBloom/1.0 (https://screenshot-snapshot-society.lovable.app)",
-      "Accept-Language": "vi,en;q=0.8",
-    },
-    redirect: "manual",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as unknown;
-  return Array.isArray(data) ? (data as NominatimHit[]) : [];
-}
-
-async function searchPhoton(query: string): Promise<Array<{ lat: number; lng: number; label: string }>> {
-  const url = new URL("https://photon.komoot.io/api/");
-  url.searchParams.set("q", query);
-  url.searchParams.set("lat", String(STORE_COORDS.lat));
-  url.searchParams.set("lon", String(STORE_COORDS.lng));
-  url.searchParams.set("limit", "5");
-
-  const res = await fetch(url.toString(), {
-    headers: { "User-Agent": "MadeToBloom/1.0" },
-    redirect: "manual",
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as PhotonResponse;
-  const out: Array<{ lat: number; lng: number; label: string }> = [];
-  for (const f of data.features ?? []) {
-    const coords = f.geometry?.coordinates;
-    if (!coords || coords.length < 2) continue;
-    const [lng, lat] = coords;
-    const p = f.properties ?? {};
-    const label = [p.housenumber, p.street, p.name, p.district, p.city, p.state, p.country]
-      .filter(Boolean)
-      .join(", ");
-    out.push({ lat, lng, label });
+  const response = await fetch(url, { headers: { "User-Agent": "MadeToBloom/1.0 (https://screenshot-snapshot-society.lovable.app)", "Accept-Language": "vi,en;q=0.8" }, signal: AbortSignal.timeout(10000), redirect: "manual" });
+  if (!response.ok) throw new Error("Dịch vụ bản đồ tạm thời không phản hồi. Vui lòng thử lại.");
+  const raw: unknown = await response.json();
+  const parsed = z.array(hitSchema).safeParse(raw);
+  if (!parsed.success) throw new Error("Dịch vụ bản đồ trả về kết quả không hợp lệ. Vui lòng thử lại.");
+  let result: Resolved | null = null;
+  for (const hit of parsed.data) {
+    const a = hit.address;
+    const coords = { lat: Number(hit.lat), lng: Number(hit.lon) };
+    const city = a.city ?? a.state ?? "";
+    if (a.country_code !== "vn" || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) continue;
+    if (!isWithinHcmc(coords, city) || (a["ISO3166-2-lvl4"] && a["ISO3166-2-lvl4"] !== "VN-SG")) continue;
+    if (!a.house_number || normalize(a.house_number) !== normalize(house) || !a.road) continue;
+    if (!normalize(address).includes(normalize(a.road))) continue;
+    result = { ...coords, label: hit.display_name };
+    break;
   }
-  return out;
-}
-
-function pickBestHit(
-  candidates: Array<{ lat: number; lng: number; label: string }>,
-): { hit: { lat: number; lng: number; label: string } | null; hadOutsideHcmc: boolean } {
-  let hadOutsideHcmc = false;
-  for (const c of candidates) {
-    if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
-    if (isWithinHcmc({ lat: c.lat, lng: c.lng }, c.label)) {
-      return { hit: c, hadOutsideHcmc: false };
-    }
-    hadOutsideHcmc = true;
-  }
-  return { hit: null, hadOutsideHcmc };
+  const { error } = await supabaseAdmin.from("geocode_cache").upsert({ address_key: key, result: result ?? { found: false }, expires_at: new Date(Date.now() + (result ? 7 * 86400000 : 60000)).toISOString() });
+  if (error) console.error("Geocode cache write failed", error.code);
+  return result;
 }
 
 export async function geocodeHcmcAddress(rawAddress: string): Promise<GeocodeResult> {
-  const address = rawAddress.trim();
-  if (address.length < 6) {
-    return {
-      ok: false,
-      error: "Vui lòng nhập địa chỉ nhận hàng đầy đủ (số nhà, tên đường, phường/quận tại TP. Hồ Chí Minh).",
-    };
-  }
-
-  const lower = address.toLowerCase();
-  const mentionsHcmc =
-    lower.includes("hồ chí minh") ||
-    lower.includes("ho chi minh") ||
-    lower.includes("tp.hcm") ||
-    lower.includes("tphcm") ||
-    lower.includes("sài gòn") ||
-    lower.includes("saigon");
-
-  const queries = mentionsHcmc ? [address] : [address, `${address}, TP. Hồ Chí Minh, Việt Nam`];
-  let hadOutsideHcmc = false;
-
-  for (const q of queries) {
-    try {
-      const hits = await searchNominatim(q);
-      const parsed = hits.map((h) => ({
-        lat: Number(h.lat),
-        lng: Number(h.lon),
-        label: h.display_name ?? address,
-      }));
-      const res = pickBestHit(parsed);
-      if (res.hit) {
-        const distanceKm = haversineDistanceKm(STORE_COORDS, { lat: res.hit.lat, lng: res.hit.lng });
-        const shippingFee = calculateShippingFee(distanceKm);
-        return {
-          ok: true,
-          quote: {
-            normalizedAddress: res.hit.label,
-            lat: res.hit.lat,
-            lng: res.hit.lng,
-            distanceKm,
-            shippingFee,
-            isFree: shippingFee === 0,
-          },
-        };
-      }
-      if (res.hadOutsideHcmc) hadOutsideHcmc = true;
-    } catch {
-      // fall through to backup geocoder
-    }
-  }
-
-  // Backup free OSM geocoder (Photon)
   try {
-    const photonQuery = mentionsHcmc ? address : `${address}, Ho Chi Minh City, Vietnam`;
-    const photonHits = await searchPhoton(photonQuery);
-    const res = pickBestHit(photonHits);
-    if (res.hit) {
-      const distanceKm = haversineDistanceKm(STORE_COORDS, { lat: res.hit.lat, lng: res.hit.lng });
-      const shippingFee = calculateShippingFee(distanceKm);
-      return {
-        ok: true,
-        quote: {
-          normalizedAddress: res.hit.label || address,
-          lat: res.hit.lat,
-          lng: res.hit.lng,
-          distanceKm,
-          shippingFee,
-          isFree: shippingFee === 0,
-        },
-      };
-    }
-    if (res.hadOutsideHcmc) hadOutsideHcmc = true;
-  } catch {
-    // ignore and return error below
+    const destination = await resolveAddress(rawAddress.trim());
+    if (!destination) return { ok: false, error: "Không xác định được số nhà và tên đường trong khu vực TP. Hồ Chí Minh được hỗ trợ. Vui lòng kiểm tra lại địa chỉ." };
+    const store: Coords | null = VERIFIED_STORE_COORDS ?? await resolveAddress(STORE_ADDRESS);
+    if (!store) return { ok: false, error: "Cửa hàng đang xác minh vị trí trên bản đồ nên chưa thể tính phí giao hoa. Vui lòng liên hệ cửa hàng; đơn chưa được tạo." };
+    const distanceKm = haversineDistanceKm(store, destination);
+    const shippingFee = calculateShippingFee(distanceKm);
+    return { ok: true, quote: { normalizedAddress: destination.label, lat: destination.lat, lng: destination.lng, storeLat: store.lat, storeLng: store.lng, distanceKm, shippingFee, isFree: shippingFee === 0 } };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error && error.message.startsWith("Bản đồ") ? error.message : "Chưa thể xác định tọa độ và phí giao hàng. Vui lòng thử lại; phí chưa được xác nhận." };
   }
-
-  if (hadOutsideHcmc) {
-    return {
-      ok: false,
-      error:
-        "Địa chỉ này nằm ngoài khu vực giao hàng TP. Hồ Chí Minh của MADE TO BLOOM. Vui lòng kiểm tra lại địa chỉ.",
-    };
-  }
-
-  return {
-    ok: false,
-    error:
-      "Không thể xác định tọa độ địa chỉ giao hàng. Vui lòng kiểm tra lại số nhà, tên đường và phường/quận tại TP. Hồ Chí Minh.",
-  };
 }

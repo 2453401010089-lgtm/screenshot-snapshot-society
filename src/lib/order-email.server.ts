@@ -10,6 +10,10 @@ export async function sendOrderConfirmation(_args: {
   orderCode: string;
   summary: OrderSummary;
   customer: CustomerInfo;
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  distanceKm: number;
 }): Promise<EmailStatus> {
   return "not_configured";
 }

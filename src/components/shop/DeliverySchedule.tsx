@@ -40,7 +40,7 @@ export function DeliverySchedule({ date, time, onDate, onTime, dateError, timeEr
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-0">
-              <Calendar mode="single" locale={vi} selected={selected} defaultMonth={selected} disabled={(day) => !today || format(day, "yyyy-MM-dd") < today || (format(day, "yyyy-MM-dd") === today && minimumTime > "21:00")} onSelect={(day) => { if (day) { onDate(format(day, "yyyy-MM-dd")); setOpen(false); } }} className="pointer-events-auto" />
+              <Calendar mode="single" locale={vi} selected={selected} {...(selected ? { defaultMonth: selected } : {})} disabled={(day) => !today || format(day, "yyyy-MM-dd") < today || (format(day, "yyyy-MM-dd") === today && minimumTime > "21:00")} onSelect={(day) => { if (day) { onDate(format(day, "yyyy-MM-dd")); setOpen(false); } }} className="pointer-events-auto" />
             </PopoverContent>
           </Popover>
           {dateError && <p role="alert" className="mt-2 text-xs text-destructive">{dateError}</p>}

@@ -4,6 +4,7 @@ import { Check, Info } from "lucide-react";
 import { FallingPetals } from "@/components/brand/Petals";
 import { OrderLines } from "@/components/shop/OrderLines";
 import { computeOrder } from "@/lib/catalog";
+import { formatDateVi, formatDistanceKm } from "@/lib/delivery";
 import { useOrder } from "@/lib/order-store";
 
 export const Route = createFileRoute("/shop/complete")({
@@ -84,7 +85,7 @@ function CompleteStep() {
               {summary.packagingLabel ? ` · ${summary.packagingLabel}` : ""}
             </p>
             <div className="mt-6">
-              <OrderLines summary={summary} />
+              <OrderLines summary={summary} subtotal={lastOrder.subtotal ?? summary.total} {...(typeof lastOrder.shippingFee === "number" ? { shippingFee: lastOrder.shippingFee } : {})} />
             </div>
           </div>
         </div>
@@ -100,6 +101,9 @@ function CompleteStep() {
             <dd className="text-ink">{customer.email}</dd>
             <dt className="text-muted-foreground">Địa chỉ nhận hàng</dt>
             <dd className="text-ink">{customer.address}</dd>
+            {customer.deliveryDate && <><dt className="text-muted-foreground">Ngày giao hoa</dt><dd className="text-ink">{formatDateVi(customer.deliveryDate)}</dd></>}
+            {customer.deliveryTime && <><dt className="text-muted-foreground">Giờ giao hoa</dt><dd className="text-ink">{customer.deliveryTime} (giờ Việt Nam, chờ cửa hàng xác nhận)</dd></>}
+            {typeof lastOrder.distanceKm === "number" && <><dt className="text-muted-foreground">Khoảng cách đường thẳng</dt><dd className="text-ink">{formatDistanceKm(lastOrder.distanceKm)}</dd></>}
             {customer.cardMessage && (
               <>
                 <dt className="text-muted-foreground">Lời nhắn trên thiệp</dt>

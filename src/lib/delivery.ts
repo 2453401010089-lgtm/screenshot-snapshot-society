@@ -13,8 +13,8 @@ export interface ShippingQuote {
 }
 
 export const STORE_ADDRESS = "49 Đinh Tiên Hoàng, phường Tân Định, TP. Hồ Chí Minh";
-// Until the owner supplies a verified pin, resolve the store address through the geocoder.
-export const VERIFIED_STORE_COORDS: Coords | null = null;
+// Verified from the owner's Google Maps pin: https://maps.app.goo.gl/McSi9ufvFyrCsYfx5
+export const VERIFIED_STORE_COORDS: Coords | null = { lat: 10.7890552, lng: 106.6987761 };
 
 export const FREE_SHIPPING_RADIUS_KM = 3;
 export const STANDARD_SHIPPING_FEE = 15000;

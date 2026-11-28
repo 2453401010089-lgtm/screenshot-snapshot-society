@@ -82,8 +82,9 @@ function InformationStep() {
     if (!quote) { setSubmitError("Vui lòng chờ xác định địa chỉ và phí giao hàng trước khi hoàn tất đơn."); return; }
     setSubmitting(true);
     try {
-      const order = await placeOrder({ data: { selection, customer: parsed.data } });
-      completeOrder(order);
+      const result = await placeOrder({ data: { selection, customer: parsed.data, expectedShippingFee: quote.shippingFee } });
+      if (!result.ok) { setSubmitError(result.error); setRetry((r) => r + 1); return; }
+      completeOrder(result.order);
       await navigate({ to: "/shop/complete" });
     } catch {
       setSubmitError("Chưa thể gửi đơn hàng lúc này. Bạn vui lòng thử lại.");
