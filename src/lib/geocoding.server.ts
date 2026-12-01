@@ -5,14 +5,14 @@ export type GeocodeResult = { ok: true; quote: ShippingQuote & { storeLat: numbe
 const hitSchema = z.object({ lat: z.string(), lon: z.string(), display_name: z.string(), address: z.object({ house_number: z.string().optional(), road: z.string().optional(), city: z.string().optional(), state: z.string().optional(), country_code: z.string().optional(), "ISO3166-2-lvl4": z.string().optional() }) });
 const resolvedSchema = z.object({ lat: z.number(), lng: z.number(), label: z.string() });
 type Resolved = z.infer<typeof resolvedSchema>;
-const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]/g, "");
 
 /** Resolve only a matching numbered address, never a street or city centroid. */
 export async function resolveAddress(address: string): Promise<Resolved | null> {
   const house = /^\s*(\d+[a-zA-Z]?(?:[\/\-]\d+[a-zA-Z]?)*)(?:\s|,)/.exec(address)?.[1];
   if (!house) return null;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const key = `nominatim-v3:${normalize(address)}`;
+  const key = `nominatim-v4:${normalize(address)}`;
   const { data: cached } = await supabaseAdmin.from("geocode_cache").select("result").eq("address_key", key).gt("expires_at", new Date().toISOString()).maybeSingle();
   if (cached) {
     const parsed = resolvedSchema.safeParse(cached.result);
@@ -48,7 +48,8 @@ export async function resolveAddress(address: string): Promise<Resolved | null> 
     if (a.country_code !== "vn" || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) continue;
     if (!isWithinHcmc(coords, city) || (a["ISO3166-2-lvl4"] && a["ISO3166-2-lvl4"] !== "VN-SG")) continue;
     if (!a.house_number || normalize(a.house_number) !== normalize(house) || !a.road) continue;
-    if (!normalize(address).includes(normalize(a.road))) continue;
+    const road = a.road.replace(/^(?:đường|duong|street)\s+/i, "");
+    if (!normalize(address).includes(normalize(road))) continue;
     result = { ...coords, label: hit.display_name };
     break;
   }
