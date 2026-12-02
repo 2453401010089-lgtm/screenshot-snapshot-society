@@ -18,17 +18,18 @@ export type Database = {
         Row: {
           address_key: string
           expires_at: string
-          result: Json
+          result: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           address_key: string
           expires_at: string
-          result: Json
+          result: NonNullable<Json>
         }
         Update: {
           address_key?: string
           expires_at?: string
-          result?: Json
+          result?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -37,6 +38,7 @@ export type Database = {
           next_at: string
           provider: string
         }
+        ComputedFields: never
         Insert: {
           next_at: string
           provider: string
@@ -49,6 +51,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          address_detail: string
           card_message: string
           created_at: string
           customer_email: string
@@ -62,6 +65,10 @@ export type Database = {
           distance_km: number
           email_status: string
           id: string
+          idempotency_key: string | null
+          items: NonNullable<Json>
+          lookup_token: string | null
+          message_font: string
           note: string
           order_code: string
           packaging: string | null
@@ -71,13 +78,16 @@ export type Database = {
           qr_link: string
           qr_memory: boolean
           shipping_fee: number
+          status: string
           store_lat: number | null
           store_lng: number | null
           subtotal: number
           total: number
           with_message: boolean
         }
+        ComputedFields: never
         Insert: {
+          address_detail?: string
           card_message?: string
           created_at?: string
           customer_email: string
@@ -91,6 +101,10 @@ export type Database = {
           distance_km: number
           email_status?: string
           id?: string
+          idempotency_key?: string | null
+          items?: NonNullable<Json>
+          lookup_token?: string | null
+          message_font?: string
           note?: string
           order_code: string
           packaging?: string | null
@@ -100,6 +114,7 @@ export type Database = {
           qr_link?: string
           qr_memory?: boolean
           shipping_fee: number
+          status?: string
           store_lat?: number | null
           store_lng?: number | null
           subtotal: number
@@ -107,6 +122,7 @@ export type Database = {
           with_message?: boolean
         }
         Update: {
+          address_detail?: string
           card_message?: string
           created_at?: string
           customer_email?: string
@@ -120,6 +136,10 @@ export type Database = {
           distance_km?: number
           email_status?: string
           id?: string
+          idempotency_key?: string | null
+          items?: NonNullable<Json>
+          lookup_token?: string | null
+          message_font?: string
           note?: string
           order_code?: string
           packaging?: string | null
@@ -129,6 +149,7 @@ export type Database = {
           qr_link?: string
           qr_memory?: boolean
           shipping_fee?: number
+          status?: string
           store_lat?: number | null
           store_lng?: number | null
           subtotal?: number
@@ -142,7 +163,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_geocode_slot: { Args: never; Returns: boolean }
+      claim_geocode_slot: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

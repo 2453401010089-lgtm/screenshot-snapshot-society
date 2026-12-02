@@ -38,9 +38,30 @@ export type PackagingId = "bag" | "round" | "rect";
 export type FlowerId = "lily" | "rose" | "tulip" | "sunflower" | "hydrangea";
 export type CardDesignId = "rose-whisper" | "velvet-letter" | "meadow-note" | "coral-sun";
 export type SignatureId = "velvet-hour" | "coral-reverie" | "ivory-muse";
+export type MessageFontId = "dancing-script" | "pacifico" | "charm";
 
 export const QR_MEMORY_PRICE = 35000;
 export const CARD_PRICE = 239000;
+export const PERSONAL_MESSAGE_MAX_LENGTH = 100;
+
+export const MESSAGE_FONTS: Record<MessageFontId, { label: string; cssFamily: string; sample: string }> = {
+  "dancing-script": {
+    label: "Nét viết mềm mại",
+    cssFamily: "'Dancing Script', cursive",
+    sample: "Gửi bạn một chút dịu dàng hôm nay.",
+  },
+  pacifico: {
+    label: "Nét cọ lãng mạn",
+    cssFamily: "'Pacifico', cursive",
+    sample: "Cảm ơn vì đã luôn ở bên cạnh.",
+  },
+  charm: {
+    label: "Nét thư pháp thanh lịch",
+    cssFamily: "'Charm', cursive",
+    sample: "Chúc những điều đẹp nhất sẽ nở rộ.",
+  },
+};
+export const MESSAGE_FONT_ORDER: MessageFontId[] = ["dancing-script", "pacifico", "charm"];
 
 export const PACKAGING: Record<PackagingId, { label: string; note: string }> = {
   bag: { label: "Túi mica có quai", note: "Nhẹ nhàng, dễ cầm tay" },
@@ -61,9 +82,9 @@ export const LINES: Record<
 > = {
   card: {
     name: "BLOOM CARD",
-    tagline: "Một tấm thiệp, một nhành hoa ép khô",
+    tagline: "Một tấm thiệp hoa thiết kế sẵn",
     description:
-      "Thiệp giấy cotton với hoa ép khô thật, được thiết kế sẵn theo từng mẫu. Bạn chỉ cần chọn mẫu thiệp phù hợp với cảm xúc mình muốn gửi.",
+      "Thiệp hoa được thiết kế sẵn theo từng mẫu riêng của MADE TO BLOOM. Bạn chỉ cần chọn mẫu thiệp phù hợp với cảm xúc mình muốn gửi.",
     cover: collectionCard,
     fromPrice: CARD_PRICE,
   },
@@ -100,7 +121,7 @@ export const CARD_DESIGNS: Record<CardDesignId, { name: string; mood: string; im
   },
   "meadow-note": {
     name: "MEADOW NOTE",
-    mood: "Hoa đồng nội ép khô, trong trẻo như một buổi sáng sớm.",
+    mood: "Sắc hoa đồng nội nhẹ nhàng, trong trẻo như một buổi sáng sớm.",
     image: cardMeadow,
   },
   "coral-sun": {
@@ -233,7 +254,7 @@ export function computeOrder(sel: Selection): OrderSummary {
     variantLabel = "Mẫu thiệp";
     variantValue = d.name;
     image = d.image;
-    items.push({ label: `${LINES.card.name} · ${d.name}`, detail: "Thiệp hoa ép khô", price: base });
+    items.push({ label: `${LINES.card.name} · ${d.name}`, detail: "Thiệp hoa thiết kế sẵn", price: base });
   } else if (sel.line === "single") {
     const f = FLOWERS[sel.flower];
     productName = LINES.single.name;
@@ -261,14 +282,26 @@ export function computeOrder(sel: Selection): OrderSummary {
   }
 
   if (sel.withMessage) {
-    items.push({ label: "Viết lời nhắn trên thiệp", detail: "Dịch vụ đi kèm", price: 0 });
+    items.push({ label: "PERSONAL MESSAGE", detail: "Viết lời nhắn bằng bút trắng", price: 0 });
   }
   if (sel.qrMemory) {
-    items.push({ label: "QR Memory", detail: "Mã QR dẫn đến video hoặc lời nhắn thoại", price: QR_MEMORY_PRICE });
+    items.push({ label: "QR MEMORY", detail: "Mã QR gắn kèm sản phẩm", price: QR_MEMORY_PRICE });
   }
 
   const total = items.reduce((sum, i) => sum + i.price, 0);
   return { productName, variantLabel, variantValue, packagingLabel, image, items, total };
+}
+
+export interface CartItemInput {
+  selection: Selection;
+  quantity: number;
+}
+
+export function computeCartSubtotal(cartItems: CartItemInput[]): number {
+  return cartItems.reduce((sum, item) => {
+    const qty = Math.max(1, Math.floor(item.quantity));
+    return sum + computeOrder(item.selection).total * qty;
+  }, 0);
 }
 
 export function formatVND(n: number): string {

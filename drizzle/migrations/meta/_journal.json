@@ -15,6 +15,13 @@
       "when": 1795739735297,
       "tag": "0001_delivery_integrity_and_geocode_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796170043003,
+      "tag": "0002_upgrade_orders_stage1",
+      "breakpoints": true
     }
   ]
 }

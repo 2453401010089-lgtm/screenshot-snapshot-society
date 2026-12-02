@@ -1,0 +1,164 @@
+import { HCMC_BOUNDS, isWithinHcmc } from "./delivery";
+
+export interface AddressSuggestion {
+  id: string;
+  name: string;
+  fullAddress: string;
+  lat: number;
+  lng: number;
+  hasHouseNumber: boolean;
+  inSupportedArea: boolean;
+  source: "photon" | "nominatim";
+}
+
+interface PhotonProperties {
+  osm_id?: number;
+  osm_type?: string;
+  name?: string;
+  housenumber?: string;
+  street?: string;
+  district?: string;
+  locality?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  country?: string;
+  countrycode?: string;
+}
+
+interface PhotonFeature {
+  geometry?: { coordinates?: [number, number] };
+  properties?: PhotonProperties;
+}
+
+const PHOTON_URL = "https://photon.komoot.io/api/";
+const HCMC_CENTER = { lat: 10.7769, lon: 106.7009 };
+const CACHE_PREFIX = "mtb-addr-cache-v1:";
+const memoryCache = new Map<string, AddressSuggestion[]>();
+
+function cacheKey(query: string): string {
+  return query.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function readCache(key: string): AddressSuggestion[] | null {
+  const hit = memoryCache.get(key);
+  if (hit) return hit;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+      if (raw) {
+        const parsed = JSON.parse(raw) as AddressSuggestion[];
+        if (Array.isArray(parsed)) {
+          memoryCache.set(key, parsed);
+          return parsed;
+        }
+      }
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return null;
+}
+
+function writeCache(key: string, items: AddressSuggestion[]): void {
+  memoryCache.set(key, items);
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(items));
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+export function parsePhotonFeatures(features: PhotonFeature[]): AddressSuggestion[] {
+  const seen = new Set<string>();
+  const results: AddressSuggestion[] = [];
+
+  for (const feature of features) {
+    const coords = feature.geometry?.coordinates;
+    const p = feature.properties;
+    if (!coords || coords.length < 2 || !p) continue;
+    const lng = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+    const streetLine = [p.housenumber, p.street].filter(Boolean).join(" ").trim();
+    const primary = (p.name && p.name !== p.street ? p.name : streetLine || p.district || p.city || "").trim();
+    if (!primary) continue;
+
+    const parts = [
+      p.name && p.name !== streetLine ? p.name : "",
+      streetLine,
+      p.locality,
+      p.district,
+      p.county,
+      p.city,
+      p.state,
+    ]
+      .map((s) => (s ?? "").trim())
+      .filter(Boolean);
+
+    const uniqueParts: string[] = [];
+    for (const part of parts) {
+      if (!uniqueParts.some((u) => u.toLowerCase() === part.toLowerCase())) {
+        uniqueParts.push(part);
+      }
+    }
+    const fullAddress = uniqueParts.join(", ");
+    if (!fullAddress) continue;
+
+    const dedupeKey = `${fullAddress.toLowerCase()}|${lat.toFixed(4)}|${lng.toFixed(4)}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    const inSupportedArea = isWithinHcmc({ lat, lng }, fullAddress);
+    results.push({
+      id: `${p.osm_type ?? "p"}-${p.osm_id ?? results.length}-${lat.toFixed(5)}-${lng.toFixed(5)}`,
+      name: primary,
+      fullAddress,
+      lat,
+      lng,
+      hasHouseNumber: Boolean(p.housenumber && p.housenumber.trim()),
+      inSupportedArea,
+      source: "photon",
+    });
+  }
+
+  // Prioritize supported HCMC results first, and cap at 7 suggestions
+  const supported = results.filter((r) => r.inSupportedArea);
+  const outside = results.filter((r) => !r.inSupportedArea);
+  const ordered = supported.length > 0 ? [...supported, ...outside.slice(0, 2)] : outside;
+  return ordered.slice(0, 7);
+}
+
+export async function searchPhotonAddresses(
+  query: string,
+  signal?: AbortSignal,
+): Promise<AddressSuggestion[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+
+  const key = cacheKey(trimmed);
+  const cached = readCache(key);
+  if (cached) return cached;
+
+  const url = new URL(PHOTON_URL);
+  url.searchParams.set("q", trimmed);
+  url.searchParams.set("limit", "8");
+  url.searchParams.set("lat", String(HCMC_CENTER.lat));
+  url.searchParams.set("lon", String(HCMC_CENTER.lon));
+  url.searchParams.set(
+    "bbox",
+    `${HCMC_BOUNDS.minLng},${HCMC_BOUNDS.minLat},${HCMC_BOUNDS.maxLng},${HCMC_BOUNDS.maxLat}`,
+  );
+
+  const response = await fetch(url.toString(), { signal });
+  if (!response.ok) {
+    throw new Error(`Photon HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as { features?: PhotonFeature[] };
+  const parsed = parsePhotonFeatures(Array.isArray(data.features) ? data.features : []);
+  writeCache(key, parsed);
+  return parsed;
+}

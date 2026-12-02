@@ -21,7 +21,15 @@ export const STANDARD_SHIPPING_FEE = 15000;
 
 export const DELIVERY_START_HOUR = 8;
 export const DELIVERY_END_HOUR = 21;
+export const MIN_LEAD_TIME_HOURS = 2;
 export const DELIVERY_TIME_NOTICE = "Your selected delivery time is subject to store confirmation.";
+
+export const HCMC_BOUNDS = {
+  minLat: 10.35,
+  maxLat: 11.2,
+  minLng: 106.35,
+  maxLng: 107.05,
+} as const;
 
 const EARTH_RADIUS_KM = 6371;
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -55,11 +63,53 @@ export function calculateShippingFee(distanceKm: number): number {
 /** Checks whether coordinates (and optional geocoder label) are inside Ho Chi Minh City. */
 export function isWithinHcmc(coords: Coords, label?: string): boolean {
   const inBounds =
-    coords.lat >= 10.35 && coords.lat <= 11.2 && coords.lng >= 106.35 && coords.lng <= 107.05;
+    coords.lat >= HCMC_BOUNDS.minLat &&
+    coords.lat <= HCMC_BOUNDS.maxLat &&
+    coords.lng >= HCMC_BOUNDS.minLng &&
+    coords.lng <= HCMC_BOUNDS.maxLng;
   if (!inBounds) return false;
-  if (!label) return false;
+  if (!label) return true;
 
   const lower = label.toLowerCase();
+  const outsideKeywords = [
+    "bình dương",
+    "binh duong",
+    "đồng nai",
+    "dong nai",
+    "long an",
+    "tây ninh",
+    "tay ninh",
+    "bà rịa",
+    "ba ria",
+    "vũng tàu",
+    "vung tau",
+    "tiền giang",
+    "tien giang",
+    "hà nội",
+    "ha noi",
+    "đà nẵng",
+    "da nang",
+    "cần thơ",
+    "can tho",
+    "biên hòa",
+    "bien hoa",
+    "dĩ an",
+    "di an",
+    "thuận an",
+    "thuan an",
+    "thủ dầu một",
+    "thu dau mot",
+    "nhơn trạch",
+    "nhon trach",
+    "long thành",
+    "long thanh",
+    "bến lức",
+    "ben luc",
+    "đức hòa",
+    "duc hoa",
+  ];
+  if (outsideKeywords.some((k) => lower.includes(k))) return false;
+
   const hcmcKeywords = [
     "hồ chí minh",
     "ho chi minh",
@@ -69,10 +119,34 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
     "saigon",
     "tp.hcm",
     "tphcm",
+    "quận ",
+    "district ",
+    "bình thạnh",
+    "binh thanh",
+    "tân bình",
+    "tan binh",
+    "tân phú",
+    "tan phu",
+    "phú nhuận",
+    "phu nhuan",
+    "gò vấp",
+    "go vap",
+    "bình tân",
+    "binh tan",
+    "bình chánh",
+    "binh chanh",
+    "hóc môn",
+    "hoc mon",
+    "củ chi",
+    "cu chi",
+    "nhà bè",
+    "nha be",
+    "cần giờ",
+    "can gio",
   ];
   if (hcmcKeywords.some((k) => lower.includes(k))) return true;
 
-  return false;
+  return inBounds;
 }
 
 /** Returns current date (YYYY-MM-DD) and time (HH:mm) in Asia/Ho_Chi_Minh (UTC+7). */
@@ -152,12 +226,40 @@ export function validateDeliverySchedule(
       message: "Không thể chọn giờ giao hàng đã qua, vui lòng chọn thời điểm muộn hơn",
     };
   }
+  const minSameDayMinutes = vn.minutesOfDay + MIN_LEAD_TIME_HOURS * 60;
+  if (dateStr === vn.dateStr && mins < minSameDayMinutes) {
+    return {
+      ok: false,
+      field: "deliveryTime",
+      message: `Giao trong ngày cần đặt trước tối thiểu ${MIN_LEAD_TIME_HOURS} giờ. Vui lòng chọn giờ muộn hơn hoặc chuyển sang ngày kế tiếp.`,
+    };
+  }
 
   return { ok: true };
 }
 
+/** Returns today's date in Vietnam time if a same-day slot is still available, otherwise tomorrow. */
+export function getSuggestedDeliveryDate(now: Date = new Date()): {
+  dateStr: string;
+  todayUnavailable: boolean;
+  minTodayTime: string | null;
+} {
+  const vn = getVietnamNow(now);
+  const minMinutes = Math.max(DELIVERY_START_HOUR * 60, vn.minutesOfDay + MIN_LEAD_TIME_HOURS * 60);
+  if (minMinutes <= DELIVERY_END_HOUR * 60) {
+    const hh = String(Math.floor(minMinutes / 60)).padStart(2, "0");
+    const mm = String(minMinutes % 60).padStart(2, "0");
+    return { dateStr: vn.dateStr, todayUnavailable: false, minTodayTime: `${hh}:${mm}` };
+  }
+  const tomorrow = new Date(now.getTime() + VN_OFFSET_MS + 86400000);
+  const y = tomorrow.getUTCFullYear();
+  const m = String(tomorrow.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(tomorrow.getUTCDate()).padStart(2, "0");
+  return { dateStr: `${y}-${m}-${d}`, todayUnavailable: true, minTodayTime: null };
+}
+
 export function formatDistanceKm(km: number): string {
-  return `${km.toFixed(2).replace(".", ",")} km`;
+  return `${km.toFixed(1).replace(".", ",")} km`;
 }
 
 export function formatDateVi(dateStr: string): string {
