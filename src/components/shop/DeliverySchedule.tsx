@@ -5,7 +5,13 @@ import { CalendarIcon, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { DELIVERY_TIME_NOTICE, getVietnamNow } from "@/lib/delivery";
+import {
+  DELIVERY_TIME_NOTICE,
+  MIN_LEAD_TIME_HOURS,
+  formatDateVi,
+  getSuggestedDeliveryDate,
+  getVietnamNow,
+} from "@/lib/delivery";
 
 export function DeliverySchedule({ date, time, onDate, onTime, dateError, timeError }: {
   date: string; time: string; onDate: (value: string) => void; onTime: (value: string) => void;
@@ -13,23 +19,41 @@ export function DeliverySchedule({ date, time, onDate, onTime, dateError, timeEr
 }) {
   const [today, setToday] = useState("");
   const [minimumTime, setMinimumTime] = useState("08:00");
+  const [todayUnavailable, setTodayUnavailable] = useState(false);
+  const [suggestedDate, setSuggestedDate] = useState("");
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const update = () => {
       const now = getVietnamNow();
+      const suggestion = getSuggestedDeliveryDate();
       setToday(now.dateStr);
-      const next = Math.max(480, now.minutesOfDay + 1);
-      setMinimumTime(next > 1260 ? "21:01" : `${String(Math.floor(next / 60)).padStart(2, "0")}:${String(next % 60).padStart(2, "0")}`);
+      setTodayUnavailable(suggestion.todayUnavailable);
+      setSuggestedDate(suggestion.dateStr);
+      setMinimumTime(suggestion.minTodayTime ?? "21:01");
     };
     update();
     const interval = setInterval(update, 15000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!date && suggestedDate) {
+      onDate(suggestedDate);
+    }
+  }, [date, suggestedDate, onDate]);
+
   const selected = date ? parseISO(date) : undefined;
   return (
     <section className="mt-10 border-y border-border py-8">
       <h2 className="eyebrow text-burgundy">DELIVERY SCHEDULING</h2>
-      <p className="mt-3 text-sm text-muted-foreground">Giờ giao hoa: 08:00–21:00 (giờ Việt Nam).</p>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Giờ giao hoa: 08:00–21:00 (giờ Việt Nam). Giao trong ngày cần đặt trước tối thiểu {MIN_LEAD_TIME_HOURS} giờ.
+      </p>
+      {todayUnavailable && suggestedDate && (
+        <p className="mt-2 text-xs text-burgundy">
+          Hôm nay không còn khung giờ giao phù hợp (cần tối thiểu {MIN_LEAD_TIME_HOURS} giờ chuẩn bị). Hệ thống gợi ý ngày kế tiếp: {formatDateVi(suggestedDate)}.
+        </p>
+      )}
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <div>
           <label id="delivery-date-label" className="eyebrow block text-[0.62rem] text-muted-foreground">Ngày giao hàng *</label>
@@ -40,7 +64,7 @@ export function DeliverySchedule({ date, time, onDate, onTime, dateError, timeEr
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-0">
-              <Calendar mode="single" locale={vi} selected={selected} {...(selected ? { defaultMonth: selected } : {})} disabled={(day) => !today || format(day, "yyyy-MM-dd") < today || (format(day, "yyyy-MM-dd") === today && minimumTime > "21:00")} onSelect={(day) => { if (day) { onDate(format(day, "yyyy-MM-dd")); setOpen(false); } }} className="pointer-events-auto" />
+              <Calendar mode="single" locale={vi} selected={selected} {...(selected ? { defaultMonth: selected } : {})} disabled={(day) => !today || format(day, "yyyy-MM-dd") < today || (format(day, "yyyy-MM-dd") === today && todayUnavailable)} onSelect={(day) => { if (day) { onDate(format(day, "yyyy-MM-dd")); setOpen(false); } }} className="pointer-events-auto" />
             </PopoverContent>
           </Popover>
           {dateError && <p role="alert" className="mt-2 text-xs text-destructive">{dateError}</p>}

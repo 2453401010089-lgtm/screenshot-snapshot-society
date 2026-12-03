@@ -1,14 +1,29 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { AddressAutocomplete } from "@/components/shop/AddressAutocomplete";
 import { OrderLines } from "@/components/shop/OrderLines";
 import { DeliverySchedule } from "@/components/shop/DeliverySchedule";
 import { Button } from "@/components/ui/button";
-import { formatDistanceKm, validateDeliverySchedule, type ShippingQuote } from "@/lib/delivery";
-import { computeOrder } from "@/lib/catalog";
-import { calculateShipping, submitOrder } from "@/lib/order.functions";
+import type { AddressSuggestion } from "@/lib/address-search";
+import {
+  VERIFIED_STORE_COORDS,
+  calculateShippingFee,
+  formatDistanceKm,
+  haversineDistanceKm,
+  isWithinHcmc,
+  validateDeliverySchedule,
+} from "@/lib/delivery";
+import {
+  MESSAGE_FONTS,
+  MESSAGE_FONT_ORDER,
+  PERSONAL_MESSAGE_MAX_LENGTH,
+  computeOrder,
+  type MessageFontId,
+} from "@/lib/catalog";
+import { submitOrder } from "@/lib/order.functions";
 import { customerSchema, type CustomerInfo } from "@/lib/order-schema";
 import { useOrder } from "@/lib/order-store";
 
@@ -32,39 +47,80 @@ function InformationStep() {
   const navigate = useNavigate();
   const { selection, customer, setCustomer, completeOrder } = useOrder();
   const placeOrder = useServerFn(submitOrder);
-  const getShipping = useServerFn(calculateShipping);
   const summary = computeOrder(selection);
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [shipping, setShipping] = useState<{ address: string; quote: ShippingQuote | null; error: string | null; loading: boolean }>({ address: "", quote: null, error: null, loading: false });
-  const [retry, setRetry] = useState(0);
-  const shippingCurrent = shipping.address === customer.address;
-  const quote = shippingCurrent ? shipping.quote : null;
-  useEffect(() => {
-    let active = true;
-    const address = customer.address;
-    setShipping({ address, quote: null, error: null, loading: address.trim().length >= 8 });
-    if (address.trim().length < 8) return;
-    const timer = setTimeout(async () => {
-      try {
-        const result = await getShipping({ data: { address } });
-        if (active) setShipping({ address, quote: result.ok ? result.quote : null, error: result.ok ? null : result.error, loading: false });
-      } catch {
-        if (active) setShipping({ address, quote: null, error: "Chưa thể kiểm tra địa chỉ. Vui lòng thử lại.", loading: false });
-      }
-    }, 1100);
-    return () => { active = false; clearTimeout(timer); };
-  }, [customer.address, getShipping, retry]);
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `mtb-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
 
-  const setField = (key: keyof CustomerInfo, value: string) => {
-    setCustomer({ ...customer, [key]: value });
-    if (errors[key]) setErrors((e) => { const next = { ...e }; delete next[key]; return next; });
+  const quote = useMemo(() => {
+    if (customer.deliveryLat === null || customer.deliveryLng === null || !VERIFIED_STORE_COORDS) {
+      return null;
+    }
+    if (!isWithinHcmc({ lat: customer.deliveryLat, lng: customer.deliveryLng }, customer.address)) {
+      return null;
+    }
+    const distanceKm = haversineDistanceKm(VERIFIED_STORE_COORDS, {
+      lat: customer.deliveryLat,
+      lng: customer.deliveryLng,
+    });
+    const shippingFee = calculateShippingFee(distanceKm);
+    return { distanceKm, shippingFee, isFree: shippingFee === 0 };
+  }, [customer.deliveryLat, customer.deliveryLng, customer.address]);
+
+  const setField = useCallback(
+    <K extends keyof CustomerInfo>(key: K, value: CustomerInfo[K]) => {
+      setCustomer({ ...customer, [key]: value });
+      setErrors((e) => {
+        if (!e[key]) return e;
+        const next = { ...e };
+        delete next[key];
+        return next;
+      });
+    },
+    [customer, setCustomer],
+  );
+
+  const handleAddressTextChange = (text: string) => {
+    setCustomer({
+      ...customer,
+      address: text,
+      deliveryLat: null,
+      deliveryLng: null,
+    });
+    if (errors.address) {
+      setErrors((e) => {
+        const next = { ...e };
+        delete next.address;
+        return next;
+      });
+    }
+  };
+
+  const handleAddressSelect = (suggestion: AddressSuggestion) => {
+    setCustomer({
+      ...customer,
+      address: suggestion.fullAddress,
+      deliveryLat: suggestion.lat,
+      deliveryLng: suggestion.lng,
+    });
+    if (errors.address) {
+      setErrors((e) => {
+        const next = { ...e };
+        delete next.address;
+        return next;
+      });
+    }
   };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitError(null);
     const parsed = customerSchema.safeParse(customer);
     if (!parsed.success) {
@@ -77,13 +133,24 @@ function InformationStep() {
       return;
     }
 
+    if (parsed.data.deliveryLat === null || parsed.data.deliveryLng === null || !quote) {
+      setErrors({ address: "Vui lòng chọn địa chỉ từ danh sách gợi ý trong khu vực TP. Hồ Chí Minh." });
+      setSubmitError("Chưa xác định được tọa độ giao hàng. Vui lòng chọn một địa chỉ từ danh sách gợi ý.");
+      return;
+    }
+
     const schedule = validateDeliverySchedule(parsed.data.deliveryDate, parsed.data.deliveryTime);
     if (!schedule.ok) { setErrors({ [schedule.field]: schedule.message }); return; }
-    if (!quote) { setSubmitError("Vui lòng chờ xác định địa chỉ và phí giao hàng trước khi hoàn tất đơn."); return; }
     setSubmitting(true);
     try {
-      const result = await placeOrder({ data: { selection, customer: parsed.data, expectedShippingFee: quote.shippingFee } });
-      if (!result.ok) { setSubmitError(result.error); setRetry((r) => r + 1); return; }
+      const result = await placeOrder({
+        data: {
+          selection,
+          customer: parsed.data,
+          idempotencyKey: idempotencyKeyRef.current,
+        },
+      });
+      if (!result.ok) { setSubmitError(result.error); return; }
       completeOrder(result.order);
       await navigate({ to: "/shop/complete" });
     } catch {
@@ -138,48 +205,86 @@ function InformationStep() {
         </div>
 
         <div className="mt-8">
-          <Field
-            id="address"
-            label="Địa chỉ nhận hàng *"
+          <AddressAutocomplete
             value={customer.address}
-            onChange={(v) => setField("address", v)}
+            hasCoords={customer.deliveryLat !== null && customer.deliveryLng !== null}
+            onTextChange={handleAddressTextChange}
+            onSelect={handleAddressSelect}
             error={errors.address}
-            placeholder="Số nhà, đường, phường/xã, quận/huyện, thành phố"
-            autoComplete="street-address"
+          />
+        </div>
+
+        <div className="mt-6">
+          <Field
+            id="addressDetail"
+            label="Địa chỉ chi tiết (số nhà, tầng, căn hộ… — không bắt buộc)"
+            value={customer.addressDetail}
+            onChange={(v) => setField("addressDetail", v)}
+            error={errors.addressDetail}
+            placeholder="Ví dụ: Tầng 5, Căn hộ 502, hoặc Hẻm 12/4..."
           />
         </div>
 
         <div aria-live="polite" className="mt-3 text-xs leading-6 text-muted-foreground">
-          {shippingCurrent && shipping.loading ? <p className="flex items-center gap-2"><Loader2 className="h-3 w-3 animate-spin" />Đang kiểm tra địa chỉ và phí giao hàng…</p> : quote ? <><p className="text-burgundy">{formatDistanceKm(quote.distanceKm)} · {quote.shippingFee === 0 ? "Miễn phí giao hoa" : "Phí giao hoa 15.000 VNĐ"}</p><p>{quote.normalizedAddress}</p></> : shippingCurrent && shipping.error ? <><p role="alert" className="text-destructive">{shipping.error}</p><Button type="button" variant="link" className="px-0" onClick={() => setRetry((r) => r + 1)}>RETRY</Button></> : <p>Chỉ giao trong khu vực TP. Hồ Chí Minh được hỗ trợ.</p>}
-          <p className="mt-1">Dữ liệu bản đồ © OpenStreetMap contributors.</p>
+          {quote ? (
+            <p className="text-burgundy">
+              Khoảng cách đường chim bay: {formatDistanceKm(quote.distanceKm)} ·{" "}
+              {quote.shippingFee === 0 ? "Miễn phí giao hoa (≤ 3,0 km)" : "Phí giao hoa 15.000 VNĐ (> 3,0 km)"}
+            </p>
+          ) : (
+            <p>Chỉ giao trong khu vực TP. Hồ Chí Minh. Khoảng cách tính theo đường chim bay từ cửa hàng (49 Đinh Tiên Hoàng, Tân Định).</p>
+          )}
+          <p className="mt-1">© OpenStreetMap contributors</p>
         </div>
         <DeliverySchedule date={customer.deliveryDate} time={customer.deliveryTime} onDate={(v) => setField("deliveryDate", v)} onTime={(v) => setField("deliveryTime", v)} dateError={errors.deliveryDate} timeError={errors.deliveryTime} />
 
         <div className="mt-8">
-          <label htmlFor="cardMessage" className="eyebrow block text-[0.62rem] text-muted-foreground">
-            Lời nhắn trên thiệp (không bắt buộc)
-          </label>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="cardMessage" className="eyebrow block text-[0.62rem] text-muted-foreground">
+              PERSONAL MESSAGE — Lời nhắn viết bút trắng (miễn phí, không bắt buộc)
+            </label>
+            <span className="text-xs text-muted-foreground">
+              {customer.cardMessage.length}/{PERSONAL_MESSAGE_MAX_LENGTH}
+            </span>
+          </div>
           <textarea
             id="cardMessage"
             rows={3}
+            maxLength={PERSONAL_MESSAGE_MAX_LENGTH}
             value={customer.cardMessage}
             onChange={(e) => setField("cardMessage", e.target.value)}
             aria-invalid={Boolean(errors.cardMessage)}
-            placeholder="Viết vài dòng bạn muốn gửi kèm món quà..."
+            placeholder="Viết lời nhắn tối đa 100 ký tự (cửa hàng sẽ kiểm tra chính tả trước khi hoàn thiện)..."
             className="field-bloom resize-none"
           />
           {errors.cardMessage && <p className="mt-2 text-xs text-destructive">{errors.cardMessage}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {MESSAGE_FONT_ORDER.map((fontId: MessageFontId) => (
+              <button
+                key={fontId}
+                type="button"
+                onClick={() => setField("messageFont", fontId)}
+                className={`border px-3 py-1.5 text-xs transition-colors ${
+                  customer.messageFont === fontId
+                    ? "border-burgundy bg-burgundy text-ivory"
+                    : "border-border bg-card text-ink hover:border-burgundy/60"
+                }`}
+              >
+                {MESSAGE_FONTS[fontId].label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {selection.qrMemory && (
           <div className="mt-8">
             <Field
               id="qrLink"
-              label="Liên kết video hoặc lời nhắn thoại cho QR Memory (không bắt buộc)"
+              label="Liên kết QR Memory (http:// hoặc https:// — có thể để trống và ghi chú gửi sau)"
               value={customer.qrLink}
               onChange={(v) => setField("qrLink", v)}
               error={errors.qrLink}
-              placeholder="Bạn có thể điền liên kết ngay hoặc gửi sau khi xác nhận đơn"
+              placeholder="https://..."
             />
           </div>
         )}

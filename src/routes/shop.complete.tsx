@@ -100,7 +100,10 @@ function CompleteStep() {
             <dt className="text-muted-foreground">Email</dt>
             <dd className="text-ink">{customer.email}</dd>
             <dt className="text-muted-foreground">Địa chỉ nhận hàng</dt>
-            <dd className="text-ink">{customer.address}</dd>
+            <dd className="text-ink">
+              {customer.address}
+              {customer.addressDetail ? ` (${customer.addressDetail})` : ""}
+            </dd>
             {customer.deliveryDate && <><dt className="text-muted-foreground">Ngày giao hoa</dt><dd className="text-ink">{formatDateVi(customer.deliveryDate)}</dd></>}
             {customer.deliveryTime && <><dt className="text-muted-foreground">Giờ giao hoa</dt><dd className="text-ink">{customer.deliveryTime} (giờ Việt Nam, chờ cửa hàng xác nhận)</dd></>}
             {typeof lastOrder.distanceKm === "number" && <><dt className="text-muted-foreground">Khoảng cách đường thẳng</dt><dd className="text-ink">{formatDistanceKm(lastOrder.distanceKm)}</dd></>}
@@ -126,8 +129,15 @@ function CompleteStep() {
         </div>
 
         <div className="mt-12 flex flex-wrap justify-center gap-4">
+          <Link
+            to="/order"
+            search={{ code: lastOrder.orderCode, token: lastOrder.lookupToken }}
+            className="btn-bloom"
+          >
+            VIEW MY ORDER
+          </Link>
           <Link to="/" className="btn-line">BACK TO HOME</Link>
-          <Link to="/shop" search={{ line: undefined }} className="btn-bloom">NEW ORDER</Link>
+          <Link to="/shop" search={{ line: undefined }} className="btn-line">NEW ORDER</Link>
         </div>
       </div>
     </div>
