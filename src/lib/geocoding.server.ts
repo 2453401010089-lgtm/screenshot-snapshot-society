@@ -137,7 +137,7 @@ export async function searchNominatimFallback(rawQuery: string): Promise<{ ok: t
 
     await supabaseAdmin.from("geocode_cache").upsert({
       address_key: key,
-      result: ordered as unknown as import("@/integrations/supabase/types").Json,
+      result: ordered as unknown as import("@/integrations/supabase/types").Json[],
       expires_at: new Date(Date.now() + (ordered.length > 0 ? 86400000 : 60000)).toISOString(),
     });
 

@@ -153,7 +153,7 @@ export async function searchPhotonAddresses(
     `${HCMC_BOUNDS.minLng},${HCMC_BOUNDS.minLat},${HCMC_BOUNDS.maxLng},${HCMC_BOUNDS.maxLat}`,
   );
 
-  const response = await fetch(url.toString(), { signal });
+  const response = await fetch(url.toString(), signal ? { signal } : undefined);
   if (!response.ok) {
     throw new Error(`Photon HTTP ${response.status}`);
   }

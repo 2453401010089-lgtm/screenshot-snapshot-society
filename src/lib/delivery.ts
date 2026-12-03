@@ -68,7 +68,7 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
     coords.lng >= HCMC_BOUNDS.minLng &&
     coords.lng <= HCMC_BOUNDS.maxLng;
   if (!inBounds) return false;
-  if (!label) return true;
+  if (!label) return false;
 
   const lower = label.toLowerCase();
   const outsideKeywords = [
@@ -146,7 +146,7 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
   ];
   if (hcmcKeywords.some((k) => lower.includes(k))) return true;
 
-  return inBounds;
+  return false;
 }
 
 /** Returns current date (YYYY-MM-DD) and time (HH:mm) in Asia/Ho_Chi_Minh (UTC+7). */

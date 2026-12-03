@@ -36,6 +36,18 @@ function makeLookupToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+export interface OrderItemRecord {
+  line: string;
+  productName: string;
+  variant: string;
+  packaging: string | null;
+  quantity: number;
+  withMessage: boolean;
+  qrMemory: boolean;
+  unitPrice: number;
+  lineTotal: number;
+}
+
 export interface OrderRecord {
   orderCode: string;
   createdAt: string;
@@ -45,7 +57,7 @@ export interface OrderRecord {
   packaging: string | null;
   withMessage: boolean;
   qrMemory: boolean;
-  items: unknown[];
+  items: OrderItemRecord[];
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -293,7 +305,7 @@ export const lookupOrder = createServerFn({ method: "POST" })
         packaging: row.packaging,
         withMessage: row.with_message,
         qrMemory: row.qr_memory,
-        items: Array.isArray(row.items) ? row.items : [],
+        items: Array.isArray(row.items) ? (row.items as unknown as OrderItemRecord[]) : [],
         customerName: row.customer_name,
         customerPhone: row.customer_phone,
         customerEmail: row.customer_email,
