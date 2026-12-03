@@ -43,7 +43,7 @@ function Collection() {
       <SiteHeader />
       <main>
         <section className="mx-auto max-w-[1440px] px-6 pb-16 pt-40 md:px-10">
-          <p className="eyebrow animate-rise text-coral">COLLECTION</p>
+          <p className="eyebrow animate-rise text-olive">COLLECTION</p>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
             <h1 className="display-xl animate-rise text-burgundy" style={{ animationDelay: "150ms" }}>
               Ba cách <em>để nở</em> rộ.
@@ -69,7 +69,7 @@ function Collection() {
 
         <section className="mx-auto max-w-[1440px] px-6 py-24 md:px-10">
           <Reveal className="grid gap-10 border-y border-border py-14 md:grid-cols-[1fr_1fr_1fr] md:items-center">
-            <p className="eyebrow text-coral">ADD-ONS</p>
+            <p className="eyebrow text-olive">ADD-ONS</p>
             <div>
               <p className="font-display text-2xl text-burgundy">Viết lời nhắn trên thiệp</p>
               <p className="mt-2 text-sm leading-7 text-muted-foreground">Nhập nội dung bạn muốn gửi – miễn phí cho mọi đơn hàng.</p>
@@ -134,7 +134,7 @@ function DetailShell({
           </div>
         </Reveal>
         <Reveal delay={150}>
-          <span className="font-display text-2xl italic text-coral">0{index + 1}</span>
+          <span className="font-editorial text-2xl text-olive">0{index + 1}</span>
           <h2 className="display-lg mt-4 text-burgundy">{l.name}</h2>
           <p className="prose-bloom mt-6 max-w-lg">{l.description}</p>
           {children}

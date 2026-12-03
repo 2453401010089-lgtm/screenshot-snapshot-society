@@ -29,7 +29,7 @@ function CompleteStep() {
   if (!lastOrder) {
     return (
       <div className="mx-auto max-w-xl px-6 py-28 text-center">
-        <p className="eyebrow text-coral">ORDER COMPLETED</p>
+        <p className="eyebrow text-olive">ORDER COMPLETED</p>
         <h1 className="display-md mt-6 text-burgundy">Chưa có đơn hàng nào được tạo</h1>
         <p className="prose-bloom mt-4">Hãy chọn một món quà hoa trước khi hoàn tất đặt hàng.</p>
         <Link to="/shop" search={{ line: undefined }} className="btn-bloom mt-10">
@@ -50,8 +50,9 @@ function CompleteStep() {
           <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-burgundy bg-burgundy text-ivory">
             <Check className="h-6 w-6" />
           </span>
-          <p className="eyebrow mt-8 text-coral">ORDER COMPLETED</p>
-          <h1 className="display-lg mt-4 text-burgundy">Cảm ơn bạn đã để cảm xúc nở rộ</h1>
+          <p className="eyebrow mt-8 text-olive">ORDER COMPLETED</p>
+          <h1 className="display-lg mt-4 text-burgundy">THANK YOU FOR LETTING US BLOOM.</h1>
+          <p className="eyebrow mt-4 text-dusty">A LITTLE PIECE OF BLOOM IS ON ITS WAY TO YOU.</p>
           <p className="prose-bloom mx-auto mt-6 max-w-xl">
             MADE TO BLOOM đã tiếp nhận đơn hàng của bạn. Chúng tôi sẽ sớm liên hệ để xác nhận thời gian giao hoa.
           </p>
@@ -65,8 +66,8 @@ function CompleteStep() {
             Email xác nhận đơn hàng đã được gửi tới <strong>{customer.email}</strong>.
           </p>
         ) : (
-          <div className="mt-8 flex items-start gap-3 border border-coral/50 bg-card px-5 py-4 text-sm text-ink">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-coral" />
+          <div className="mt-8 flex items-start gap-3 border border-olive/40 bg-card px-5 py-4 text-sm text-ink">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
             <p>
               Email xác nhận tự động tới <strong>{customer.email}</strong> chưa được gửi vì tên miền gửi email của
               cửa hàng chưa được kết nối. Bạn vui lòng lưu lại mã đơn <strong>{lastOrder.orderCode}</strong> để đối

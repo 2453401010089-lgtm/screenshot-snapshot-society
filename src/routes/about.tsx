@@ -32,7 +32,7 @@ function About() {
       <main>
         <section className="mx-auto grid max-w-[1440px] gap-14 px-6 pb-24 pt-40 md:px-10 lg:grid-cols-[1fr_1fr] lg:items-end">
           <div>
-            <p className="eyebrow animate-rise text-coral">ABOUT US</p>
+            <p className="eyebrow animate-rise text-olive">ABOUT US</p>
             <h1 className="display-xl animate-rise mt-8 text-burgundy" style={{ animationDelay: "150ms" }}>
               Xưởng hoa <em>của</em> cảm xúc.
             </h1>
@@ -52,7 +52,7 @@ function About() {
           <div className="grid gap-12 md:grid-cols-3">
             {PILLARS.map((p, i) => (
               <Reveal key={p.k} delay={i * 120} className="border-t border-burgundy pt-8">
-                <span className="font-display text-xl italic text-coral">{p.k}</span>
+                <span className="font-editorial text-xl text-olive">{p.k}</span>
                 <h2 className="eyebrow mt-6 text-burgundy">{p.t}</h2>
                 <p className="mt-6 leading-8 text-muted-foreground">{p.d}</p>
               </Reveal>
@@ -78,7 +78,7 @@ function About() {
 
         <section className="mx-auto max-w-3xl px-6 py-28 text-center md:py-36">
           <Reveal>
-            <p className="eyebrow text-coral">WITH LOVE</p>
+            <p className="eyebrow text-olive">WITH LOVE</p>
             <h2 className="display-lg mt-6 text-burgundy">Cảm ơn bạn đã ghé thăm khu vườn của chúng tôi.</h2>
             <div className="mt-12 flex flex-wrap justify-center gap-4">
               <Link to="/collection" className="btn-line">EXPLORE COLLECTION</Link>

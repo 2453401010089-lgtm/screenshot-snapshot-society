@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-const TONES = ["text-dusty", "text-coral", "text-burgundy", "text-ivory", "text-dusty-soft"];
+const TONES = ["text-dusty", "text-pistachio", "text-burgundy", "text-ivory", "text-dusty-soft"];
 
 // Deterministic pseudo-random so server and client render the same petals.
 function rand(i: number, salt: number) {

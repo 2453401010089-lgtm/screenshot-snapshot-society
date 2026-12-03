@@ -29,7 +29,7 @@ const CHAPTERS = [
   {
     no: "II",
     title: "THE IDEA",
-    body: "Từ đó, chúng tôi muốn tạo ra những món quà hoa không chỉ đẹp trong vài ngày, mà còn lưu giữ được cảm xúc rất lâu sau đó. Một tấm thiệp hoa ép khô, một bông hoa trong hộp mica trong suốt, một mã QR mở ra giọng nói của người gửi.",
+    body: "Từ đó, chúng tôi muốn tạo ra những món quà hoa lụa và hoa sáp thơm lưu giữ cảm xúc thật lâu. Một tấm thiệp hoa thiết kế sẵn, một bông hoa trong hộp mica trong suốt, một mã QR mở ra kỷ niệm của người gửi.",
   },
   {
     no: "III",
@@ -45,7 +45,7 @@ function OurStory() {
       <SiteHeader />
       <main>
         <section className="mx-auto max-w-[1440px] px-6 pb-20 pt-40 md:px-10">
-          <p className="eyebrow animate-rise text-coral">OUR STORY</p>
+          <p className="eyebrow animate-rise text-olive">OUR STORY</p>
           <h1 className="display-xl animate-rise mt-8 max-w-5xl text-burgundy" style={{ animationDelay: "150ms" }}>
             Một cảm xúc, <em>nở thành</em> một món quà.
           </h1>
@@ -68,7 +68,7 @@ function OurStory() {
           <div className="mt-24 space-y-20">
             {CHAPTERS.map((c, i) => (
               <Reveal key={c.no} delay={i * 80} className="grid gap-6 border-t border-border pt-10 md:grid-cols-[120px_220px_1fr]">
-                <span className="font-display text-5xl italic text-coral">{c.no}</span>
+                <span className="font-editorial text-5xl text-olive">{c.no}</span>
                 <h2 className="eyebrow pt-3 text-burgundy">{c.title}</h2>
                 <p className="prose-bloom">{c.body}</p>
               </Reveal>
@@ -76,13 +76,13 @@ function OurStory() {
           </div>
         </section>
 
-        <section className="surface-atelier">
+        <section className="surface-pistachio">
           <div className="mx-auto grid max-w-[1440px] items-center gap-16 px-6 py-28 md:px-10 lg:grid-cols-2">
             <Reveal>
               <img src={heroBloom} alt="Hoa hồng, mẫu đơn và mao lương" loading="lazy" className="aspect-[4/5] w-full object-cover shadow-soft" />
             </Reveal>
             <Reveal delay={150}>
-              <p className="eyebrow text-coral">WHAT WE VALUE</p>
+              <p className="eyebrow text-olive">WHAT WE VALUE</p>
               <h2 className="display-lg mt-6 text-burgundy">Giá trị chúng tôi gìn giữ</h2>
               <ul className="mt-12 space-y-8">
                 {[
@@ -90,7 +90,7 @@ function OurStory() {
                   ["Tinh tế", "Chọn lọc từng loại hoa, từng chất liệu và từng chi tiết đóng gói."],
                   ["Lưu giữ", "Giúp kỷ niệm ở lại lâu hơn, qua thiệp hoa, hộp mica và QR Memory."],
                 ].map(([t, d]) => (
-                  <li key={t} className="border-l border-coral pl-6">
+                  <li key={t} className="border-l border-olive pl-6">
                     <p className="font-display text-2xl text-burgundy">{t}</p>
                     <p className="mt-2 leading-7 text-muted-foreground">{d}</p>
                   </li>

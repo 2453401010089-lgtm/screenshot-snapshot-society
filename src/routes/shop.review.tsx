@@ -41,7 +41,7 @@ function ReviewStep() {
       </div>
 
       <div>
-        <p className="eyebrow text-coral">STEP 02 · PRODUCT REVIEW</p>
+        <p className="eyebrow text-olive">STEP 02 · PRODUCT REVIEW</p>
         <h1 className="display-lg mt-4 text-burgundy">{summary.productName}</h1>
         <p className="mt-4 font-display text-xl italic text-muted-foreground">{LINES[selection.line].tagline}</p>
 

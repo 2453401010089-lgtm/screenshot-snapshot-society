@@ -93,7 +93,7 @@ function Hero({ ready }: { ready: boolean }) {
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 pb-20 md:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
         <div className="relative z-10 order-2 lg:order-1">
           <p {...rise(100)}>
-            <span className="eyebrow text-coral">FLORAL GIFTS · SÀI GÒN</span>
+            <span className="eyebrow text-olive">FLORAL GIFTS · SÀI GÒN</span>
           </p>
           <h1 className={cn("display-xl mt-6 text-burgundy", rise(250).className)} style={rise(250).style}>
             Made
@@ -140,7 +140,7 @@ function Marquee() {
       <div className="animate-marquee flex w-max gap-14 whitespace-nowrap">
         {[...items, ...items].map((_, i) => (
           <span key={i} className="font-display text-3xl italic md:text-4xl">
-            Bloom your feelings <span className="mx-6 text-coral">✿</span>
+            Bloom your feelings <span className="mx-6 text-pistachio">✿</span>
           </span>
         ))}
       </div>
@@ -153,7 +153,7 @@ function Idea() {
   return (
     <section className="mx-auto grid max-w-[1440px] gap-16 px-6 py-28 md:px-10 md:py-40 lg:grid-cols-12">
       <Reveal className="lg:col-span-5">
-        <p className="eyebrow text-coral">THE IDEA</p>
+        <p className="eyebrow text-olive">THE IDEA</p>
         <h2 className="display-lg mt-6 text-burgundy">
           Hoa không chỉ để ngắm,
           <br />
@@ -195,7 +195,7 @@ function Featured() {
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow text-coral">FEATURED BLOOMS</p>
+            <p className="eyebrow text-olive">FEATURED BLOOMS</p>
             <h2 className="display-lg mt-6 text-burgundy">Những đoá hoa được yêu thích</h2>
           </div>
           <Link to="/collection" className="btn-line self-start md:self-auto">
@@ -225,7 +225,7 @@ function Lines() {
   return (
     <section className="mx-auto max-w-[1440px] px-6 py-28 md:px-10 md:py-40">
       <Reveal>
-        <p className="eyebrow text-coral">THREE WAYS TO BLOOM</p>
+        <p className="eyebrow text-olive">THREE WAYS TO BLOOM</p>
       </Reveal>
       <div className="mt-12 divide-y divide-border border-y border-border">
         {LINE_ORDER.map((id, i) => {
@@ -237,7 +237,7 @@ function Lines() {
                 search={{ line: id }}
                 className="group grid items-center gap-6 py-10 transition-colors md:grid-cols-[80px_1fr_1.2fr_auto] md:py-12"
               >
-                <span className="font-display text-2xl italic text-coral">0{i + 1}</span>
+                <span className="font-editorial text-2xl text-olive">0{i + 1}</span>
                 <span className="display-md text-burgundy transition-transform duration-700 group-hover:translate-x-3">
                   {l.name}
                 </span>

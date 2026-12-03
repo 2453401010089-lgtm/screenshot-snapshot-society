@@ -1,6 +1,7 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import hopefulMusic from "@/assets/hopeful-love-romantic-music.mp3.asset.json";
 import introGarden from "@/assets/intro-garden.webp";
 import { cn } from "@/lib/utils";
 
@@ -8,70 +9,37 @@ import { FallingPetals, PetalBurst } from "./Petals";
 
 type Phase = "idle" | "entering" | "leaving";
 
-/** Soft, synthesized chime — no audio file to download. Off by default. */
+/** User-supplied romantic intro music. Off by default; plays only after user toggle. */
 function useGardenSound() {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const padRef = useRef<{ stop: () => void } | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const ensure = () => {
-    if (!ctxRef.current) {
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return null;
-      ctxRef.current = new Ctor();
+    if (!audioRef.current) {
+      const el = new Audio(hopefulMusic.url);
+      el.loop = true;
+      el.volume = 0.45;
+      audioRef.current = el;
     }
-    return ctxRef.current;
+    return audioRef.current;
   };
 
-  const startPad = () => {
-    const ctx = ensure();
-    if (!ctx || padRef.current) return;
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 2.5);
-    master.connect(ctx.destination);
-    const oscs = [220, 277.18, 329.63, 440].map((f, i) => {
-      const o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.value = f;
-      o.detune.value = i * 3;
-      o.connect(master);
-      o.start();
-      return o;
-    });
-    padRef.current = {
-      stop: () => {
-        master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
-        oscs.forEach((o) => o.stop(ctx.currentTime + 1.3));
-        padRef.current = null;
-      },
-    };
-  };
-
-  const chime = () => {
-    const ctx = ensure();
-    if (!ctx) return;
-    [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "sine";
-      o.frequency.value = f;
-      const t = ctx.currentTime + i * 0.18;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.06, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-      o.connect(g).connect(ctx.destination);
-      o.start(t);
-      o.stop(t + 2.5);
+  const startMusic = () => {
+    const el = ensure();
+    void el.play().catch(() => {
+      // Ignore browser autoplay rejection if interrupted
     });
   };
 
-  const stopAll = () => padRef.current?.stop();
+  const stopAll = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.pause();
+    el.currentTime = 0;
+  };
 
   useEffect(() => () => stopAll(), []);
 
-  return { startPad, chime, stopAll };
+  return { startMusic, stopAll };
 }
 
 export function GardenIntro({ onDone }: { onDone: () => void }) {
@@ -89,7 +57,7 @@ export function GardenIntro({ onDone }: { onDone: () => void }) {
   const toggleSound = () => {
     setSound((s) => {
       if (s) audio.stopAll();
-      else audio.startPad();
+      else audio.startMusic();
       return !s;
     });
   };
@@ -97,7 +65,6 @@ export function GardenIntro({ onDone }: { onDone: () => void }) {
   const enter = () => {
     if (phase !== "idle") return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (sound) audio.chime();
     setPhase("entering");
     window.setTimeout(() => setPhase("leaving"), reduce ? 50 : 1500);
     window.setTimeout(() => {
@@ -171,7 +138,7 @@ export function GardenIntro({ onDone }: { onDone: () => void }) {
         <h1 className="display-xl animate-rise mt-6 text-ivory" style={{ animationDelay: "400ms" }}>
           MADE TO
           <br />
-          <span className="italic">BLOOM</span>
+          <em className="font-editorial">BLOOM</em>
         </h1>
         <p
           className="eyebrow animate-rise mt-8 text-ivory/90 tracking-[0.6em]"
@@ -190,7 +157,7 @@ export function GardenIntro({ onDone }: { onDone: () => void }) {
         </button>
 
         <p
-          className="animate-rise mt-8 max-w-md font-display text-lg italic leading-relaxed text-ivory/75"
+          className="animate-rise mt-8 max-w-md font-editorial text-xl leading-relaxed text-ivory/80"
           style={{ animationDelay: "1400ms" }}
         >
           Nơi lưu giữ những cảm xúc chưa kịp nói, qua từng món quà hoa được chăm chút bằng tay.

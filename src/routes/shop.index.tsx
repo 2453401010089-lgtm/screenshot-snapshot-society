@@ -79,7 +79,7 @@ function SelectStep() {
 
       {/* Options */}
       <div>
-        <p className="eyebrow text-coral">STEP 01 · SELECT</p>
+        <p className="eyebrow text-olive">STEP 01 · SELECT</p>
         <h1 className="display-lg mt-4 text-burgundy">Chọn món quà của bạn</h1>
 
         <div className="mt-10 grid grid-cols-3 border border-border" role="tablist" aria-label="Product line">

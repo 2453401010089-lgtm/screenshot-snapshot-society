@@ -29,7 +29,7 @@ export function ShopHeader() {
         </Link>
         <Link to="/" className="text-center">
           <span className="font-display block text-xl tracking-[0.18em] text-burgundy md:text-2xl">MADE TO BLOOM</span>
-          <span className="eyebrow block text-[0.55rem] text-coral">THE ATELIER</span>
+          <span className="eyebrow block text-[0.55rem] text-olive">THE ATELIER</span>
         </Link>
         <Link to="/collection" className="eyebrow hidden text-muted-foreground transition-colors hover:text-burgundy sm:inline">
           COLLECTION
@@ -47,13 +47,13 @@ export function ShopHeader() {
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "inline-flex items-center gap-2 text-[0.6rem] font-medium tracking-[0.25em] transition-colors",
-                  active ? "text-burgundy" : done ? "text-coral" : "text-muted-foreground/70",
+                  active ? "text-burgundy" : done ? "text-olive" : "text-muted-foreground/70",
                 )}
               >
                 <span
                   className={cn(
                     "inline-flex h-6 w-6 items-center justify-center rounded-full border text-[0.65rem]",
-                    active ? "border-burgundy bg-burgundy text-ivory" : done ? "border-coral text-coral" : "border-border",
+                    active ? "border-burgundy bg-burgundy text-ivory" : done ? "border-olive text-olive" : "border-border",
                   )}
                 >
                   {done ? <Check className="h-3 w-3" /> : i + 1}
@@ -74,7 +74,7 @@ export function ShopFooter() {
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-8 text-xs text-muted-foreground md:flex-row md:justify-between md:px-10">
         <p>Cần hỗ trợ? Gọi 0909 123 456 hoặc email hello@madetobloom.vn</p>
-        <p className="eyebrow text-[0.6rem] text-coral">BLOOM YOUR FEELINGS</p>
+        <p className="eyebrow text-[0.6rem] text-olive">BLOOM YOUR FEELINGS</p>
       </div>
     </footer>
   );

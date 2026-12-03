@@ -164,7 +164,7 @@ function InformationStep() {
   return (
     <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-10 md:px-10 lg:grid-cols-[1.2fr_0.9fr] lg:gap-20 lg:py-14">
       <form onSubmit={onSubmit} noValidate>
-        <p className="eyebrow text-coral">STEP 03 · CUSTOMER INFORMATION</p>
+        <p className="eyebrow text-olive">STEP 03 · CUSTOMER INFORMATION</p>
         <h1 className="display-lg mt-4 text-burgundy">Thông tin nhận hàng</h1>
         <p className="mt-4 text-sm leading-7 text-muted-foreground">
           Các mục có dấu * là bắt buộc để chúng tôi liên hệ và giao hoa đúng hẹn.
