@@ -36,6 +36,24 @@ const HCMC_CENTER = { lat: 10.7769, lon: 106.7009 };
 const CACHE_PREFIX = "mtb-addr-cache-v1:";
 const memoryCache = new Map<string, AddressSuggestion[]>();
 
+const HOUSE_NUMBER_PREFIX_RE = /^(?:số\s+)?(\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*)(?:[,\s]+)(.+)$/i;
+const MONTH_STREET_RE = /^tháng\b/i;
+
+export function extractHouseNumberPrefix(query: string): {
+  houseNumber: string | null;
+  streetQuery: string;
+} {
+  const trimmed = query.trim();
+  const match = HOUSE_NUMBER_PREFIX_RE.exec(trimmed);
+  if (!match) return { houseNumber: null, streetQuery: trimmed };
+  const houseNumber = (match[1] ?? "").trim();
+  const rest = (match[2] ?? "").trim();
+  if (!houseNumber || rest.length < 2 || MONTH_STREET_RE.test(rest)) {
+    return { houseNumber: null, streetQuery: trimmed };
+  }
+  return { houseNumber, streetQuery: rest };
+}
+
 function cacheKey(query: string): string {
   return query.trim().toLowerCase().replace(/\s+/g, " ");
 }
@@ -132,19 +150,9 @@ export function parsePhotonFeatures(features: PhotonFeature[]): AddressSuggestio
   return ordered.slice(0, 7);
 }
 
-export async function searchPhotonAddresses(
-  query: string,
-  signal?: AbortSignal,
-): Promise<AddressSuggestion[]> {
-  const trimmed = query.trim();
-  if (trimmed.length < 2) return [];
-
-  const key = cacheKey(trimmed);
-  const cached = readCache(key);
-  if (cached) return cached;
-
+async function fetchPhotonRaw(query: string, signal?: AbortSignal): Promise<AddressSuggestion[]> {
   const url = new URL(PHOTON_URL);
-  url.searchParams.set("q", trimmed);
+  url.searchParams.set("q", query);
   url.searchParams.set("limit", "8");
   url.searchParams.set("lat", String(HCMC_CENTER.lat));
   url.searchParams.set("lon", String(HCMC_CENTER.lon));
@@ -158,7 +166,43 @@ export async function searchPhotonAddresses(
     throw new Error(`Photon HTTP ${response.status}`);
   }
   const data = (await response.json()) as { features?: PhotonFeature[] };
-  const parsed = parsePhotonFeatures(Array.isArray(data.features) ? data.features : []);
-  writeCache(key, parsed);
-  return parsed;
+  return parsePhotonFeatures(Array.isArray(data.features) ? data.features : []);
+}
+
+export async function searchPhotonAddresses(
+  query: string,
+  signal?: AbortSignal,
+): Promise<AddressSuggestion[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+
+  const key = cacheKey(trimmed);
+  const cached = readCache(key);
+  if (cached) return cached;
+
+  const { houseNumber, streetQuery } = extractHouseNumberPrefix(trimmed);
+  let results = await fetchPhotonRaw(trimmed, signal);
+
+  // If user typed a residential house number that OSM lacks, query the street name in HCMC directly
+  if (houseNumber && streetQuery !== trimmed) {
+    const hasExactHcmcMatch = results.some((r) => r.inSupportedArea && r.hasHouseNumber);
+    const supportedCount = results.filter((r) => r.inSupportedArea).length;
+    if (!hasExactHcmcMatch && supportedCount < 3) {
+      const streetResults = await fetchPhotonRaw(streetQuery, signal);
+      const seenIds = new Set(results.map((r) => r.id));
+      const merged = [...results];
+      for (const item of streetResults) {
+        if (!seenIds.has(item.id)) {
+          seenIds.add(item.id);
+          merged.push(item);
+        }
+      }
+      const supported = merged.filter((r) => r.inSupportedArea);
+      const outside = merged.filter((r) => !r.inSupportedArea);
+      results = (supported.length > 0 ? [...supported, ...outside.slice(0, 2)] : outside).slice(0, 7);
+    }
+  }
+
+  writeCache(key, results);
+  return results;
 }

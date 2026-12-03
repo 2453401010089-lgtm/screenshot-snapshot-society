@@ -3,14 +3,18 @@ import { Loader2, MapPin, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { searchPhotonAddresses, type AddressSuggestion } from "@/lib/address-search";
+import {
+  extractHouseNumberPrefix,
+  searchPhotonAddresses,
+  type AddressSuggestion,
+} from "@/lib/address-search";
 import { searchAddressFallback } from "@/lib/order.functions";
 
 interface AddressAutocompleteProps {
   value: string;
   hasCoords: boolean;
   onTextChange: (text: string) => void;
-  onSelect: (suggestion: AddressSuggestion) => void;
+  onSelect: (suggestion: AddressSuggestion, extractedHouseNumber?: string | null) => void;
   error?: string | undefined;
 }
 
@@ -36,6 +40,7 @@ export function AddressAutocomplete({
   const [noResults, setNoResults] = useState(false);
   const [outsideWarning, setOutsideWarning] = useState<string | null>(null);
   const [missingHouseNote, setMissingHouseNote] = useState(false);
+  const [autoFilledHouse, setAutoFilledHouse] = useState<string | null>(null);
 
   useEffect(() => {
     const onOutsideClick = (e: MouseEvent) => {
@@ -125,14 +130,18 @@ export function AddressAutocomplete({
     if (!item.inSupportedArea) {
       setOutsideWarning("Hiện chưa hỗ trợ giao ngoài TP. Hồ Chí Minh.");
       setMissingHouseNote(false);
+      setAutoFilledHouse(null);
       setOpen(false);
       return;
     }
+    const { houseNumber } = extractHouseNumberPrefix(value);
+    const extracted = !item.hasHouseNumber ? houseNumber : null;
     setOutsideWarning(null);
     setMissingHouseNote(!item.hasHouseNumber);
+    setAutoFilledHouse(extracted);
     setOpen(false);
     setSuggestions([]);
-    onSelect(item);
+    onSelect(item, extracted);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -179,6 +188,7 @@ export function AddressAutocomplete({
           onChange={(e) => {
             setOutsideWarning(null);
             setMissingHouseNote(false);
+            setAutoFilledHouse(null);
             onTextChange(e.target.value);
           }}
           onFocus={() => {
@@ -270,7 +280,9 @@ export function AddressAutocomplete({
       )}
       {missingHouseNote && hasCoords && (
         <p className="mt-2 text-xs text-burgundy">
-          Địa điểm đã chọn ở mức đường/phường. Bạn vui lòng điền thêm số nhà, tầng hoặc căn hộ ở ô bên dưới để giao chính xác.
+          {autoFilledHouse
+            ? `Đã tự động điền "Số ${autoFilledHouse}" vào ô Địa chỉ chi tiết bên dưới. Bạn có thể bổ sung thêm hẻm, tầng hoặc căn hộ nếu cần.`
+            : "Địa điểm đã chọn ở mức đường/phường. Bạn vui lòng điền thêm số nhà, tầng hoặc căn hộ ở ô bên dưới để giao chính xác."}
         </p>
       )}
       {error && (

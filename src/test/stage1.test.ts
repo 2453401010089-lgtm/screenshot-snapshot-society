@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePhotonFeatures } from "@/lib/address-search";
+import { extractHouseNumberPrefix, parsePhotonFeatures } from "@/lib/address-search";
 import { getSuggestedDeliveryDate, validateDeliverySchedule } from "@/lib/delivery";
 import { customerSchema } from "@/lib/order-schema";
 
@@ -79,5 +79,33 @@ describe("Stage 1 — Customer validation rules", () => {
     expect(customerSchema.safeParse({ ...base, qrLink: "http://example.com/a" }).success).toBe(true);
     expect(customerSchema.safeParse({ ...base, qrLink: "javascript:alert(1)" }).success).toBe(false);
     expect(customerSchema.safeParse({ ...base, qrLink: "not-a-url" }).success).toBe(false);
+  });
+});
+
+describe("Stage 1 — House number prefix extraction", () => {
+  it("extracts Vietnamese house numbers and alley numbers before street names", () => {
+    expect(extractHouseNumberPrefix("45 Nguyễn Thị Minh Khai")).toEqual({
+      houseNumber: "45",
+      streetQuery: "Nguyễn Thị Minh Khai",
+    });
+    expect(extractHouseNumberPrefix("12/3B Lê Văn Sỹ")).toEqual({
+      houseNumber: "12/3B",
+      streetQuery: "Lê Văn Sỹ",
+    });
+    expect(extractHouseNumberPrefix("Số 2A-4A, Tôn Đức Thắng")).toEqual({
+      houseNumber: "2A-4A",
+      streetQuery: "Tôn Đức Thắng",
+    });
+  });
+
+  it("does not misclassify street names starting with dates or landmarks", () => {
+    expect(extractHouseNumberPrefix("3 Tháng 2, Quận 10")).toEqual({
+      houseNumber: null,
+      streetQuery: "3 Tháng 2, Quận 10",
+    });
+    expect(extractHouseNumberPrefix("Chợ Bến Thành")).toEqual({
+      houseNumber: null,
+      streetQuery: "Chợ Bến Thành",
+    });
   });
 });

@@ -102,10 +102,15 @@ function InformationStep() {
     }
   };
 
-  const handleAddressSelect = (suggestion: AddressSuggestion) => {
+  const handleAddressSelect = (suggestion: AddressSuggestion, extractedHouseNumber?: string | null) => {
+    const nextDetail =
+      !suggestion.hasHouseNumber && extractedHouseNumber && !customer.addressDetail.trim()
+        ? `Số ${extractedHouseNumber}`
+        : customer.addressDetail;
     setCustomer({
       ...customer,
       address: suggestion.fullAddress,
+      addressDetail: nextDetail,
       deliveryLat: suggestion.lat,
       deliveryLng: suggestion.lng,
     });
