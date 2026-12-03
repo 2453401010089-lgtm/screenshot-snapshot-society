@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { extractHouseNumberPrefix, parsePhotonFeatures } from "@/lib/address-search";
+import {
+  applyHouseNumberToSuggestion,
+  extractHouseNumberPrefix,
+  parsePhotonFeatures,
+} from "@/lib/address-search";
 import { getSuggestedDeliveryDate, validateDeliverySchedule } from "@/lib/delivery";
 import { customerSchema } from "@/lib/order-schema";
 
@@ -107,5 +111,24 @@ describe("Stage 1 — House number prefix extraction", () => {
       houseNumber: null,
       streetQuery: "Chợ Bến Thành",
     });
+  });
+
+  it("prepends typed house number onto street suggestions while preserving coordinates", () => {
+    const streetSuggestion = {
+      id: "w-1",
+      name: "Đường Lê Văn Sỹ",
+      fullAddress: "Đường Lê Văn Sỹ, Phường 13, Quận 3, TP. Hồ Chí Minh",
+      lat: 10.788,
+      lng: 106.678,
+      hasHouseNumber: false,
+      inSupportedArea: true,
+      source: "photon" as const,
+    };
+    const merged = applyHouseNumberToSuggestion(streetSuggestion, "123/45");
+    expect(merged.name).toBe("123/45 Đường Lê Văn Sỹ");
+    expect(merged.fullAddress).toBe("123/45 Đường Lê Văn Sỹ, Phường 13, Quận 3, TP. Hồ Chí Minh");
+    expect(merged.lat).toBe(10.788);
+    expect(merged.lng).toBe(106.678);
+    expect(merged.hasHouseNumber).toBe(true);
   });
 });

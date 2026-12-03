@@ -102,15 +102,11 @@ function InformationStep() {
     }
   };
 
-  const handleAddressSelect = (suggestion: AddressSuggestion, extractedHouseNumber?: string | null) => {
-    const nextDetail =
-      !suggestion.hasHouseNumber && extractedHouseNumber && !customer.addressDetail.trim()
-        ? `Số ${extractedHouseNumber}`
-        : customer.addressDetail;
+  const handleAddressSelect = (suggestion: AddressSuggestion) => {
     setCustomer({
       ...customer,
       address: suggestion.fullAddress,
-      addressDetail: nextDetail,
+      addressDetail: "",
       deliveryLat: suggestion.lat,
       deliveryLng: suggestion.lng,
     });
@@ -216,17 +212,6 @@ function InformationStep() {
             onTextChange={handleAddressTextChange}
             onSelect={handleAddressSelect}
             error={errors.address}
-          />
-        </div>
-
-        <div className="mt-6">
-          <Field
-            id="addressDetail"
-            label="Địa chỉ chi tiết (số nhà, tầng, căn hộ… — không bắt buộc)"
-            value={customer.addressDetail}
-            onChange={(v) => setField("addressDetail", v)}
-            error={errors.addressDetail}
-            placeholder="Ví dụ: Tầng 5, Căn hộ 502, hoặc Hẻm 12/4..."
           />
         </div>
 

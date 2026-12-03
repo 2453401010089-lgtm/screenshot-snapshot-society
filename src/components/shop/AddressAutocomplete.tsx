@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
+  applyHouseNumberToSuggestion,
   extractHouseNumberPrefix,
   searchPhotonAddresses,
   type AddressSuggestion,
@@ -14,7 +15,7 @@ interface AddressAutocompleteProps {
   value: string;
   hasCoords: boolean;
   onTextChange: (text: string) => void;
-  onSelect: (suggestion: AddressSuggestion, extractedHouseNumber?: string | null) => void;
+  onSelect: (suggestion: AddressSuggestion) => void;
   error?: string | undefined;
 }
 
@@ -39,8 +40,6 @@ export function AddressAutocomplete({
   const [fallbackError, setFallbackError] = useState<string | null>(null);
   const [noResults, setNoResults] = useState(false);
   const [outsideWarning, setOutsideWarning] = useState<string | null>(null);
-  const [missingHouseNote, setMissingHouseNote] = useState(false);
-  const [autoFilledHouse, setAutoFilledHouse] = useState<string | null>(null);
 
   useEffect(() => {
     const onOutsideClick = (e: MouseEvent) => {
@@ -113,9 +112,13 @@ export function AddressAutocomplete({
         setFallbackError(res.error);
         setSuggestions([]);
       } else {
-        setSuggestions(res.suggestions);
-        setActiveIndex(res.suggestions.length > 0 ? 0 : -1);
-        setNoResults(res.suggestions.length === 0);
+        const { houseNumber } = extractHouseNumberPrefix(trimmed);
+        const mapped = houseNumber
+          ? res.suggestions.map((item) => applyHouseNumberToSuggestion(item, houseNumber))
+          : res.suggestions;
+        setSuggestions(mapped);
+        setActiveIndex(mapped.length > 0 ? 0 : -1);
+        setNoResults(mapped.length === 0);
         setPhotonError(null);
         setOpen(true);
       }
@@ -129,19 +132,13 @@ export function AddressAutocomplete({
   const pickSuggestion = (item: AddressSuggestion) => {
     if (!item.inSupportedArea) {
       setOutsideWarning("Hiện chưa hỗ trợ giao ngoài TP. Hồ Chí Minh.");
-      setMissingHouseNote(false);
-      setAutoFilledHouse(null);
       setOpen(false);
       return;
     }
-    const { houseNumber } = extractHouseNumberPrefix(value);
-    const extracted = !item.hasHouseNumber ? houseNumber : null;
     setOutsideWarning(null);
-    setMissingHouseNote(!item.hasHouseNumber);
-    setAutoFilledHouse(extracted);
     setOpen(false);
     setSuggestions([]);
-    onSelect(item, extracted);
+    onSelect(item);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -187,8 +184,6 @@ export function AddressAutocomplete({
           value={value}
           onChange={(e) => {
             setOutsideWarning(null);
-            setMissingHouseNote(false);
-            setAutoFilledHouse(null);
             onTextChange(e.target.value);
           }}
           onFocus={() => {
@@ -276,13 +271,6 @@ export function AddressAutocomplete({
       {outsideWarning && (
         <p role="alert" className="mt-2 text-xs text-destructive">
           {outsideWarning}
-        </p>
-      )}
-      {missingHouseNote && hasCoords && (
-        <p className="mt-2 text-xs text-burgundy">
-          {autoFilledHouse
-            ? `Đã tự động điền "Số ${autoFilledHouse}" vào ô Địa chỉ chi tiết bên dưới. Bạn có thể bổ sung thêm hẻm, tầng hoặc căn hộ nếu cần.`
-            : "Địa điểm đã chọn ở mức đường/phường. Bạn vui lòng điền thêm số nhà, tầng hoặc căn hộ ở ô bên dưới để giao chính xác."}
         </p>
       )}
       {error && (

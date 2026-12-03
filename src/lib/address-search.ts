@@ -33,7 +33,7 @@ interface PhotonFeature {
 
 const PHOTON_URL = "https://photon.komoot.io/api/";
 const HCMC_CENTER = { lat: 10.7769, lon: 106.7009 };
-const CACHE_PREFIX = "mtb-addr-cache-v1:";
+const CACHE_PREFIX = "mtb-addr-cache-v2:";
 const memoryCache = new Map<string, AddressSuggestion[]>();
 
 const HOUSE_NUMBER_PREFIX_RE = /^(?:số\s+)?(\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*)(?:[,\s]+)(.+)$/i;
@@ -52,6 +52,25 @@ export function extractHouseNumberPrefix(query: string): {
     return { houseNumber: null, streetQuery: trimmed };
   }
   return { houseNumber, streetQuery: rest };
+}
+
+export function applyHouseNumberToSuggestion(
+  item: AddressSuggestion,
+  houseNumber: string | null,
+): AddressSuggestion {
+  if (!houseNumber || item.hasHouseNumber || !item.inSupportedArea) return item;
+  const prefix = `${houseNumber.trim()} `;
+  const lowerPrefix = prefix.toLowerCase();
+  const nextName = item.name.toLowerCase().startsWith(lowerPrefix) ? item.name : `${prefix}${item.name}`;
+  const nextFull = item.fullAddress.toLowerCase().startsWith(lowerPrefix)
+    ? item.fullAddress
+    : `${prefix}${item.fullAddress}`;
+  return {
+    ...item,
+    name: nextName,
+    fullAddress: nextFull,
+    hasHouseNumber: true,
+  };
 }
 
 function cacheKey(query: string): string {
@@ -201,6 +220,10 @@ export async function searchPhotonAddresses(
       const outside = merged.filter((r) => !r.inSupportedArea);
       results = (supported.length > 0 ? [...supported, ...outside.slice(0, 2)] : outside).slice(0, 7);
     }
+  }
+
+  if (houseNumber) {
+    results = results.map((item) => applyHouseNumberToSuggestion(item, houseNumber));
   }
 
   writeCache(key, results);
