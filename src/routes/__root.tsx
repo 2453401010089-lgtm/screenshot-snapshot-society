@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OrderProvider } from "../lib/order-store";
+import { BloomChat } from "@/components/brand/BloomChat";
 
 function NotFoundComponent() {
   return (
@@ -83,10 +84,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MADE TO BLOOM — BLOOM YOUR FEELINGS" },
-      { name: "description", content: "MADE TO BLOOM – thương hiệu hoa quà tặng nghệ thuật, lưu giữ cảm xúc qua từng món quà hoa." },
+      {
+        name: "description",
+        content:
+          "MADE TO BLOOM – thương hiệu hoa quà tặng nghệ thuật, lưu giữ cảm xúc qua từng món quà hoa.",
+      },
       { name: "author", content: "MADE TO BLOOM" },
       { property: "og:title", content: "MADE TO BLOOM — BLOOM YOUR FEELINGS" },
-      { property: "og:description", content: "Thương hiệu hoa quà tặng nghệ thuật, lưu giữ cảm xúc qua từng món quà hoa." },
+      {
+        property: "og:description",
+        content: "Thương hiệu hoa quà tặng nghệ thuật, lưu giữ cảm xúc qua từng món quà hoa.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -132,6 +140,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <OrderProvider>
         <Outlet />
+        <BloomChat />
       </OrderProvider>
     </QueryClientProvider>
   );

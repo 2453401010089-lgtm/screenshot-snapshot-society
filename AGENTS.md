@@ -34,3 +34,5 @@ use the editor.
 - Product media uses CDN asset pointers and contain-fit portraits; preserve the full bouquet and transparent packaging rather than cropping or regenerating them.
 - Signature display names are packaging-specific in the shared catalog; the numbered slots group choices, not identical compositions across packaging styles.
 - Accept only geocoder house-number/street matches with verified city metadata; cache results and globally gate Nominatim requests through PostgreSQL to respect its one-request-per-second policy.
+- Home's Three.js installation is dynamically imported after mount and disposed on unmount; keep product textures uncropped and pause rendering offscreen to protect SSR and mobile performance.
+- The floating chat uses a client-safe deterministic answer module grounded in the shared catalog; do not use paid model calls, expose order data, or invent unconfirmed warranty policies.

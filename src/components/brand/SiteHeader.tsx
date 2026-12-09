@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "HOME" },
-  { to: "/our-story", label: "OUR STORY" },
   { to: "/collection", label: "COLLECTION" },
+  { to: "/our-story", label: "OUR STORY" },
   { to: "/about", label: "ABOUT US" },
 ] as const;
 
@@ -28,13 +28,18 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-all duration-700",
-        scrolled || open ? "bg-background/90 backdrop-blur-md border-b border-border/60" : "bg-transparent",
+        scrolled || open
+          ? "bg-background/90 backdrop-blur-md border-b border-border/60"
+          : "bg-transparent",
       )}
     >
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-6 md:px-10">
         <Link
           to="/"
-          className={cn("font-display text-xl tracking-[0.18em] md:text-2xl", onDark ? "text-ivory" : "text-burgundy")}
+          className={cn(
+            "font-display text-xl tracking-[0.18em] md:text-2xl",
+            onDark ? "text-ivory" : "text-burgundy",
+          )}
         >
           MADE TO BLOOM
         </Link>
@@ -45,12 +50,19 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: true }}
-              className={cn("eyebrow link-underline", onDark ? "text-ivory/90" : "text-ink/80 hover:text-burgundy")}
+              className={cn(
+                "eyebrow link-underline",
+                onDark ? "text-ivory/90" : "text-ink/80 hover:text-burgundy",
+              )}
             >
               {n.label}
             </Link>
           ))}
-          <Link to="/shop" search={{ line: undefined }} className={cn(onDark ? "btn-glass !px-6 !py-3" : "btn-bloom !px-6 !py-3")}>
+          <Link
+            to="/shop"
+            search={{ line: undefined }}
+            className={cn(onDark ? "btn-glass !px-6 !py-3" : "btn-bloom !px-6 !py-3")}
+          >
             SHOP NOW
           </Link>
         </nav>
@@ -67,17 +79,29 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
       </div>
 
       {open && (
-        <nav className="animate-fade border-t border-border/60 bg-background px-6 pb-10 pt-6 lg:hidden" aria-label="Mobile">
+        <nav
+          className="animate-fade border-t border-border/60 bg-background px-6 pb-10 pt-6 lg:hidden"
+          aria-label="Mobile"
+        >
           <ul className="flex flex-col gap-6">
             {NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} onClick={() => setOpen(false)} className="font-display text-3xl text-burgundy">
+                <Link
+                  to={n.to}
+                  onClick={() => setOpen(false)}
+                  className="font-display text-3xl text-burgundy"
+                >
                   {n.label}
                 </Link>
               </li>
             ))}
             <li className="pt-2">
-              <Link to="/shop" search={{ line: undefined }} onClick={() => setOpen(false)} className="btn-bloom w-full">
+              <Link
+                to="/shop"
+                search={{ line: undefined }}
+                onClick={() => setOpen(false)}
+                className="btn-bloom w-full"
+              >
                 SHOP NOW
               </Link>
             </li>
