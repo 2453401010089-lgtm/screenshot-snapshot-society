@@ -8,7 +8,7 @@ import { FallingPetals } from "@/components/brand/Petals";
 import { Reveal, useParallax } from "@/components/brand/Reveal";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
-import { FLOWERS, HERO_IMAGE, LINES, LINE_ORDER, SIGNATURES, formatVND } from "@/lib/catalog";
+import { FLOWERS, HERO_IMAGE, LINES, LINE_ORDER, SIGNATURES, formatVND, getSignatureDesign } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -185,9 +185,9 @@ function Idea() {
 
 function Featured() {
   const items = [
-    { img: SIGNATURES["velvet-hour"].images.rect, name: "VELVET HOUR", line: "SIGNATURE BLOOM", tall: true },
+    { img: SIGNATURES["velvet-hour"].images.rect, name: getSignatureDesign("velvet-hour", "rect").name, line: "SIGNATURE BLOOM", tall: true },
     { img: FLOWERS.tulip.images.round, name: "TULIP", line: "SINGLE BLOOM", tall: false },
-    { img: SIGNATURES["ivory-muse"].images.bag, name: "IVORY MUSE", line: "SIGNATURE BLOOM", tall: false },
+    { img: SIGNATURES["ivory-muse"].images.bag, name: getSignatureDesign("ivory-muse", "bag").name, line: "SIGNATURE BLOOM", tall: false },
     { img: FLOWERS.sunflower.images.bag, name: "SUNFLOWER", line: "SINGLE BLOOM", tall: true },
   ];
   return (
@@ -207,8 +207,8 @@ function Featured() {
           {items.map((it, i) => (
             <Reveal key={it.name} delay={i * 120} className={cn(i % 2 === 1 && "lg:mt-24")}>
               <Link to="/shop" search={{ line: it.line === "SINGLE BLOOM" ? "single" : "signature" }} className="group block">
-                <div className={cn("overflow-hidden bg-card", it.tall ? "aspect-[3/4.4]" : "aspect-[3/4]")}>
-                  <img src={it.img} alt={it.name} loading="lazy" className="img-zoom h-full w-full object-cover" />
+                <div className="product-portrait">
+                  <img src={it.img} alt={it.name} loading="lazy" className="h-full w-full object-contain" />
                 </div>
                 <p className="eyebrow mt-5 text-muted-foreground">{it.line}</p>
                 <p className="font-display mt-2 text-2xl text-burgundy">{it.name}</p>

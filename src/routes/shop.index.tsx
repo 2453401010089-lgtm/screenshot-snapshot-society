@@ -16,11 +16,14 @@ import {
   SIGNATURES,
   SIGNATURE_ORDER,
   computeOrder,
+  getSignatureDesign,
   formatVND,
   isLineId,
   type LineId,
 } from "@/lib/catalog";
 import { useOrder } from "@/lib/order-store";
+import { ProductPortrait } from "@/components/shop/ProductPortrait";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/shop/")({
@@ -64,46 +67,40 @@ function SelectStep() {
     <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 md:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-14">
       {/* Visual */}
       <div className="lg:sticky lg:top-36 lg:self-start">
-        <div className="relative aspect-[4/5] overflow-hidden bg-card shadow-soft">
-          <img
-            key={summary.image}
-            src={summary.image}
-            alt={`${summary.productName} – ${summary.variantValue}`}
-            className="animate-fade absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute left-5 top-5 bg-background/85 px-4 py-2 backdrop-blur">
-            <p className="eyebrow text-[0.6rem] text-burgundy">{summary.productName}</p>
-          </div>
+        <ProductPortrait image={summary.image} title={`${summary.productName} – ${summary.variantValue}`} label={summary.productName} />
+        <div className="mt-6 flex items-center justify-between gap-4 border-b border-border pb-5">
+          <p className="font-display text-xl text-primary">{summary.variantValue}</p>
+          <p className="shrink-0 text-sm text-muted-foreground">{formatVND(summary.total)}</p>
         </div>
       </div>
 
       {/* Options */}
       <div>
         <p className="eyebrow text-olive">STEP 01 · SELECT</p>
-        <h1 className="display-lg mt-4 text-burgundy">Chọn món quà của bạn</h1>
+        <h1 className="font-display mt-4 text-3xl leading-tight text-burgundy md:text-4xl">CURATE YOUR BLOOM</h1>
 
         <div className="mt-10 grid grid-cols-3 border border-border" role="tablist" aria-label="Product line">
           {LINE_ORDER.map((id) => (
-            <button
+            <Button variant="ghost"
               key={id}
               type="button"
               role="tab"
               aria-selected={line === id}
               onClick={() => chooseLine(id)}
               className={cn(
-                "px-2 py-4 text-[0.6rem] font-medium tracking-[0.22em] transition-all duration-500 md:text-[0.68rem]",
+                "h-auto rounded-none whitespace-normal px-2 py-4 text-[0.6rem] font-medium tracking-[0.22em] transition-all duration-500 md:text-[0.68rem]",
                 line === id ? "bg-burgundy text-ivory" : "bg-card text-ink hover:bg-dusty-soft",
               )}
             >
               {LINES[id].name}
-            </button>
+            </Button>
           ))}
         </div>
         <p className="mt-5 text-sm leading-7 text-muted-foreground">{LINES[line].description}</p>
 
         {line === "card" && (
-          <OptionGroup title="DESIGN" hint="Chọn một mẫu thiệp có sẵn">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <OptionGroup title="DESIGN" hint="15 mẫu thiệp hoàn chỉnh · Màu thiệp giữ theo ảnh">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {CARD_ORDER.map((id) => (
                 <ImageTile
                   key={id}
@@ -120,7 +117,7 @@ function SelectStep() {
 
         {line === "single" && (
           <OptionGroup title="FLOWER" hint="Mỗi sản phẩm chỉ có một loại hoa">
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {FLOWER_ORDER.map((id) => (
                 <ImageTile
                   key={id}
@@ -138,19 +135,19 @@ function SelectStep() {
 
         {line === "signature" && (
           <OptionGroup title="SIGNATURE DESIGN" hint="Mẫu hoa phối sẵn do MADE TO BLOOM thiết kế">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {SIGNATURE_ORDER.map((id) => (
                 <ImageTile
                   key={id}
                   active={selection.signature === id}
                   onClick={() => updateSelection({ signature: id })}
                   image={SIGNATURES[id].images[selection.packaging]}
-                  title={SIGNATURES[id].name}
+                  title={getSignatureDesign(id, selection.packaging).name}
                 />
               ))}
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">{SIGNATURES[selection.signature].notes}</p>
-            <p className="mt-1 font-display text-lg italic text-burgundy">{SIGNATURES[selection.signature].mood}</p>
+            <p className="mt-4 text-sm text-muted-foreground">{getSignatureDesign(selection.signature, selection.packaging).notes}</p>
+            <p className="mt-1 font-display text-lg italic text-burgundy">{getSignatureDesign(selection.signature, selection.packaging).mood}</p>
           </OptionGroup>
         )}
 
@@ -158,19 +155,19 @@ function SelectStep() {
           <OptionGroup title="PACKAGING" hint="Bao bì mica trong suốt">
             <div className="grid gap-3 sm:grid-cols-3">
               {PACKAGING_ORDER.map((p) => (
-                <button
+                <Button variant="ghost"
                   key={p}
                   type="button"
                   data-active={selection.packaging === p}
                   aria-pressed={selection.packaging === p}
                   onClick={() => updateSelection({ packaging: p })}
-                  className="option-tile p-5 text-left"
+                  className="option-tile h-auto block whitespace-normal p-5 text-left"
                 >
                   <p className="text-sm font-medium text-ink">{PACKAGING[p].label}</p>
                   <p className="mt-1 text-xs text-muted-foreground">{PACKAGING[p].note}</p>
-                  <p className="font-display mt-4 text-2xl text-burgundy">{formatVND(PACKAGING_PRICES[line][p])}</p>
+                  <p className="font-display mt-4 text-lg text-burgundy">{formatVND(PACKAGING_PRICES[line][p])}</p>
                   {selection.packaging === p && <Check className="absolute right-4 top-4 h-4 w-4 text-burgundy" />}
-                </button>
+                </Button>
               ))}
             </div>
           </OptionGroup>
@@ -241,13 +238,13 @@ function ImageTile({
   subtitle?: string;
 }) {
   return (
-    <button type="button" data-active={active} aria-pressed={active} onClick={onClick} className="option-tile p-2 text-left">
-      <div className="aspect-[3/4] overflow-hidden bg-muted">
-        <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover" />
+    <Button variant="ghost" type="button" aria-label={subtitle ? `${title} ${subtitle}` : title} data-active={active} aria-pressed={active} onClick={onClick} className="option-tile product-tile p-2 text-left">
+      <div className="aspect-[4/5] overflow-hidden rounded-sm bg-card">
+        <img src={image} alt={title} loading="lazy" className="h-full w-full object-contain" />
       </div>
-      <p className="mt-2 text-[0.6rem] font-medium tracking-[0.2em] text-ink">{title}</p>
+      <p className="mt-3 text-xs font-medium leading-5 text-ink">{title}</p>
       {subtitle && <p className="text-[0.7rem] text-muted-foreground">{subtitle}</p>}
-    </button>
+    </Button>
   );
 }
 
@@ -267,7 +264,7 @@ function ServiceToggle({
   price: string;
 }) {
   return (
-    <button type="button" data-active={active} aria-pressed={active} onClick={onClick} className="option-tile flex gap-4 p-5 text-left">
+    <Button variant="ghost" type="button" data-active={active} aria-pressed={active} onClick={onClick} className="option-tile h-auto whitespace-normal flex gap-4 p-5 text-left">
       <span className={cn("mt-0.5", active ? "text-burgundy" : "text-muted-foreground")}>{icon}</span>
       <span className="flex-1">
         <span className="block text-sm font-medium text-ink">{title}</span>
@@ -282,6 +279,6 @@ function ServiceToggle({
       >
         {active && <Check className="h-3 w-3" />}
       </span>
-    </button>
+    </Button>
   );
 }

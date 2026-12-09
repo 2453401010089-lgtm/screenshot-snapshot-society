@@ -19,6 +19,7 @@ import {
   SIGNATURES,
   SIGNATURE_ORDER,
   formatVND,
+  getSignatureDesign,
   type LineId,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ function Collection() {
               Ba cách <em>để nở</em> rộ.
             </h1>
             <p className="prose-bloom animate-rise max-w-md" style={{ animationDelay: "300ms" }}>
-              Từ một tấm thiệp hoa ép khô, một bông hoa đơn lẻ đến những bản phối mang dấu ấn riêng – hãy chọn
+              Từ một tấm thiệp hoa thiết kế sẵn, một bông hoa đơn lẻ đến những bản phối mang dấu ấn riêng – hãy chọn
               cách phù hợp nhất với cảm xúc bạn muốn gửi đi.
             </p>
           </div>
@@ -129,8 +130,8 @@ function DetailShell({
     <section id={id} className={cn("scroll-mt-24", index % 2 === 1 && "surface-atelier")}>
       <div className="mx-auto grid max-w-[1440px] items-center gap-14 px-6 py-24 md:px-10 md:py-32 lg:grid-cols-2 lg:gap-24">
         <Reveal className={cn(reverse && "lg:order-2")}>
-          <div className="group aspect-[4/5] overflow-hidden">
-            <img src={image} alt={l.name} loading="lazy" className="img-zoom h-full w-full object-cover" />
+          <div className="product-portrait">
+            <img src={image} alt={l.name} loading="lazy" className="h-full w-full object-contain" />
           </div>
         </Reveal>
         <Reveal delay={150}>
@@ -151,10 +152,10 @@ function CardDetail() {
   return (
     <DetailShell id="card" index={0} image={CARD_DESIGNS["velvet-letter"].image}>
       <p className="font-display mt-8 text-3xl text-burgundy">{formatVND(CARD_PRICE)}</p>
-      <div className="mt-8 grid grid-cols-4 gap-3">
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {CARD_ORDER.map((c) => (
           <figure key={c}>
-            <img src={CARD_DESIGNS[c].image} alt={CARD_DESIGNS[c].name} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+            <img src={CARD_DESIGNS[c].image} alt={CARD_DESIGNS[c].name} loading="lazy" className="aspect-[4/5] w-full rounded-md object-contain shadow-soft" />
             <figcaption className="mt-2 text-[10px] tracking-[0.2em] text-muted-foreground">{CARD_DESIGNS[c].name}</figcaption>
           </figure>
         ))}
@@ -195,14 +196,21 @@ function SingleDetail() {
 function SignatureDetail() {
   return (
     <DetailShell id="signature" index={2} image={SIGNATURES["coral-reverie"].images.round}>
-      <ul className="mt-8 space-y-3">
-        {SIGNATURE_ORDER.map((s) => (
-          <li key={s} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-            <span className="font-display text-xl text-burgundy">{SIGNATURES[s].name}</span>
-            <span className="text-sm text-muted-foreground">{SIGNATURES[s].notes}</span>
-          </li>
+      <div className="mt-8 space-y-7">
+        {PACKAGING_ORDER.map((packaging) => (
+          <div key={packaging}>
+            <p className="mb-3 text-sm font-medium text-primary">{PACKAGING[packaging].label}</p>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {SIGNATURE_ORDER.map((id) => (
+                <figure key={id}>
+                  <img src={SIGNATURES[id].images[packaging]} alt={getSignatureDesign(id, packaging).name} loading="lazy" className="aspect-[4/5] w-full rounded-md object-contain shadow-soft" />
+                  <figcaption className="mt-2 text-xs leading-5 text-muted-foreground">{getSignatureDesign(id, packaging).name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
       <PriceTable line="signature" />
     </DetailShell>
   );

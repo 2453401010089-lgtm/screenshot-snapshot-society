@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { ProductPortrait } from "@/components/shop/ProductPortrait";
 import { OrderLines } from "@/components/shop/OrderLines";
 import { LINES, computeOrder } from "@/lib/catalog";
 import { useOrder } from "@/lib/order-store";
@@ -30,14 +31,7 @@ function ReviewStep() {
   return (
     <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 md:px-10 lg:grid-cols-2 lg:gap-20 lg:py-14">
       <div className="lg:sticky lg:top-36 lg:self-start">
-        <div className="relative aspect-[4/5] overflow-hidden bg-card shadow-soft">
-          <img
-            key={summary.image}
-            src={summary.image}
-            alt={`${summary.productName} – ${summary.variantValue}`}
-            className="animate-fade h-full w-full object-cover"
-          />
-        </div>
+        <ProductPortrait image={summary.image} title={`${summary.productName} – ${summary.variantValue}`} label={summary.productName} />
       </div>
 
       <div>

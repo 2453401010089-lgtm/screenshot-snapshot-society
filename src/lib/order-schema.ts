@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PERSONAL_MESSAGE_MAX_LENGTH } from "./catalog";
+import { CARD_ORDER, SIGNATURE_ORDER, PERSONAL_MESSAGE_MAX_LENGTH } from "./catalog";
 
 export const normalizePhone = (v: string) => v.replace(/[\s.\-()]/g, "");
 
@@ -63,9 +63,9 @@ export const EMPTY_CUSTOMER: CustomerInfo = {
 
 export const selectionSchema = z.object({
   line: z.enum(["card", "single", "signature"]),
-  cardDesign: z.enum(["rose-whisper", "velvet-letter", "meadow-note", "coral-sun"]),
+  cardDesign: z.enum(CARD_ORDER),
   flower: z.enum(["lily", "rose", "tulip", "sunflower", "hydrangea"]),
-  signature: z.enum(["velvet-hour", "coral-reverie", "ivory-muse"]),
+  signature: z.enum(SIGNATURE_ORDER),
   packaging: z.enum(["bag", "round", "rect"]),
   withMessage: z.boolean(),
   qrMemory: z.boolean(),

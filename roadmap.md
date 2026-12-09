@@ -1,4 +1,6 @@
 # MADE TO BLOOM – Roadmap
+- [x] Thay 45 ảnh thật, cập nhật đủ mẫu và giữ màu Bloom Card theo thiết kế sẵn
+- [x] Trình bày ảnh không cắt sản phẩm, tương tác chiều sâu và kiểm thử chọn mẫu
 - [x] Ảnh: intro, home, story, about, 3 collection, 3 thiệp, 15 single bloom, 9 signature
 - [x] Design system (burgundy/ivory/dusty pink/coral, Cormorant + Be Vietnam Pro)
 - [x] Intro ENTER THE GARDEN (petals, zoom, skip, sound off, reduced-motion)

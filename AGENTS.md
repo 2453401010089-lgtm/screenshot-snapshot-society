@@ -31,4 +31,6 @@ use the editor.
 
 - Keep delivery rules in a client-safe pure module and geocoding in a server-only helper; validate scheduling and recompute shipping before every order insert to prevent client-side price tampering.
 - Guest checkout writes only through a validated server function using the privileged client; orders and geocoding caches have no public read/write policies to keep customer information private.
+- Product media uses CDN asset pointers and contain-fit portraits; preserve the full bouquet and transparent packaging rather than cropping or regenerating them.
+- Signature display names are packaging-specific in the shared catalog; the numbered slots group choices, not identical compositions across packaging styles.
 - Accept only geocoder house-number/street matches with verified city metadata; cache results and globally gate Nominatim requests through PostgreSQL to respect its one-request-per-second policy.

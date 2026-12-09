@@ -1,43 +1,61 @@
 import heroBloom from "@/assets/hero-bloom.webp";
-import collectionCard from "@/assets/collection-card.webp";
-import collectionSingle from "@/assets/collection-single.webp";
-import collectionSignature from "@/assets/collection-signature.webp";
+import card_01 from "@/assets/real-products/card-01.webp.asset.json";
+import card_02 from "@/assets/real-products/card-02.webp.asset.json";
+import card_03 from "@/assets/real-products/card-03.webp.asset.json";
+import card_04 from "@/assets/real-products/card-04.webp.asset.json";
+import card_05 from "@/assets/real-products/card-05.webp.asset.json";
+import card_06 from "@/assets/real-products/card-06.webp.asset.json";
+import card_07 from "@/assets/real-products/card-07.webp.asset.json";
+import card_08 from "@/assets/real-products/card-08.webp.asset.json";
+import card_09 from "@/assets/real-products/card-09.webp.asset.json";
+import card_10 from "@/assets/real-products/card-10.webp.asset.json";
+import card_11 from "@/assets/real-products/card-11.webp.asset.json";
+import card_12 from "@/assets/real-products/card-12.webp.asset.json";
+import card_13 from "@/assets/real-products/card-13.webp.asset.json";
+import card_14 from "@/assets/real-products/card-14.webp.asset.json";
+import card_15 from "@/assets/real-products/card-15.webp.asset.json";
+import signature_bag_1 from "@/assets/real-products/signature-bag-1.webp.asset.json";
+import signature_bag_2 from "@/assets/real-products/signature-bag-2.webp.asset.json";
+import signature_bag_3 from "@/assets/real-products/signature-bag-3.webp.asset.json";
+import signature_bag_4 from "@/assets/real-products/signature-bag-4.webp.asset.json";
+import signature_bag_5 from "@/assets/real-products/signature-bag-5.webp.asset.json";
+import signature_rect_1 from "@/assets/real-products/signature-rect-1.webp.asset.json";
+import signature_rect_2 from "@/assets/real-products/signature-rect-2.webp.asset.json";
+import signature_rect_3 from "@/assets/real-products/signature-rect-3.webp.asset.json";
+import signature_rect_4 from "@/assets/real-products/signature-rect-4.webp.asset.json";
+import signature_rect_5 from "@/assets/real-products/signature-rect-5.webp.asset.json";
+import signature_round_1 from "@/assets/real-products/signature-round-1.webp.asset.json";
+import signature_round_2 from "@/assets/real-products/signature-round-2.webp.asset.json";
+import signature_round_3 from "@/assets/real-products/signature-round-3.webp.asset.json";
+import signature_round_4 from "@/assets/real-products/signature-round-4.webp.asset.json";
+import signature_round_5 from "@/assets/real-products/signature-round-5.webp.asset.json";
+import single_hydrangea_bag from "@/assets/real-products/single-hydrangea-bag.webp.asset.json";
+import single_hydrangea_rect from "@/assets/real-products/single-hydrangea-rect.webp.asset.json";
+import single_hydrangea_round from "@/assets/real-products/single-hydrangea-round.webp.asset.json";
+import single_lily_bag from "@/assets/real-products/single-lily-bag.webp.asset.json";
+import single_lily_rect from "@/assets/real-products/single-lily-rect.webp.asset.json";
+import single_lily_round from "@/assets/real-products/single-lily-round.webp.asset.json";
+import single_rose_bag from "@/assets/real-products/single-rose-bag.webp.asset.json";
+import single_rose_rect from "@/assets/real-products/single-rose-rect.webp.asset.json";
+import single_rose_round from "@/assets/real-products/single-rose-round.webp.asset.json";
+import single_sunflower_bag from "@/assets/real-products/single-sunflower-bag.webp.asset.json";
+import single_sunflower_rect from "@/assets/real-products/single-sunflower-rect.webp.asset.json";
+import single_sunflower_round from "@/assets/real-products/single-sunflower-round.webp.asset.json";
+import single_tulip_bag from "@/assets/real-products/single-tulip-bag.webp.asset.json";
+import single_tulip_rect from "@/assets/real-products/single-tulip-rect.webp.asset.json";
+import single_tulip_round from "@/assets/real-products/single-tulip-round.webp.asset.json";
 
-import cardVelvet from "@/assets/products/card-velvet-letter.webp";
-import cardMeadow from "@/assets/products/card-meadow-note.webp";
-import cardCoral from "@/assets/products/card-coral-sun.webp";
-
-import lilyBag from "@/assets/products/single-lily-bag.webp";
-import lilyRound from "@/assets/products/single-lily-round.webp";
-import lilyRect from "@/assets/products/single-lily-rect.webp";
-import roseBag from "@/assets/products/single-rose-bag.webp";
-import roseRound from "@/assets/products/single-rose-round.webp";
-import roseRect from "@/assets/products/single-rose-rect.webp";
-import tulipBag from "@/assets/products/single-tulip-bag.webp";
-import tulipRound from "@/assets/products/single-tulip-round.webp";
-import tulipRect from "@/assets/products/single-tulip-rect.webp";
-import sunBag from "@/assets/products/single-sunflower-bag.webp";
-import sunRound from "@/assets/products/single-sunflower-round.webp";
-import sunRect from "@/assets/products/single-sunflower-rect.webp";
-import hydBag from "@/assets/products/single-hydrangea-bag.webp";
-import hydRound from "@/assets/products/single-hydrangea-round.webp";
-import hydRect from "@/assets/products/single-hydrangea-rect.webp";
-
-import velvetBag from "@/assets/products/signature-velvet-bag.webp";
-import velvetRound from "@/assets/products/signature-velvet-round.webp";
-import velvetRect from "@/assets/products/signature-velvet-rect.webp";
-import coralBag from "@/assets/products/signature-coral-bag.webp";
-import coralRound from "@/assets/products/signature-coral-round.webp";
-import coralRect from "@/assets/products/signature-coral-rect.webp";
-import ivoryBag from "@/assets/products/signature-ivory-bag.webp";
-import ivoryRound from "@/assets/products/signature-ivory-round.webp";
-import ivoryRect from "@/assets/products/signature-ivory-rect.webp";
+const collectionCard = card_02.url;
+const collectionSingle = single_rose_round.url;
+const collectionSignature = signature_bag_3.url;
 
 export type LineId = "card" | "single" | "signature";
 export type PackagingId = "bag" | "round" | "rect";
 export type FlowerId = "lily" | "rose" | "tulip" | "sunflower" | "hydrangea";
-export type CardDesignId = "rose-whisper" | "velvet-letter" | "meadow-note" | "coral-sun";
-export type SignatureId = "velvet-hour" | "coral-reverie" | "ivory-muse";
+export const CARD_ORDER = ["rose-whisper", "velvet-letter", "meadow-note", "coral-sun", "card-05", "card-06", "card-07", "card-08", "card-09", "card-10", "card-11", "card-12", "card-13", "card-14", "card-15"] as const;
+export type CardDesignId = (typeof CARD_ORDER)[number];
+export const SIGNATURE_ORDER = ["velvet-hour", "coral-reverie", "ivory-muse", "garden-light", "blue-reverie"] as const;
+export type SignatureId = (typeof SIGNATURE_ORDER)[number];
 export type MessageFontId = "dancing-script" | "pacifico" | "charm";
 
 export const QR_MEMORY_PRICE = 35000;
@@ -109,28 +127,22 @@ export const LINES: Record<
 export const LINE_ORDER: LineId[] = ["card", "single", "signature"];
 
 export const CARD_DESIGNS: Record<CardDesignId, { name: string; mood: string; image: string }> = {
-  "rose-whisper": {
-    name: "ROSE WHISPER",
-    mood: "Hồng phấn và lá đỏ rượu, dịu dàng như một lời thì thầm.",
-    image: collectionCard,
-  },
-  "velvet-letter": {
-    name: "VELVET LETTER",
-    mood: "Cánh hồng đỏ rượu xếp thành trái tim, dành cho người thương.",
-    image: cardVelvet,
-  },
-  "meadow-note": {
-    name: "MEADOW NOTE",
-    mood: "Sắc hoa đồng nội nhẹ nhàng, trong trẻo như một buổi sáng sớm.",
-    image: cardMeadow,
-  },
-  "coral-sun": {
-    name: "CORAL SUN",
-    mood: "Vòng hoa san hô và cam ấm, gửi đi niềm vui và lời chúc mừng.",
-    image: cardCoral,
-  },
+  "rose-whisper": { name: "GARDEN LETTER", mood: "Sắc hoa rực rỡ, dành cho một lời chúc đầy niềm vui.", image: card_01.url },
+  "velvet-letter": { name: "BLUSH NOTE", mood: "Một lời nhắn dịu dàng trong sắc hồng mềm mại.", image: card_02.url },
+  "meadow-note": { name: "WILD JOY", mood: "Những sắc hoa tươi vui như một cuộc hẹn mùa xuân.", image: card_03.url },
+  "coral-sun": { name: "SKY WHISPER", mood: "Trắng và xanh nhẹ nhàng, gửi một chút bình yên.", image: card_04.url },
+  "card-05": { name: "BLUE SONNET", mood: "Một bản hòa sắc xanh trong trẻo cho người bạn trân quý.", image: card_05.url },
+  "card-06": { name: "PEACH LETTER", mood: "Hồng đào ấm áp, gửi đi lời quan tâm chân thành.", image: card_06.url },
+  "card-07": { name: "SWEET CONFETTI", mood: "Sắc hồng nhiều cung bậc cho một ngày đáng nhớ.", image: card_07.url },
+  "card-08": { name: "MIDNIGHT BLUE", mood: "Sắc xanh trên nền thiệp đen, sâu lắng và nổi bật.", image: card_08.url },
+  "card-09": { name: "GREEN SERENADE", mood: "Trắng và xanh dịu mát, như một khoảng vườn yên tĩnh.", image: card_09.url },
+  "card-10": { name: "IVORY NIGHT", mood: "Sắc trắng nổi bật trên nền đen, tinh tế và khác biệt.", image: card_10.url },
+  "card-11": { name: "AUTUMN LETTER", mood: "Sắc hoa ấm trên nền giấy nâu, gợi một lời nhắn thân tình.", image: card_11.url },
+  "card-12": { name: "SPRING NOTE", mood: "Một chút hồng, trắng và xanh cho cảm xúc nhẹ nhàng.", image: card_12.url },
+  "card-13": { name: "LILAC DREAM", mood: "Sắc tím và hồng mềm mại, dành cho lời yêu thương.", image: card_13.url },
+  "card-14": { name: "SUNLIT LETTER", mood: "Vàng và hồng rạng rỡ, gửi một ngày nhiều nắng.", image: card_14.url },
+  "card-15": { name: "PASTEL POETRY", mood: "Những sắc hoa dịu ngọt, lưu lại một kỷ niệm đẹp.", image: card_15.url },
 };
-export const CARD_ORDER: CardDesignId[] = ["rose-whisper", "velvet-letter", "meadow-note", "coral-sun"];
 
 export const FLOWERS: Record<
   FlowerId,
@@ -140,59 +152,85 @@ export const FLOWERS: Record<
     name: "LILY",
     vi: "Hoa ly",
     meaning: "Sự thuần khiết và lời chúc bình an.",
-    images: { bag: lilyBag, round: lilyRound, rect: lilyRect },
+    images: { bag: single_lily_bag.url, round: single_lily_round.url, rect: single_lily_rect.url },
   },
   rose: {
     name: "ROSE",
     vi: "Hoa hồng",
     meaning: "Tình yêu sâu đậm và sự trân trọng.",
-    images: { bag: roseBag, round: roseRound, rect: roseRect },
+    images: { bag: single_rose_bag.url, round: single_rose_round.url, rect: single_rose_rect.url },
   },
   tulip: {
     name: "TULIP",
     vi: "Hoa tulip",
     meaning: "Một khởi đầu mới đầy dịu dàng.",
-    images: { bag: tulipBag, round: tulipRound, rect: tulipRect },
+    images: { bag: single_tulip_bag.url, round: single_tulip_round.url, rect: single_tulip_rect.url },
   },
   sunflower: {
     name: "SUNFLOWER",
     vi: "Hoa hướng dương",
     meaning: "Niềm tin, sự lạc quan và ấm áp.",
-    images: { bag: sunBag, round: sunRound, rect: sunRect },
+    images: { bag: single_sunflower_bag.url, round: single_sunflower_round.url, rect: single_sunflower_rect.url },
   },
   hydrangea: {
     name: "HYDRANGEA",
     vi: "Hoa cẩm tú cầu",
     meaning: "Lời cảm ơn chân thành từ trái tim.",
-    images: { bag: hydBag, round: hydRound, rect: hydRect },
+    images: { bag: single_hydrangea_bag.url, round: single_hydrangea_round.url, rect: single_hydrangea_rect.url },
   },
 };
 export const FLOWER_ORDER: FlowerId[] = ["lily", "rose", "tulip", "sunflower", "hydrangea"];
 
-export const SIGNATURES: Record<
-  SignatureId,
-  { name: string; notes: string; mood: string; images: Record<PackagingId, string> }
-> = {
-  "velvet-hour": {
-    name: "VELVET HOUR",
-    notes: "Hồng đỏ rượu, mao lương đỏ thẫm, cúc tận tím mận",
-    mood: "Sâu lắng và nồng nàn, cho những lời yêu chưa kịp nói.",
-    images: { bag: velvetBag, round: velvetRound, rect: velvetRect },
+export interface SignatureDesign { name: string; notes: string; mood: string; }
+export const SIGNATURES: Record<SignatureId, SignatureDesign & {
+  images: Record<PackagingId, string>;
+  designs: Record<PackagingId, SignatureDesign>;
+}> = {
+  "velvet-hour": { name: "RUBY ROMANCE", notes: "Bản phối hoa thiết kế sẵn số 01.", mood: "Gửi trọn một cảm xúc theo cách của riêng bạn.",
+    images: { bag: signature_bag_1.url, round: signature_round_1.url, rect: signature_rect_1.url },
+    designs: {
+      bag: { name: "RUBY ROMANCE", notes: "Mẫu phối sẵn cùng túi mica có quai.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      round: { name: "ROSE CLOUD", notes: "Mẫu phối sẵn cùng hộp mica tròn.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      rect: { name: "SPRING MUSE", notes: "Mẫu phối sẵn cùng hộp mica chữ nhật.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+    },
   },
-  "coral-reverie": {
-    name: "CORAL REVERIE",
-    notes: "Mao lương san hô, hồng đào, cẩm chướng mơ",
-    mood: "Rạng rỡ và ấm áp, dành cho ngày vui và lời chúc mừng.",
-    images: { bag: coralBag, round: coralRound, rect: coralRect },
+  "coral-reverie": { name: "PEACH HARMONY", notes: "Bản phối hoa thiết kế sẵn số 02.", mood: "Gửi trọn một cảm xúc theo cách của riêng bạn.",
+    images: { bag: signature_bag_2.url, round: signature_round_2.url, rect: signature_rect_2.url },
+    designs: {
+      bag: { name: "PEACH HARMONY", notes: "Mẫu phối sẵn cùng túi mica có quai.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      round: { name: "GREEN WHISPER", notes: "Mẫu phối sẵn cùng hộp mica tròn.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      rect: { name: "RUBY LETTER", notes: "Mẫu phối sẵn cùng hộp mica chữ nhật.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+    },
   },
-  "ivory-muse": {
-    name: "IVORY MUSE",
-    notes: "Hồng ngà, cát tường trắng, mẫu đơn hồng phấn",
-    mood: "Thanh khiết và nhẹ nhàng, như một lời cảm ơn dịu dàng.",
-    images: { bag: ivoryBag, round: ivoryRound, rect: ivoryRect },
+  "ivory-muse": { name: "BLUSH GARDEN", notes: "Bản phối hoa thiết kế sẵn số 03.", mood: "Gửi trọn một cảm xúc theo cách của riêng bạn.",
+    images: { bag: signature_bag_3.url, round: signature_round_3.url, rect: signature_rect_3.url },
+    designs: {
+      bag: { name: "BLUSH GARDEN", notes: "Mẫu phối sẵn cùng túi mica có quai.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      round: { name: "PEACH GLOW", notes: "Mẫu phối sẵn cùng hộp mica tròn.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      rect: { name: "DUSTY POETRY", notes: "Mẫu phối sẵn cùng hộp mica chữ nhật.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+    },
+  },
+  "garden-light": { name: "IVORY MEADOW", notes: "Bản phối hoa thiết kế sẵn số 04.", mood: "Gửi trọn một cảm xúc theo cách của riêng bạn.",
+    images: { bag: signature_bag_4.url, round: signature_round_4.url, rect: signature_rect_4.url },
+    designs: {
+      bag: { name: "IVORY MEADOW", notes: "Mẫu phối sẵn cùng túi mica có quai.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      round: { name: "VELVET HEART", notes: "Mẫu phối sẵn cùng hộp mica tròn.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      rect: { name: "ROSE RHAPSODY", notes: "Mẫu phối sẵn cùng hộp mica chữ nhật.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+    },
+  },
+  "blue-reverie": { name: "BLUE REVERIE", notes: "Bản phối hoa thiết kế sẵn số 05.", mood: "Gửi trọn một cảm xúc theo cách của riêng bạn.",
+    images: { bag: signature_bag_5.url, round: signature_round_5.url, rect: signature_rect_5.url },
+    designs: {
+      bag: { name: "BLUE REVERIE", notes: "Mẫu phối sẵn cùng túi mica có quai.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      round: { name: "PINK SONNET", notes: "Mẫu phối sẵn cùng hộp mica tròn.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+      rect: { name: "SKY GARDEN", notes: "Mẫu phối sẵn cùng hộp mica chữ nhật.", mood: "Một món quà để lưu giữ những lời yêu thương." },
+    },
   },
 };
-export const SIGNATURE_ORDER: SignatureId[] = ["velvet-hour", "coral-reverie", "ivory-muse"];
+
+export function getSignatureDesign(id: SignatureId, packaging: PackagingId): SignatureDesign {
+  return SIGNATURES[id].designs[packaging];
+}
 
 export const HERO_IMAGE = heroBloom;
 
@@ -268,7 +306,7 @@ export function computeOrder(sel: Selection): OrderSummary {
       price: base,
     });
   } else {
-    const s = SIGNATURES[sel.signature];
+    const s = { ...getSignatureDesign(sel.signature, sel.packaging), images: SIGNATURES[sel.signature].images };
     productName = LINES.signature.name;
     variantLabel = "Mẫu hoa";
     variantValue = s.name;
