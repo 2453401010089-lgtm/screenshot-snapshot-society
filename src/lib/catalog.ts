@@ -31,7 +31,7 @@ import signature_round_4 from "@/assets/real-products/signature-round-4.webp.ass
 import signature_round_5 from "@/assets/real-products/signature-round-5.webp.asset.json";
 import single_hydrangea_bag from "@/assets/real-products/single-hydrangea-bag.webp.asset.json";
 import single_hydrangea_rect from "@/assets/real-products/single-hydrangea-rect.webp.asset.json";
-import single_hydrangea_round from "@/assets/real-products/single-hydrangea-round.webp.asset.json";
+import single_hydrangea_round from "@/assets/real-products/single-hydrangea-round-marble.webp.asset.json";
 import single_lily_bag from "@/assets/real-products/single-lily-bag.webp.asset.json";
 import single_lily_rect from "@/assets/real-products/single-lily-rect.webp.asset.json";
 import single_lily_round from "@/assets/real-products/single-lily-round.webp.asset.json";
