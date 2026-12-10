@@ -3179,18 +3179,34 @@ li:hover > .fa-spot {
   margin-left: -6%;
 }
 .fa-vitrine {
+  --fa-hairline: oklch(1 0 0 / 0.38);
   position: relative;
   display: block;
   width: 100%;
-  padding: 5px;
-  overflow: hidden;
+  padding: 0;
   cursor: pointer;
-  background: oklch(1 0 0 / 0.5);
-  border: 1px solid oklch(1 0 0 / 0.95);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--burgundy) 16%, transparent),
-    0 40px 46px -30px color-mix(in oklab, var(--burgundy-deep) 62%, transparent);
+  background: transparent;
+  border: 0;
+  box-shadow: 0 34px 52px -32px color-mix(in oklab, var(--burgundy-deep) 44%, transparent);
   transition: box-shadow 0.9s var(--ease-bloom);
+}
+/* Four broken hairlines suggest a display without closing the photograph inside a heavy frame. */
+.fa-vitrine::after {
+  content: "";
+  position: absolute;
+  inset: -0.55rem;
+  pointer-events: none;
+  opacity: 0.72;
+  background:
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) left top / 2.2rem 1px no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) left top / 1px 2.2rem no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) right top / 2.2rem 1px no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) right top / 1px 2.2rem no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) left bottom / 2.2rem 1px no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) left bottom / 1px 2.2rem no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) right bottom / 2.2rem 1px no-repeat,
+    linear-gradient(var(--fa-hairline), var(--fa-hairline)) right bottom / 1px 2.2rem no-repeat;
+  transition: opacity 0.9s var(--ease-bloom);
 }
 .fa-vitrine img {
   display: block;
@@ -3217,9 +3233,12 @@ li:hover > .fa-spot {
 .fa-vitrine:hover,
 .fa-vitrine:focus-visible {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--burgundy) 28%, transparent),
-    0 0 46px -4px oklch(1 0.02 80 / 0.95),
-    0 40px 46px -30px color-mix(in oklab, var(--burgundy-deep) 62%, transparent);
+    0 0 42px -8px oklch(1 0.02 80 / 0.72),
+    0 36px 54px -32px color-mix(in oklab, var(--burgundy-deep) 50%, transparent);
+}
+.fa-vitrine:hover::after,
+.fa-vitrine:focus-visible::after {
+  opacity: 1;
 }
 .fa-plinth {
   position: relative;
@@ -3536,7 +3555,7 @@ li:hover > .fa-spot {
 .fa-act[data-tone="dark"] .fa-look-cap {
   text-shadow: 0 1px 14px oklch(0.15 0.05 15 / 0.9);
 }
-/* Phones: the lead piece is large, the two others sit beside each other, staggered a different way per look. */
+/* Phones: one clear lead, then two equal supporting pieces on a shared horizontal axis. */
 @media (max-width: 899.98px) {
   .fa-look-item[data-role="lead"] {
     grid-column: 1 / 12;
@@ -3546,16 +3565,17 @@ li:hover > .fa-spot {
   }
   .fa-look-item[data-role="b"] {
     grid-column: 7 / 13;
-    margin-top: 3rem;
+    margin-top: 0;
   }
   .fa-look[data-look="2"] .fa-look-item[data-role="lead"] {
     grid-column: 1 / -1;
   }
   .fa-look[data-look="2"] .fa-look-item[data-role="a"] {
     grid-column: 2 / 7;
-    margin-top: 2.5rem;
+    margin-top: 0;
   }
   .fa-look[data-look="2"] .fa-look-item[data-role="b"] {
+    grid-column: 7 / 12;
     margin-top: 0;
   }
   .fa-look[data-look="3"] .fa-look-head {
@@ -3573,21 +3593,22 @@ li:hover > .fa-spot {
     grid-column: 3 / 13;
   }
   .fa-look[data-look="3"] .fa-look-item[data-role="a"] {
-    grid-column: 1 / 8;
+    grid-column: 1 / 7;
   }
   .fa-look[data-look="3"] .fa-look-item[data-role="b"] {
-    grid-column: 8 / 13;
-    margin-top: 5rem;
+    grid-column: 7 / 13;
+    margin-top: 0;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="lead"] {
+    grid-column: 1 / -1;
   }
   .fa-look[data-look="4"] .fa-look-item[data-role="a"] {
-    grid-column: 6 / 13;
-    z-index: 2;
-    margin-top: -5.5rem;
+    grid-column: 1 / 7;
+    margin-top: 0;
   }
   .fa-look[data-look="4"] .fa-look-item[data-role="b"] {
-    grid-column: 1 / 6;
-    grid-row: 3;
-    margin-top: 1rem;
+    grid-column: 7 / 13;
+    margin-top: 0;
   }
   .fa-look[data-look="5"] .fa-look-head {
     text-align: center;
@@ -3604,7 +3625,12 @@ li:hover > .fa-spot {
     width: min(1240px, 100% - 9rem);
     row-gap: clamp(2.5rem, 6vh, 4.5rem);
   }
-  /* LOOK 01 · the lead in the centre, one piece low on the left, one high on the right */
+  /* LOOK 01 · an ascending diagonal: equal horizontal steps and equal vertical steps. */
+  .fa-look[data-look="1"] .fa-look-set,
+  .fa-look[data-look="3"] .fa-look-set {
+    --fa-diagonal: clamp(3.5rem, 7vw, 6.5rem);
+    grid-template-rows: auto auto;
+  }
   .fa-look[data-look="1"] .fa-look-head {
     grid-area: 1 / 3 / 2 / 11;
     text-align: center;
@@ -3614,16 +3640,19 @@ li:hover > .fa-spot {
   }
   .fa-look[data-look="1"] .fa-look-item[data-role="lead"] {
     grid-area: 2 / 5 / 3 / 9;
+    align-self: center;
   }
   .fa-look[data-look="1"] .fa-look-item[data-role="a"] {
     grid-area: 2 / 1 / 3 / 4;
-    margin-top: 46%;
+    align-self: center;
+    translate: 0 var(--fa-diagonal);
   }
   .fa-look[data-look="1"] .fa-look-item[data-role="b"] {
     grid-area: 2 / 10 / 3 / 13;
-    margin-top: 12%;
+    align-self: center;
+    translate: 0 calc(-1 * var(--fa-diagonal));
   }
-  /* LOOK 02 · leaning left: the lead takes half the page, the others stay small on the right */
+  /* LOOK 02 · the large lead faces two equal supporting pieces on one top edge. */
   .fa-look[data-look="2"] .fa-look-set {
     grid-template-rows: auto 1fr;
   }
@@ -3635,51 +3664,52 @@ li:hover > .fa-spot {
     padding-top: 2rem;
   }
   .fa-look[data-look="2"] .fa-look-item[data-role="a"] {
-    grid-area: 2 / 8 / 3 / 11;
+    grid-area: 2 / 7 / 3 / 10;
+    align-self: start;
   }
   .fa-look[data-look="2"] .fa-look-item[data-role="b"] {
-    grid-area: 2 / 11 / 3 / 13;
-    margin-top: 9rem;
+    grid-area: 2 / 10 / 3 / 13;
+    align-self: start;
+    margin-top: 0;
   }
-  /* LOOK 03 · uneven distances: a wide gap on the left, none on the right */
-  .fa-look[data-look="3"] .fa-look-set {
-    grid-template-rows: auto 1fr;
-  }
+  /* LOOK 03 · the same measured grid, falling in the opposite direction. */
   .fa-look[data-look="3"] .fa-look-head {
     grid-area: 1 / 1 / 2 / 5;
   }
   .fa-look[data-look="3"] .fa-look-item[data-role="lead"] {
-    grid-area: 1 / 6 / 3 / 10;
-    margin-top: 5rem;
+    grid-area: 2 / 5 / 3 / 9;
+    align-self: center;
   }
   .fa-look[data-look="3"] .fa-look-item[data-role="a"] {
     grid-area: 2 / 1 / 3 / 4;
-    align-self: end;
+    align-self: center;
+    translate: 0 calc(-1 * var(--fa-diagonal));
   }
   .fa-look[data-look="3"] .fa-look-item[data-role="b"] {
-    grid-area: 1 / 10 / 3 / 13;
+    grid-area: 2 / 10 / 3 / 13;
+    align-self: center;
+    translate: 0 var(--fa-diagonal);
   }
-  /* LOOK 04 · layered: one piece overlaps the lead, flowers cross the corner in front */
+  /* LOOK 04 · an asymmetric horizontal group with no overlap and two matched supports. */
   .fa-look[data-look="4"] .fa-look-set {
     grid-template-rows: auto 1fr;
   }
   .fa-look[data-look="4"] .fa-look-item[data-role="lead"] {
-    grid-area: 1 / 1 / 3 / 7;
+    grid-area: 1 / 1 / 3 / 6;
   }
   .fa-look[data-look="4"] .fa-look-head {
-    grid-area: 1 / 8 / 2 / 12;
+    grid-area: 1 / 7 / 2 / 13;
   }
   .fa-look[data-look="4"] .fa-look-item[data-role="a"] {
     grid-area: 2 / 6 / 3 / 9;
-    align-self: end;
-    margin-bottom: -6rem;
-    z-index: 2;
+    align-self: start;
   }
   .fa-look[data-look="4"] .fa-look-item[data-role="b"] {
-    grid-area: 2 / 10 / 3 / 13;
-    margin-top: 1rem;
+    grid-area: 2 / 9 / 3 / 12;
+    align-self: start;
+    margin-top: 0;
   }
-  /* LOOK 05 · the last page: three pieces fanned like prints, the lead on top */
+  /* LOOK 05 · a balanced horizontal trio: equal supports flank the larger lead. */
   .fa-look[data-look="5"] .fa-look-head {
     grid-area: 1 / 2 / 2 / 12;
     text-align: center;
@@ -3692,25 +3722,17 @@ li:hover > .fa-spot {
   }
   .fa-look[data-look="5"] .fa-look-item[data-role="lead"] {
     grid-area: 2 / 4 / 3 / 10;
-    z-index: 2;
+    align-self: center;
   }
   .fa-look[data-look="5"] .fa-look-item[data-role="a"] {
-    grid-area: 2 / 1 / 3 / 5;
-    margin-top: 7rem;
+    grid-area: 2 / 1 / 3 / 4;
+    align-self: center;
+    margin-top: 0;
   }
   .fa-look[data-look="5"] .fa-look-item[data-role="b"] {
-    grid-area: 2 / 9 / 3 / 13;
-    margin-top: 7rem;
-  }
-  .fa-look[data-look="5"] [data-role="a"] .fa-shot {
-    rotate: -4deg;
-  }
-  .fa-look[data-look="5"] [data-role="b"] .fa-shot {
-    rotate: 4deg;
-  }
-  .fa-look[data-look="5"] [data-role="a"] .fa-look-cap,
-  .fa-look[data-look="5"] [data-role="b"] .fa-look-cap {
-    margin-top: 2.6rem;
+    grid-area: 2 / 10 / 3 / 13;
+    align-self: center;
+    margin-top: 0;
   }
   .fa-look[data-look="5"] [data-role="b"] .fa-look-cap {
     justify-content: flex-end;
