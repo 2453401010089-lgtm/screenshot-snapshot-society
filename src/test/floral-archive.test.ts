@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_SELECTION, computeOrder } from "@/lib/catalog";
-import { ARTWORKS, BOTANICAL_GROUPS, CARD_ARTWORKS, SALON_ARTWORKS } from "@/lib/floral-archive";
+import { ARTWORKS, BOTANICAL_ZONES, CAMPAIGN_LOOKS, CARD_ARTWORKS } from "@/lib/floral-archive";
 
 describe("THE FLORAL ARCHIVE", () => {
   it("exhibits exactly 45 different artworks, 15 in each room", () => {
@@ -9,9 +9,8 @@ describe("THE FLORAL ARCHIVE", () => {
     expect(new Set(ARTWORKS.map((a) => a.id)).size).toBe(45);
     expect(new Set(ARTWORKS.map((a) => a.image)).size).toBe(45);
     expect(CARD_ARTWORKS).toHaveLength(15);
-    expect(SALON_ARTWORKS).toHaveLength(15);
-    expect(BOTANICAL_GROUPS.map((g) => g.name)).toEqual(["ROSE", "TULIP", "LILY", "SUNFLOWER", "HYDRANGEA"]);
-    for (const group of BOTANICAL_GROUPS) expect(group.artworks).toHaveLength(3);
+    expect(ARTWORKS.filter((a) => a.room === "single")).toHaveLength(15);
+    expect(ARTWORKS.filter((a) => a.room === "signature")).toHaveLength(15);
   });
 
   it("gives every artwork its own short message", () => {
@@ -19,9 +18,20 @@ describe("THE FLORAL ARCHIVE", () => {
     for (const a of ARTWORKS) expect(a.message.length).toBeLessThanOrEqual(70);
   });
 
-  it("stages one centrepiece, seven pieces around it and seven in the alcoves", () => {
-    const count = (role: string) => SALON_ARTWORKS.filter((a) => a.role === role).length;
-    expect([count("centre"), count("arc"), count("niche")]).toEqual([1, 7, 7]);
+  it("shows SINGLE BLOOM in three displays of five: bag, rectangular box, round box", () => {
+    expect(BOTANICAL_ZONES.map((z) => z.packaging)).toEqual(["bag", "rect", "round"]);
+    for (const zone of BOTANICAL_ZONES) {
+      expect(zone.artworks).toHaveLength(5);
+      expect(zone.artworks.map((a) => a.name)).toEqual(["ROSE", "TULIP", "LILY", "SUNFLOWER", "HYDRANGEA"]);
+      for (const a of zone.artworks) expect(a.detail).toBe(zone.vi);
+    }
+  });
+
+  it("shows SIGNATURE BLOOM in five looks of three, each with one lead piece", () => {
+    expect(CAMPAIGN_LOOKS).toHaveLength(5);
+    for (const look of CAMPAIGN_LOOKS) expect(look.support).toHaveLength(2);
+    const all = CAMPAIGN_LOOKS.flatMap((l) => [l.lead, ...l.support]);
+    expect(new Set(all.map((a) => a.id)).size).toBe(15);
   });
 
   it("hands the shop the exact product the visitor was looking at", () => {

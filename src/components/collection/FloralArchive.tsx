@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import openingMobile from "@/assets/collection/archive-opening-m.webp.asset.json";
 import opening from "@/assets/collection/archive-opening.webp.asset.json";
 import { ARTWORKS, type Artwork } from "@/lib/floral-archive";
 
 import { ArtworkDialog } from "./ArtworkDialog";
-import { BotanicalRoom, CardRoom, SalonRoom } from "./Rooms";
+import { BotanicalRoom, CampaignRoom, CardRoom } from "./Rooms";
 
 const STOPS = [
   { anchor: "the-archive", room: "archive", label: "THE ARCHIVE" },
@@ -106,16 +106,7 @@ export function FloralArchive() {
 
       <CardRoom onOpen={open} />
       <BotanicalRoom onOpen={open} />
-      <SalonRoom onOpen={open} />
-
-      <section className="fa-finale" aria-label="Exhibition closing">
-        <img src={opening.url} alt="" loading="lazy" decoding="async" aria-hidden="true" />
-        <p data-reveal>EVERY FLOWER HAS A STORY.</p>
-        <span aria-hidden="true" data-reveal style={{ "--i": 3 } as CSSProperties} />
-        <p data-reveal style={{ "--i": 6 } as CSSProperties}>
-          EVERY STORY DESERVES TO BE FELT.
-        </p>
-      </section>
+      <CampaignRoom onOpen={open} />
 
       <ArtworkDialog index={index} onChange={setIndex} />
     </div>

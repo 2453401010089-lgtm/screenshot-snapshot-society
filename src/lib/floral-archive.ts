@@ -3,7 +3,6 @@ import {
   CARD_ORDER,
   FLOWERS,
   PACKAGING,
-  PACKAGING_ORDER,
   SIGNATURES,
   getSignatureDesign,
   type CardDesignId,
@@ -41,19 +40,19 @@ export const ROOMS: Record<LineId, { no: string; anchor: string; name: string; t
     no: "02",
     anchor: "single-bloom",
     name: "SINGLE BLOOM",
-    theme: "THE BOTANICAL COLLECTION",
-    intro: "Năm loài hoa, mỗi loài hiện diện trong ba dáng bao bì mica trong suốt giữa ánh sáng nhà kính.",
+    theme: "THE BOTANICAL EDITORIAL",
+    intro: "Năm loài hoa trong ba dáng bao bì mica, sắp đặt giữa những tầng hoa như một bộ ảnh nghệ thuật.",
   },
   signature: {
     no: "03",
     anchor: "signature-bloom",
     name: "SIGNATURE BLOOM",
-    theme: "THE GRAND FLORAL SALON",
-    intro: "Mười lăm bản phối mang dấu ấn riêng của MADE TO BLOOM, đặt trên bục như những tác phẩm điêu khắc.",
+    theme: "THE FLORAL CAMPAIGN",
+    intro: "Mười lăm bản phối mang dấu ấn riêng của MADE TO BLOOM, lần lượt bước ra trong năm khung hình.",
   },
 };
 
-/** The order the five flowers are shown in ROOM 02. */
+/** The order the five flowers are shown inside each ROOM 02 display. */
 export const BOTANICAL_ORDER: FlowerId[] = ["rose", "tulip", "lily", "sunflower", "hydrangea"];
 
 const CARD_RATIOS: Record<CardDesignId, number> = {
@@ -122,24 +121,20 @@ const SIGNATURE_WIDE: Partial<Record<`${SignatureId}:${PackagingId}`, number>> =
   "velvet-hour:rect": 1, "garden-light:rect": 1, "blue-reverie:rect": 1, "garden-light:bag": 0.8,
 };
 
-/** ROOM 03 staging: one centrepiece, seven pieces around it, seven in the alcoves behind. */
-export type SalonRole = "centre" | "arc" | "niche";
-const SALON: [SalonRole, SignatureId, PackagingId][] = [
-  ["centre", "garden-light", "round"],
-  ["arc", "coral-reverie", "rect"],
-  ["arc", "ivory-muse", "rect"],
-  ["arc", "velvet-hour", "rect"],
-  ["arc", "velvet-hour", "round"],
-  ["arc", "garden-light", "rect"],
-  ["arc", "ivory-muse", "round"],
-  ["arc", "blue-reverie", "rect"],
-  ["niche", "velvet-hour", "bag"],
-  ["niche", "coral-reverie", "bag"],
-  ["niche", "coral-reverie", "round"],
-  ["niche", "ivory-muse", "bag"],
-  ["niche", "blue-reverie", "round"],
-  ["niche", "garden-light", "bag"],
-  ["niche", "blue-reverie", "bag"],
+/** ROOM 02 displays, in walking order: one packaging style per display, the five flowers inside it. */
+const ZONES: [PackagingId, string, string][] = [
+  ["bag", "MICA FLOWER BAG", "Năm loài hoa trong dáng túi có quai — nhẹ, trong, sẵn sàng để trao tay."],
+  ["rect", "RECTANGULAR MICA BOX", "Một khu vườn nhỏ được giữ trọn sau lớp mica trong suốt."],
+  ["round", "ROUND MICA BOX", "Hộp tròn ôm lấy đóa hoa, thắt nơ như một món quà đã gói sẵn."],
+];
+
+/** ROOM 03 campaign: five looks of three pieces; the first piece of each look is its lead. */
+const LOOKS: [SignatureId, PackagingId][][] = [
+  [["garden-light", "round"], ["velvet-hour", "bag"], ["coral-reverie", "rect"]],
+  [["ivory-muse", "rect"], ["garden-light", "rect"], ["velvet-hour", "round"]],
+  [["ivory-muse", "round"], ["coral-reverie", "bag"], ["ivory-muse", "bag"]],
+  [["blue-reverie", "rect"], ["blue-reverie", "bag"], ["garden-light", "bag"]],
+  [["velvet-hour", "rect"], ["blue-reverie", "round"], ["coral-reverie", "round"]],
 ];
 
 export const CARD_ARTWORKS: Artwork[] = CARD_ORDER.map((id) => ({
@@ -153,39 +148,49 @@ export const CARD_ARTWORKS: Artwork[] = CARD_ORDER.map((id) => ({
   pick: { line: "card", cardDesign: id },
 }));
 
-export const BOTANICAL_GROUPS: { flower: FlowerId; name: string; vi: string; meaning: string; artworks: Artwork[] }[] =
-  BOTANICAL_ORDER.map((flower) => ({
-    flower,
+function single(flower: FlowerId, packaging: PackagingId): Artwork {
+  return {
+    id: `single:${flower}:${packaging}`,
+    room: "single",
     name: FLOWERS[flower].name,
-    vi: FLOWERS[flower].vi,
-    meaning: FLOWERS[flower].meaning,
-    artworks: PACKAGING_ORDER.map((packaging) => ({
-      id: `single:${flower}:${packaging}`,
-      room: "single" as const,
-      name: FLOWERS[flower].name,
-      detail: PACKAGING[packaging].label,
-      image: FLOWERS[flower].images[packaging],
-      message: SINGLE_MESSAGES[flower][packaging],
-      ratio: SINGLE_WIDE[`${flower}:${packaging}`] ?? 0.75,
-      pick: { line: "single" as const, flower, packaging },
-    })),
+    detail: PACKAGING[packaging].label,
+    image: FLOWERS[flower].images[packaging],
+    message: SINGLE_MESSAGES[flower][packaging],
+    ratio: SINGLE_WIDE[`${flower}:${packaging}`] ?? 0.75,
+    pick: { line: "single", flower, packaging },
+  };
+}
+
+function signature(id: SignatureId, packaging: PackagingId): Artwork {
+  return {
+    id: `signature:${id}:${packaging}`,
+    room: "signature",
+    name: getSignatureDesign(id, packaging).name,
+    detail: PACKAGING[packaging].label,
+    image: SIGNATURES[id].images[packaging],
+    message: SIGNATURE_MESSAGES[id][packaging],
+    ratio: SIGNATURE_WIDE[`${id}:${packaging}`] ?? 0.75,
+    pick: { line: "signature", signature: id, packaging },
+  };
+}
+
+export const BOTANICAL_ZONES: { packaging: PackagingId; name: string; vi: string; note: string; artworks: Artwork[] }[] =
+  ZONES.map(([packaging, name, note]) => ({
+    packaging,
+    name,
+    vi: PACKAGING[packaging].label,
+    note,
+    artworks: BOTANICAL_ORDER.map((flower) => single(flower, packaging)),
   }));
 
-export const SALON_ARTWORKS: (Artwork & { role: SalonRole })[] = SALON.map(([role, signature, packaging]) => ({
-  role,
-  id: `signature:${signature}:${packaging}`,
-  room: "signature",
-  name: getSignatureDesign(signature, packaging).name,
-  detail: PACKAGING[packaging].label,
-  image: SIGNATURES[signature].images[packaging],
-  message: SIGNATURE_MESSAGES[signature][packaging],
-  ratio: SIGNATURE_WIDE[`${signature}:${packaging}`] ?? 0.75,
-  pick: { line: "signature", signature, packaging },
+export const CAMPAIGN_LOOKS: { lead: Artwork; support: Artwork[] }[] = LOOKS.map(([lead, ...support]) => ({
+  lead: signature(...lead!),
+  support: support.map((piece) => signature(...piece)),
 }));
 
 /** All 45 pieces in the order a visitor walks past them; the detail window steps through this list. */
 export const ARTWORKS: Artwork[] = [
   ...CARD_ARTWORKS,
-  ...BOTANICAL_GROUPS.flatMap((g) => g.artworks),
-  ...SALON_ARTWORKS,
+  ...BOTANICAL_ZONES.flatMap((z) => z.artworks),
+  ...CAMPAIGN_LOOKS.flatMap((l) => [l.lead, ...l.support]),
 ];

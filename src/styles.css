@@ -2349,8 +2349,8 @@ li[data-kind="note"] .gh-mail-stamp {
 }
 
 /* ---------- THE FLORAL ARCHIVE (/collection): an opening and three exhibition rooms ----------
- * Each room keeps its environment photo pinned behind it while the pieces scroll past;
- * a wall with an arch (.fa-passage) is the only transition between rooms. CSS only.
+ * ROOM 01 keeps its environment photo pinned behind it while the frames scroll past;
+ * ROOM 02 and ROOM 03 are sequences of acts (.fa-act), each with its own flower photograph. CSS only.
  */
 :root {
   --fa-champagne: oklch(0.84 0.05 86);
@@ -2732,36 +2732,6 @@ li[data-kind="note"] .gh-mail-stamp {
   color: color-mix(in oklab, var(--ink) 78%, transparent);
 }
 
-/* The wall between two rooms */
-.fa-passage {
-  height: 86vh;
-}
-.fa-passage svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.fa-arch-trim {
-  fill: none;
-  stroke: var(--fa-champagne-deep);
-  stroke-width: 2;
-}
-.fa-passage[data-to="greenhouse"] .fa-wall-from {
-  stop-color: var(--ivory);
-}
-.fa-passage[data-to="greenhouse"] .fa-wall-to {
-  stop-color: var(--fa-conservatory);
-}
-.fa-passage[data-to="salon"] .fa-wall-from {
-  stop-color: var(--fa-conservatory);
-}
-.fa-passage[data-to="salon"] .fa-wall-to {
-  stop-color: var(--burgundy);
-}
-.fa-passage[data-to="salon"] .fa-arch-trim {
-  stroke: var(--fa-champagne);
-}
-
 /* ROOM 01 · a classical Paris gallery, hung salon-style */
 .fa-r1 .fa-room-bg::after {
   background: color-mix(in oklab, var(--ivory) 26%, transparent);
@@ -2930,107 +2900,283 @@ li:hover > .fa-spot {
   .fa-salon li:nth-child(15) { grid-column: 9 / span 4; margin-top: 3rem; }
 }
 
-/* ROOM 02 · a botanical conservatory: five bays of plinths */
-.fa-r2 .fa-room-bg::before {
+/* ROOM 02 and ROOM 03 are made of full-bleed acts. Each act has its own flower photograph, which
+ * dissolves into the next one through the base colour; nothing is pinned and nothing follows the scroll. */
+.fa-act {
+  --fa-base: var(--ivory);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.fa-act-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.fa .fa-act-bg[data-reveal] {
+  transform: none;
+  transition: opacity 2s var(--ease-bloom);
+}
+.fa-act-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--fa-pos, 50% 50%);
+}
+.fa-act-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: radial-gradient(ellipse 60% 70% at 70% 10%, oklch(0.99 0.05 100 / 0.7), transparent 70%);
-  animation: fa-sun 16s ease-in-out infinite alternate;
+  background:
+    linear-gradient(to bottom, var(--fa-top, var(--fa-base)), transparent var(--fa-fade, clamp(5rem, 17vh, 10rem))),
+    linear-gradient(to top, var(--fa-bottom, var(--fa-base)), transparent clamp(5rem, 17vh, 10rem));
 }
-.fa-r2 .fa-room-bg::after {
-  background: color-mix(in oklab, var(--ivory) 30%, transparent);
-}
-.fa-leaves {
+.fa-fg {
   position: absolute;
-  inset: -8%;
+  z-index: -1;
+  width: clamp(13rem, 34vw, 30rem);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 30px 34px oklch(0.2 0.05 15 / 0.28));
+}
+.fa .fa-fg[data-reveal] {
+  transform: translate3d(var(--fx, -9%), var(--fy, 7%), 0) scale(1.05);
+  transition:
+    opacity 1.8s var(--ease-bloom) 0.25s,
+    transform 2.6s var(--ease-bloom) 0.25s;
+}
+.fa .fa-fg[data-reveal][data-in="true"] {
+  transform: none;
+}
+.fa-fg[data-at="open-left"] {
+  left: -4%;
+  bottom: -3%;
+}
+.fa-fg[data-at="open-right"] {
+  --fx: 9%;
+  --fy: -7%;
+  right: -4%;
+  top: 4%;
+  width: clamp(11rem, 28vw, 25rem);
+}
+.fa-fg[data-at="zone-corner"] {
+  --fx: 9%;
+  right: -3%;
+  bottom: -2%;
+  width: clamp(10rem, 24vw, 21rem);
+  scale: -1 1;
+}
+.fa-fg[data-at="look-corner"] {
+  --fx: 8%;
+  --fy: -6%;
+  z-index: 3;
+  right: -5%;
+  top: -2%;
+  width: clamp(10rem, 25vw, 23rem);
+}
+@keyframes fa-petal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  14% {
+    opacity: 0.9;
+  }
+  78% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 7vw), 82vh, 0) rotate(var(--r, 260deg));
+  }
+}
+.fa-burst {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
   z-index: 2;
-  background-size: cover;
-  background-position: center;
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-  animation: fa-leaves 40s ease-in-out infinite alternate;
+  pointer-events: none;
 }
-.fa:not([data-active="single"]) .fa-leaves,
-.fa:not([data-active="single"]) .fa-r2 .fa-room-bg::before {
-  animation-play-state: paused;
+.fa .fa-burst[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
-.fa-r2 .fa-room-body::after {
-  background: linear-gradient(to top, var(--fa-conservatory), transparent);
+.fa-burst i {
+  position: absolute;
+  top: 2%;
+  left: calc(9% + var(--i) * 15%);
+  width: calc(0.8rem + var(--i) * 0.11rem);
+  aspect-ratio: 4 / 5;
+  border-radius: 80% 12% 80% 30%;
+  background: linear-gradient(135deg, var(--dusty-soft), var(--dusty) 55%, var(--burgundy));
+  opacity: 0;
+}
+.fa-burst i:nth-child(even) {
+  --dx: -6vw;
+  --r: -220deg;
+  top: 9%;
+}
+.fa-burst[data-in="true"] i {
+  animation: fa-petal calc(4.2s + var(--i) * 0.5s) cubic-bezier(0.3, 0.1, 0.5, 1) calc(var(--i) * 0.32s) 1 both;
+}
+
+/* ROOM 02 · botanical editorial: three displays, each a horizontal strip of five */
+.fa-r2-open {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  --fa-fade: clamp(7rem, 26vh, 15rem);
 }
 .fa-r2 .fa-head {
-  width: min(1240px, 100%);
-  margin-inline: auto;
-  text-align: left;
+  position: relative;
+  max-width: 44rem;
+  padding-block: clamp(8rem, 20vh, 12rem);
 }
-.fa-r2 .fa-head-intro {
-  margin-inline: 0;
+.fa-r2 .fa-head::before {
+  content: "";
+  position: absolute;
+  inset: 12% -6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--ivory) 92%, transparent) 45%, transparent);
 }
-.fa-r2 .fa-head h2,
 .fa-r2 .fa-head-no,
 .fa-r2 .fa-head-theme {
-  color: var(--olive);
+  color: var(--burgundy);
 }
-.fa-bay {
+.fa-zone {
+  padding-block: clamp(7rem, 17vh, 11rem) clamp(8rem, 19vh, 12rem);
+}
+.fa-zone[data-zone="1"] {
+  --fa-pos: 36% 50%;
+}
+.fa-zone[data-zone="2"] {
+  --fa-pos: 62% 30%;
+}
+.fa-zone[data-zone="3"] {
+  --fa-pos: 50% 100%;
+}
+.fa-zone-head {
   position: relative;
-  display: grid;
-  gap: 2rem;
-  width: min(1240px, 100% - 2 * var(--fa-pad));
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+  width: fit-content;
+  max-width: min(30rem, 100% - 2 * var(--fa-pad));
+  margin-inline: var(--fa-pad);
+  text-shadow:
+    0 0 26px var(--ivory),
+    0 0 10px var(--ivory);
 }
-.fa-bay::after {
+.fa-zone-head::before {
   content: "";
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--olive) 40%, transparent), transparent);
+  position: absolute;
+  inset: -30% -22%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--ivory) 88%, transparent) 40%, transparent);
 }
-.fa-bay header {
-  text-shadow: 0 0 24px var(--ivory);
-}
-.fa-bay-no {
+.fa-zone-no {
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 1.1rem;
-  color: var(--olive);
+  font-size: 1.15rem;
+  color: var(--burgundy);
 }
-.fa-bay h3 {
-  margin-top: 0.3rem;
+.fa-zone h3 {
+  margin-top: 0.4rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.5rem, 12vw, 4rem);
-  line-height: 1;
-  letter-spacing: 0.03em;
-  color: var(--olive);
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  color: var(--burgundy);
 }
-.fa-bay-vi {
-  margin-top: 0.9rem;
+.fa-zone-vi {
+  margin-top: 1rem;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.26em;
   text-transform: uppercase;
 }
-.fa-bay-meaning {
-  max-width: 17rem;
+.fa-zone-note {
+  max-width: 22rem;
   margin-top: 0.6rem;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   line-height: 1.45;
 }
-.fa-plinths {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 2.2rem 1rem;
+.fa-zone[data-zone="1"] .fa-zone-head {
+  margin-left: auto;
+  text-align: right;
 }
-.fa-plinths li {
-  flex: 1 1 40%;
-  min-width: 0;
+.fa-zone[data-zone="1"] .fa-zone-note {
+  margin-left: auto;
 }
-.fa-plinths li:first-child {
-  flex: 0 0 76%;
+.fa-zone[data-zone="3"] .fa-zone-head {
   margin-inline: auto;
+  text-align: center;
+}
+.fa-zone[data-zone="3"] .fa-zone-note {
+  margin-inline: auto;
+}
+.fa-rail-wrap {
+  min-width: 0;
+  margin-top: clamp(1rem, 3vh, 2.5rem);
+}
+.fa .fa-rail {
+  --fa-w: min(66vw, 18.5rem);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1.2rem, 3vw, 3rem);
+  padding: 3rem var(--fa-pad) 2.4rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.fa-rail::-webkit-scrollbar {
+  display: none;
+}
+.fa-rail[data-drag="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+.fa-rail > li {
+  flex: none;
+  width: calc(var(--fa-w) * var(--s, 1));
+}
+/* Display 01: pieces stand on plinths of different heights, entering from the left. */
+.fa-zone[data-zone="1"] .fa-rail {
+  padding-left: max(var(--fa-pad), 9vw);
+}
+/* Display 02: pieces hang at different heights from the flowers overhead. */
+.fa-zone[data-zone="2"] .fa-rail {
+  align-items: flex-start;
+  padding-top: 0;
+}
+.fa-zone[data-zone="2"] .fa-rail > li {
+  padding-top: calc(2.5rem + var(--i) * 2.4rem);
+  background: linear-gradient(color-mix(in oklab, var(--burgundy) 45%, transparent), color-mix(in oklab, var(--burgundy) 45%, transparent))
+    50% 0 / 1px calc(2.5rem + var(--i) * 2.4rem) no-repeat;
+}
+.fa-zone[data-zone="2"] .fa-plinth {
+  height: 2.6rem;
+  width: 100%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  color: var(--burgundy);
+  text-shadow: 0 0 14px var(--ivory);
+}
+/* Display 03: a low common ledge, the largest pieces first and last. */
+.fa-zone[data-zone="3"] .fa-rail {
+  padding-left: max(var(--fa-pad), 14vw);
+}
+.fa-zone[data-zone="3"] .fa-plinth {
+  width: 112%;
+  height: 2.8rem;
+  margin-left: -6%;
 }
 .fa-vitrine {
   position: relative;
@@ -3039,11 +3185,11 @@ li:hover > .fa-spot {
   padding: 5px;
   overflow: hidden;
   cursor: pointer;
-  background: oklch(1 0 0 / 0.42);
+  background: oklch(1 0 0 / 0.5);
   border: 1px solid oklch(1 0 0 / 0.95);
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--olive) 20%, transparent),
-    0 36px 44px -32px color-mix(in oklab, var(--olive) 70%, black);
+    0 0 0 1px color-mix(in oklab, var(--burgundy) 16%, transparent),
+    0 40px 46px -30px color-mix(in oklab, var(--burgundy-deep) 62%, transparent);
   transition: box-shadow 0.9s var(--ease-bloom);
 }
 .fa-vitrine img {
@@ -3071,22 +3217,23 @@ li:hover > .fa-spot {
 .fa-vitrine:hover,
 .fa-vitrine:focus-visible {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--olive) 30%, transparent),
-    0 0 70px -6px oklch(0.99 0.06 100 / 0.9),
-    0 36px 44px -32px color-mix(in oklab, var(--olive) 70%, black);
+    0 0 0 1px color-mix(in oklab, var(--burgundy) 28%, transparent),
+    0 0 46px -4px oklch(1 0.02 80 / 0.95),
+    0 40px 46px -30px color-mix(in oklab, var(--burgundy-deep) 62%, transparent);
 }
 .fa-plinth {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 3.2rem;
+  height: 3.4rem;
   margin-inline: auto;
   padding-inline: 0.4rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
   text-align: center;
-  color: color-mix(in oklab, var(--ink) 80%, transparent);
+  color: var(--burgundy);
 }
 [data-rise="1"] > .fa-plinth {
   height: 7.5rem;
@@ -3097,367 +3244,476 @@ li:hover > .fa-spot {
 .fa-plinth[data-material="stone"] {
   background: linear-gradient(
     90deg,
-    oklch(0.89 0.022 84),
-    oklch(0.965 0.014 88) 28%,
-    oklch(0.935 0.018 86) 68%,
-    oklch(0.86 0.024 82)
+    oklch(0.89 0.022 80),
+    oklch(0.965 0.014 84) 28%,
+    oklch(0.935 0.018 82) 68%,
+    oklch(0.86 0.024 78)
   );
-  box-shadow: 0 28px 26px -22px oklch(0.4 0.05 100 / 0.5);
+  box-shadow: 0 28px 26px -22px oklch(0.3 0.05 20 / 0.5);
 }
 .fa-plinth[data-material="mica"] {
   width: 86%;
-  background: linear-gradient(90deg, oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.22) 42%, oklch(1 0 0 / 0.55));
+  background: linear-gradient(90deg, oklch(1 0 0 / 0.72), oklch(1 0 0 / 0.26) 42%, oklch(1 0 0 / 0.58));
   border: 1px solid oklch(1 0 0 / 0.92);
   border-top: 0;
   backdrop-filter: blur(3px);
 }
-.fa-plinth[data-material="glass"] {
-  width: 72%;
+.fa-plinth[data-material="blush"] {
+  width: 74%;
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--pistachio) 50%, white),
-    oklch(1 0 0 / 0.4) 45%,
-    color-mix(in oklab, var(--pistachio) 38%, white)
+    color-mix(in oklab, var(--dusty-soft) 80%, white),
+    oklch(1 0 0 / 0.55) 45%,
+    color-mix(in oklab, var(--dusty-soft) 70%, white)
   );
   border: 1px solid oklch(1 0 0 / 0.85);
   border-top: 0;
-  border-radius: 0 0 50% 50% / 0 0 12px 12px;
 }
-@media (min-width: 768px) {
-  .fa-bay {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    column-gap: clamp(1.5rem, 4vw, 4rem);
-    align-items: end;
-  }
-  .fa-bay::after {
-    grid-column: 1 / -1;
-    order: 3;
-  }
-  .fa-bay[data-side="right"] {
-    grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
-  }
-  .fa-bay[data-side="right"] header {
-    order: 2;
-  }
-  .fa-bay header {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto;
-    column-gap: 1.3rem;
-    padding-bottom: 3.2rem;
-  }
-  .fa-bay h3 {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    margin: 0;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    font-size: clamp(2.6rem, 5vw, 4.6rem);
-  }
-  .fa-bay header p {
-    grid-column: 2;
-  }
-  .fa-bay-no {
-    align-self: end;
-  }
-  .fa-plinths {
-    flex-wrap: nowrap;
-    gap: clamp(1rem, 2.6vw, 2.4rem);
-  }
-  .fa-plinths li,
-  .fa-plinths li:first-child {
-    flex: 1 1 0;
-    margin: 0;
-  }
-  .fa-plinths li[data-rise="1"] {
-    flex-grow: 0.86;
-  }
-}
-@media (min-width: 1024px) {
-  .fa-bay,
-  .fa-r2 .fa-head {
-    width: min(1240px, 100% - 11rem);
-  }
-  .fa-r2 .fa-head {
-    padding-inline: 0;
-  }
-}
-
-/* ROOM 03 · the grand salon: sculptures on pedestals, alcoves behind */
-.fa-r3 .fa-room-bg::after {
-  background: radial-gradient(
-    ellipse 75% 95% at 50% 45%,
-    color-mix(in oklab, var(--ivory) 76%, transparent) 35%,
-    color-mix(in oklab, var(--ivory) 30%, transparent) 75%,
-    transparent
-  );
-}
-.fa-r3 .fa-room-body::after {
-  background: linear-gradient(to top, var(--ivory), transparent);
-}
-.fa-r3 .fa-head-no,
-.fa-r3 .fa-head-theme {
-  color: var(--burgundy);
-}
-.fa-stage {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3.5rem 1.2rem;
-  align-items: start;
-  width: min(1280px, 100% - 2 * var(--fa-pad));
-  margin-inline: auto !important;
-}
-.fa-sculpture {
-  position: relative;
-}
-.fa-sculpture[data-role="centre"] {
-  grid-column: 1 / -1;
-  width: 84%;
-  margin-inline: auto;
-}
-.fa-sculpture[data-pos="2"],
-.fa-sculpture[data-pos="4"],
-.fa-sculpture[data-pos="6"] {
-  margin-top: 2.6rem;
-}
-.fa-sculpture[data-pos="7"] {
-  grid-column: 1 / -1;
-  width: 62%;
-  margin-inline: auto;
-}
-.fa-alcove {
-  position: relative;
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  cursor: pointer;
-  border-radius: 50% 50% 0 0 / 20% 20% 0 0;
-  box-shadow:
-    0 0 0 1px var(--fa-champagne-deep),
-    0 0 0 7px color-mix(in oklab, var(--ivory) 88%, transparent),
-    0 0 0 8px var(--fa-champagne);
-  transition: filter 0.9s var(--ease-bloom);
-}
-.fa-alcove img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 1.3s var(--ease-bloom);
-}
-.fa-alcove:hover img,
-.fa-alcove:focus-visible img {
-  transform: scale(1.04);
-}
-.fa-stage:has(.fa-alcove:hover) .fa-sculpture:not(:hover) .fa-alcove {
-  filter: brightness(0.88) saturate(0.9);
-}
-.fa-sculpture > .fa-spot {
-  top: -14%;
-  width: 170%;
-  height: 120%;
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 46%,
-    color-mix(in oklab, oklch(0.97 0.06 90) 70%, transparent),
-    transparent 70%
-  );
-}
-.fa-pedestal {
-  position: relative;
+.fa-rail-ctl {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 82%;
-  height: 4rem;
-  margin: 8px auto 0;
-  padding-inline: 0.4rem;
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+  gap: 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--fa-pad));
+  margin: 0.6rem var(--fa-pad) 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ivory) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.fa-zone[data-zone="1"] .fa-rail-ctl {
+  margin-left: max(var(--fa-pad), 9vw);
+}
+.fa-zone[data-zone="2"] .fa-rail-ctl {
+  margin-left: auto;
+}
+.fa-zone[data-zone="3"] .fa-rail-ctl {
+  margin-inline: auto;
+}
+.fa-rail-ctl button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--burgundy) 50%, transparent);
+  color: var(--burgundy);
+  cursor: pointer;
+  transition:
+    background 0.5s var(--ease-bloom),
+    color 0.5s var(--ease-bloom),
+    opacity 0.5s;
+}
+.fa-rail-ctl button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.fa-rail-ctl button:not(:disabled):hover {
+  background: var(--burgundy);
+  color: var(--ivory);
+}
+.fa-rail-ctl button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.fa-rail-bar {
+  position: relative;
+  width: clamp(4.5rem, 16vw, 11rem);
+  height: 1px;
+  background: color-mix(in oklab, var(--burgundy) 30%, transparent);
+}
+.fa-rail-bar span {
+  position: absolute;
+  inset: -1px 0;
+  background: var(--burgundy);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0.2));
+  transition: transform 0.35s var(--ease-bloom);
+}
+.fa-rail-count {
+  min-width: 3.9rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.1rem;
   text-align: center;
   color: var(--burgundy);
-  box-shadow: 0 34px 30px -26px oklch(0.3 0.06 15 / 0.6);
 }
-.fa-pedestal::before {
+@media (min-width: 768px) {
+  .fa .fa-rail {
+    --fa-w: clamp(15rem, 24vw, 22.5rem);
+  }
+}
+@media (min-width: 1024px) {
+  .fa-zone[data-zone="1"] {
+    --fa-pos: 14% 50%;
+  }
+  .fa-zone[data-zone="2"] {
+    --fa-pos: 38% 0%;
+  }
+  .fa-zone[data-zone="2"] .fa-zone-head {
+    margin-left: 7rem;
+  }
+  .fa-zone[data-zone="2"] .fa-rail {
+    padding-left: 7rem;
+  }
+  .fa-zone[data-zone="1"] .fa-zone-head {
+    margin-right: 6vw;
+  }
+}
+
+/* ROOM 03 · a floral fashion campaign: a cover and five looks, each laid out differently */
+.fa-r3 .fa-act {
+  --fa-base: var(--burgundy-deep);
+  background: var(--burgundy-deep);
+}
+.fa-act[data-tone="dark"] {
+  --fa-text: var(--ivory);
+  --fa-accent: var(--fa-champagne);
+  --fa-title: var(--ivory);
+}
+.fa-act[data-tone="rose"] {
+  --fa-text: var(--burgundy-deep);
+  --fa-accent: var(--burgundy-deep);
+  --fa-title: var(--burgundy-deep);
+}
+.fa-act[data-tone="light"] {
+  --fa-text: var(--ink);
+  --fa-accent: var(--burgundy);
+  --fa-title: var(--burgundy);
+}
+.fa-r3 .fa-r3-cover {
+  --fa-top: var(--ivory);
+  --fa-fade: clamp(8rem, 30vh, 17rem);
+  display: grid;
+  place-items: center;
+  min-height: 108vh;
+  background: linear-gradient(to bottom, var(--ivory), var(--burgundy-deep) 34vh);
+  color: var(--ivory);
+}
+.fa-r3-cover .fa-head {
+  padding-top: clamp(14rem, 36vh, 20rem);
+  text-shadow: 0 2px 30px oklch(0.15 0.05 15 / 0.8);
+}
+.fa-r3-cover .fa-head h2 {
+  color: var(--ivory);
+  font-size: clamp(2.7rem, 8vw, 7.4rem);
+}
+.fa-r3-cover .fa-head-no,
+.fa-r3-cover .fa-head-theme {
+  color: var(--fa-champagne);
+}
+.fa-r3-cover .fa-head-intro {
+  color: color-mix(in oklab, var(--ivory) 88%, transparent);
+}
+.fa-look {
+  padding-block: clamp(7rem, 18vh, 12rem);
+  color: var(--fa-text);
+}
+.fa-look[data-look="2"] {
+  --fa-pos: 78% 50%;
+}
+.fa-look[data-look="4"] {
+  --fa-pos: 88% 50%;
+}
+.fa-look[data-look="5"] {
+  --fa-pos: 30% 100%;
+}
+.fa-look-set {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.7rem, 1.6vw, 1.5rem);
+  row-gap: 2.6rem;
+  align-items: start;
+  width: min(1240px, 100% - 2 * var(--fa-pad));
+  margin-inline: auto;
+}
+.fa-look-head {
+  grid-column: 1 / -1;
+}
+.fa-act[data-tone="dark"] .fa-look-head {
+  text-shadow:
+    0 2px 26px oklch(0.15 0.05 15 / 0.9),
+    0 0 8px oklch(0.15 0.05 15 / 0.6);
+}
+.fa-act[data-tone="light"] .fa-look-head,
+.fa-act[data-tone="light"] .fa-look-cap {
+  text-shadow:
+    0 0 22px var(--ivory),
+    0 0 9px var(--ivory),
+    0 0 3px var(--ivory);
+}
+.fa-act[data-tone="light"] .fa-look-cap {
+  width: fit-content;
+  padding: 0.35rem 0.75rem;
+  background: color-mix(in oklab, var(--ivory) 80%, transparent);
+  backdrop-filter: blur(6px);
+}
+.fa-look[data-look="3"] .fa-look-line {
+  max-width: 17rem;
+}
+/* Where a heading has to sit over the flowers, a soft pool of shade keeps it readable. */
+.fa-look[data-look="2"] .fa-look-head {
+  position: relative;
+}
+.fa-look[data-look="2"] .fa-look-head::before {
   content: "";
   position: absolute;
-  inset: 0 -6% auto;
-  height: 7px;
-  background: inherit;
-  box-shadow: 0 2px 3px oklch(0.3 0.06 15 / 0.2);
+  inset: -45% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--burgundy-deep) 74%, transparent) 35%, transparent);
 }
-.fa-pedestal[data-material="marble"] {
-  background:
-    linear-gradient(118deg, transparent 46%, oklch(0.6 0.03 20 / 0.14) 48%, transparent 51%) 0 0 / 150px 100%,
-    linear-gradient(72deg, transparent 60%, oklch(0.6 0.03 20 / 0.1) 62%, transparent 64%) 0 0 / 210px 100%,
-    linear-gradient(90deg, oklch(0.93 0.01 60), oklch(0.985 0.005 70) 30%, oklch(0.955 0.008 60) 70%, oklch(0.89 0.014 50));
+.fa-look-no {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+  color: var(--fa-accent);
 }
-.fa-pedestal[data-material="champagne"] {
-  background: linear-gradient(
-    90deg,
-    var(--fa-champagne-deep),
-    var(--fa-champagne) 28%,
-    oklch(0.92 0.035 88) 50%,
-    var(--fa-champagne) 72%,
-    var(--fa-champagne-deep)
-  );
-  color: var(--ink);
+.fa-look h3 {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 6vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--fa-title);
 }
-.fa-sculpture[data-role="centre"] .fa-pedestal {
-  height: 7rem;
-  font-size: 0.68rem;
+.fa-look-line {
+  max-width: 24rem;
+  margin-top: 1.1rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  line-height: 1.4;
 }
-.fa-sculpture[data-pos="4"] .fa-pedestal,
-.fa-sculpture[data-pos="6"] .fa-pedestal {
-  height: 5.4rem;
+.fa-look-item {
+  position: relative;
+  min-width: 0;
 }
-.fa-sculpture[data-pos="5"] .fa-pedestal {
-  height: 6.6rem;
-}
-.fa-gallery-wall {
-  margin-top: clamp(6rem, 12vw, 10rem);
-  padding: clamp(4.5rem, 9vw, 7.5rem) 0 clamp(5rem, 10vw, 8.5rem);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 13.5rem, oklch(0 0 0 / 0.12) 13.5rem calc(13.5rem + 1px)),
-    linear-gradient(90deg, var(--burgundy-deep), var(--burgundy) 22%, var(--burgundy) 78%, var(--burgundy-deep));
-  border-block: 1px solid var(--fa-champagne);
-  box-shadow: 0 40px 60px -40px oklch(0.2 0.06 15 / 0.7);
-}
-.fa-niches {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3rem 1.6rem;
-  width: min(1180px, 100% - 2 * var(--fa-pad));
-  margin-inline: auto !important;
-}
-.fa-niches li {
-  flex: 0 0 calc(50% - 0.8rem);
-}
-.fa-niches li:nth-child(even) {
-  margin-top: 2.6rem;
-}
-.fa-niche {
+.fa-shot {
+  position: relative;
   display: block;
   width: 100%;
   overflow: hidden;
   cursor: pointer;
-  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
-  box-shadow:
-    0 0 0 1px var(--fa-champagne),
-    0 0 0 9px color-mix(in oklab, var(--burgundy-deep) 60%, var(--burgundy)),
-    0 0 0 10px color-mix(in oklab, var(--fa-champagne) 65%, transparent),
-    0 0 70px -12px color-mix(in oklab, var(--fa-champagne) 55%, transparent);
-  transition: box-shadow 0.9s var(--ease-bloom);
+  outline: 1px solid color-mix(in oklab, var(--fa-accent) 70%, transparent);
+  outline-offset: 8px;
+  box-shadow: 0 46px 60px -34px oklch(0.12 0.05 15 / 0.75);
+  transition: outline-offset 0.9s var(--ease-bloom);
 }
-.fa-niche img {
+.fa-shot img {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 1.3s var(--ease-bloom);
+  transition: transform 1.4s var(--ease-bloom);
 }
-.fa-niche:hover img,
-.fa-niche:focus-visible img {
+.fa-shot:hover,
+.fa-shot:focus-visible {
+  outline-offset: 13px;
+}
+.fa-shot:hover img,
+.fa-shot:focus-visible img {
   transform: scale(1.04);
 }
-.fa-niche:hover,
-.fa-niche:focus-visible {
-  box-shadow:
-    0 0 0 1px var(--fa-champagne),
-    0 0 0 9px color-mix(in oklab, var(--burgundy-deep) 60%, var(--burgundy)),
-    0 0 0 10px var(--fa-champagne),
-    0 0 90px 0 color-mix(in oklab, var(--fa-champagne) 80%, transparent);
-}
-.fa-niches p {
+.fa-look-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
   margin-top: 1.5rem;
-  font-size: 0.58rem;
+}
+.fa-look-cap b {
+  font-size: 0.62rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
-  text-align: center;
-  color: var(--ivory);
+  letter-spacing: 0.24em;
+  color: var(--fa-title);
 }
-@media (min-width: 768px) {
-  .fa-niches {
-    gap: 3.5rem 2.4rem;
+.fa-look-cap span {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.02rem;
+}
+.fa-act[data-tone="dark"] .fa-look-cap {
+  text-shadow: 0 1px 14px oklch(0.15 0.05 15 / 0.9);
+}
+/* Phones: the lead piece is large, the two others sit beside each other, staggered a different way per look. */
+@media (max-width: 899.98px) {
+  .fa-look-item[data-role="lead"] {
+    grid-column: 1 / 12;
   }
-  .fa-niches li {
-    flex-basis: calc((100% - 3 * 2.4rem) / 4);
+  .fa-look-item[data-role="a"] {
+    grid-column: 1 / 7;
+  }
+  .fa-look-item[data-role="b"] {
+    grid-column: 7 / 13;
+    margin-top: 3rem;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="lead"] {
+    grid-column: 1 / -1;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="a"] {
+    grid-column: 2 / 7;
+    margin-top: 2.5rem;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="b"] {
+    margin-top: 0;
+  }
+  .fa-look[data-look="3"] .fa-look-head {
+    position: relative;
+    width: fit-content;
+  }
+  .fa-look[data-look="3"] .fa-look-head::before {
+    content: "";
+    position: absolute;
+    inset: -40% -35%;
+    z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--ivory) 90%, transparent) 40%, transparent);
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="lead"] {
+    grid-column: 3 / 13;
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="a"] {
+    grid-column: 1 / 8;
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="b"] {
+    grid-column: 8 / 13;
+    margin-top: 5rem;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="a"] {
+    grid-column: 6 / 13;
+    z-index: 2;
+    margin-top: -5.5rem;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="b"] {
+    grid-column: 1 / 6;
+    grid-row: 3;
+    margin-top: 1rem;
+  }
+  .fa-look[data-look="5"] .fa-look-head {
+    text-align: center;
+  }
+  .fa-look[data-look="5"] .fa-look-line {
+    margin-inline: auto;
+  }
+  .fa-look[data-look="5"] .fa-look-item[data-role="lead"] {
+    grid-column: 1 / -1;
   }
 }
-@media (min-width: 1024px) {
-  .fa-stage {
-    grid-template-columns: repeat(20, minmax(0, 1fr));
-    gap: 5rem clamp(0.6rem, 1.2vw, 1.1rem);
-    width: min(1280px, 100% - 11rem);
+@media (min-width: 900px) {
+  .fa-look-set {
+    width: min(1240px, 100% - 9rem);
+    row-gap: clamp(2.5rem, 6vh, 4.5rem);
   }
-  .fa-niches {
-    width: min(1180px, 100% - 11rem);
+  /* LOOK 01 · the lead in the centre, one piece low on the left, one high on the right */
+  .fa-look[data-look="1"] .fa-look-head {
+    grid-area: 1 / 3 / 2 / 11;
+    text-align: center;
   }
-  .fa-sculpture:nth-child(n) {
-    width: auto;
-    margin-inline: 0;
+  .fa-look[data-look="1"] .fa-look-line {
+    margin-inline: auto;
   }
-  .fa-sculpture[data-role="centre"] { grid-area: 1 / 7 / auto / span 8; }
-  .fa-sculpture[data-pos="1"] { grid-area: 1 / 1 / auto / span 5; margin-top: 10rem; }
-  .fa-sculpture[data-pos="2"] { grid-area: 1 / 16 / auto / span 5; margin-top: 10rem; }
-  .fa-sculpture[data-pos="3"] { grid-area: 2 / 1 / auto / span 4; margin-top: 0; }
-  .fa-sculpture[data-pos="4"] { grid-area: 2 / 5 / auto / span 4; margin-top: 4rem; }
-  .fa-sculpture[data-pos="5"] { grid-area: 2 / 9 / auto / span 4; margin-top: 7rem; }
-  .fa-sculpture[data-pos="6"] { grid-area: 2 / 13 / auto / span 4; margin-top: 4rem; }
-  .fa-sculpture[data-pos="7"] { grid-area: 2 / 17 / auto / span 4; margin-top: 0; }
-}
-
-/* Closing */
-.fa-finale {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2.2rem;
-  min-height: 82vh;
-  padding: 8rem var(--fa-pad);
-  background: var(--ivory);
-  overflow: hidden;
-  text-align: center;
-}
-.fa-finale img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.3;
-  transform: scaleX(-1);
-}
-.fa-finale::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to bottom, var(--ivory), transparent 35%, transparent 65%, var(--ivory));
-}
-.fa-finale p {
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 3.6vw, 3rem);
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  color: var(--burgundy);
-}
-.fa-finale p:last-child {
-  color: var(--ink);
-}
-.fa-finale span {
-  width: 1px;
-  height: 4.5rem;
-  background: var(--fa-champagne-deep);
-}
-@media (min-width: 768px) {
-  .fa-finale p:first-of-type {
-    margin-right: 14vw;
+  .fa-look[data-look="1"] .fa-look-item[data-role="lead"] {
+    grid-area: 2 / 5 / 3 / 9;
   }
-  .fa-finale p:last-child {
-    margin-left: 14vw;
+  .fa-look[data-look="1"] .fa-look-item[data-role="a"] {
+    grid-area: 2 / 1 / 3 / 4;
+    margin-top: 46%;
+  }
+  .fa-look[data-look="1"] .fa-look-item[data-role="b"] {
+    grid-area: 2 / 10 / 3 / 13;
+    margin-top: 12%;
+  }
+  /* LOOK 02 · leaning left: the lead takes half the page, the others stay small on the right */
+  .fa-look[data-look="2"] .fa-look-set {
+    grid-template-rows: auto 1fr;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="lead"] {
+    grid-area: 1 / 1 / 3 / 7;
+  }
+  .fa-look[data-look="2"] .fa-look-head {
+    grid-area: 1 / 8 / 2 / 13;
+    padding-top: 2rem;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="a"] {
+    grid-area: 2 / 8 / 3 / 11;
+  }
+  .fa-look[data-look="2"] .fa-look-item[data-role="b"] {
+    grid-area: 2 / 11 / 3 / 13;
+    margin-top: 9rem;
+  }
+  /* LOOK 03 · uneven distances: a wide gap on the left, none on the right */
+  .fa-look[data-look="3"] .fa-look-set {
+    grid-template-rows: auto 1fr;
+  }
+  .fa-look[data-look="3"] .fa-look-head {
+    grid-area: 1 / 1 / 2 / 5;
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="lead"] {
+    grid-area: 1 / 6 / 3 / 10;
+    margin-top: 5rem;
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="a"] {
+    grid-area: 2 / 1 / 3 / 4;
+    align-self: end;
+  }
+  .fa-look[data-look="3"] .fa-look-item[data-role="b"] {
+    grid-area: 1 / 10 / 3 / 13;
+  }
+  /* LOOK 04 · layered: one piece overlaps the lead, flowers cross the corner in front */
+  .fa-look[data-look="4"] .fa-look-set {
+    grid-template-rows: auto 1fr;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="lead"] {
+    grid-area: 1 / 1 / 3 / 7;
+  }
+  .fa-look[data-look="4"] .fa-look-head {
+    grid-area: 1 / 8 / 2 / 12;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="a"] {
+    grid-area: 2 / 6 / 3 / 9;
+    align-self: end;
+    margin-bottom: -6rem;
+    z-index: 2;
+  }
+  .fa-look[data-look="4"] .fa-look-item[data-role="b"] {
+    grid-area: 2 / 10 / 3 / 13;
+    margin-top: 1rem;
+  }
+  /* LOOK 05 · the last page: three pieces fanned like prints, the lead on top */
+  .fa-look[data-look="5"] .fa-look-head {
+    grid-area: 1 / 2 / 2 / 12;
+    text-align: center;
+  }
+  .fa-look[data-look="5"] .fa-look-line {
+    margin-inline: auto;
+  }
+  .fa-look[data-look="5"] h3 {
+    font-size: clamp(3rem, 7.4vw, 6.8rem);
+  }
+  .fa-look[data-look="5"] .fa-look-item[data-role="lead"] {
+    grid-area: 2 / 4 / 3 / 10;
+    z-index: 2;
+  }
+  .fa-look[data-look="5"] .fa-look-item[data-role="a"] {
+    grid-area: 2 / 1 / 3 / 5;
+    margin-top: 7rem;
+  }
+  .fa-look[data-look="5"] .fa-look-item[data-role="b"] {
+    grid-area: 2 / 9 / 3 / 13;
+    margin-top: 7rem;
+  }
+  .fa-look[data-look="5"] [data-role="a"] .fa-shot {
+    rotate: -4deg;
+  }
+  .fa-look[data-look="5"] [data-role="b"] .fa-shot {
+    rotate: 4deg;
+  }
+  .fa-look[data-look="5"] [data-role="a"] .fa-look-cap,
+  .fa-look[data-look="5"] [data-role="b"] .fa-look-cap {
+    margin-top: 2.6rem;
+  }
+  .fa-look[data-look="5"] [data-role="b"] .fa-look-cap {
+    justify-content: flex-end;
   }
 }
 
@@ -3627,6 +3883,19 @@ li:hover > .fa-spot {
     animation: none;
   }
   .fa-spot {
+    transition: none;
+  }
+  .fa .fa-act-bg[data-reveal],
+  .fa .fa-fg[data-reveal] {
+    transform: none;
+    transition: none;
+  }
+  .fa-burst {
+    display: none;
+  }
+  .fa-shot,
+  .fa-shot img,
+  .fa-rail-bar span {
     transition: none;
   }
   .fa-frame,
