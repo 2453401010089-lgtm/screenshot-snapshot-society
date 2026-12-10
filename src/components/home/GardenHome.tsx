@@ -100,18 +100,32 @@ function useReveals(root: RefObject<HTMLDivElement | null>, enabled: boolean) {
       targets.forEach((t) => t.setAttribute("data-in", "true"));
       return;
     }
+    // A fully clipped element never intersects, so masked and written reveals watch their parent.
+    const watched = new Map<Element, HTMLElement[]>();
+    for (const t of targets) {
+      const kind = t.dataset["reveal"];
+      const anchor = (kind === "mask" || kind === "write" ? t.parentElement : null) ?? t;
+      watched.set(anchor, [...(watched.get(anchor) ?? []), t]);
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.setAttribute("data-in", "true");
+          for (const t of watched.get(entry.target) ?? []) t.setAttribute("data-in", "true");
           io.unobserve(entry.target);
         }
       },
       { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
     );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
+    // The opening chapter is already on screen: it arrives as soon as the intro closes.
+    const frame = window.requestAnimationFrame(() => {
+      for (const t of targets) if (t.closest('[data-chapter="1"]')) t.setAttribute("data-in", "true");
+    });
+    for (const anchor of watched.keys()) io.observe(anchor);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      io.disconnect();
+    };
   }, [root, enabled]);
 }
 

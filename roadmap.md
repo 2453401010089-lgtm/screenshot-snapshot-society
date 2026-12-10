@@ -4,4 +4,6 @@
 - [x] Lượt 1: Home nền ảnh, không gian Three.js, chuyển động theo cuộn và cảm xúc
 - [x] Lượt 1: Chatbot tư vấn tự động miễn phí và menu lớn ở trên cùng
 - [x] Lượt 1: Kiểm thử trên máy tính, điện thoại và kiểm tra luồng Home → Collection/Shop
+- [x] Giai đoạn HOME: sáu chương, ảnh bối cảnh riêng, BLOOM MATCHER, kiểm thử máy tính và điện thoại
+- [ ] Giai đoạn COLLECTION: chờ bạn gửi yêu cầu thiết kế lại
 - [ ] Email xác nhận gửi thật: chờ kết nối tên miền gửi email (tồn tại trước lượt này)

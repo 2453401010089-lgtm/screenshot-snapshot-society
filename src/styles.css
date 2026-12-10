@@ -756,11 +756,14 @@
     linear-gradient(0deg, color-mix(in oklab, var(--gh-wine-deep) 70%, transparent), transparent 46%);
 }
 .gh-stage-layer[data-layer="2"]::after {
-  background: radial-gradient(
-    70% 60% at 58% 46%,
-    color-mix(in oklab, var(--gh-ivory) 34%, transparent),
-    transparent 72%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--gh-ivory) 72%, transparent) 4%,
+      color-mix(in oklab, var(--gh-ivory) 46%, transparent) 30%,
+      transparent 52%
+    ),
+    radial-gradient(70% 60% at 58% 46%, color-mix(in oklab, var(--gh-ivory) 34%, transparent), transparent 72%);
 }
 .gh-stage-layer[data-layer="4"]::after {
   background: linear-gradient(
@@ -771,6 +774,14 @@
 }
 .gh-stage-layer[data-layer="6"] img {
   object-position: 70% 100%;
+}
+.gh-stage-layer[data-layer="6"]::after {
+  background: linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--gh-wine-deep) 78%, transparent) 0%,
+    color-mix(in oklab, var(--gh-wine-deep) 40%, transparent) 30%,
+    transparent 52%
+  );
 }
 @keyframes gh-slow-zoom {
   from {
@@ -793,6 +804,7 @@
 }
 .gh-label::before {
   content: "";
+  flex: none;
   width: 2.6rem;
   height: 1px;
   background: currentColor;
@@ -1054,9 +1066,9 @@
 }
 .gh-one-near {
   position: absolute;
-  top: 6svh;
-  right: -7vw;
-  width: min(36vw, 520px);
+  top: 2svh;
+  right: -11vw;
+  width: min(31vw, 460px);
   height: auto;
   opacity: 0.9;
   filter: blur(2.5px);
@@ -1101,7 +1113,7 @@
   padding: 0.95rem 0;
   text-align: left;
   color: var(--gh-ink);
-  opacity: 0.5;
+  opacity: 0.74;
   cursor: pointer;
   transition:
     opacity 0.5s var(--ease-bloom),
@@ -1110,7 +1122,7 @@
 }
 .gh-feel:hover,
 .gh-feel:focus-visible {
-  opacity: 0.92;
+  opacity: 1;
   translate: 8px 0;
 }
 .gh-feel[aria-selected="true"] {
@@ -1473,10 +1485,10 @@
 }
 .gh-three-petals {
   position: absolute;
-  right: 3vw;
-  bottom: -13svh;
+  right: -3vw;
+  bottom: -24svh;
   z-index: 3;
-  width: min(30vw, 380px);
+  width: min(26vw, 340px);
   height: auto;
   pointer-events: none;
 }
@@ -1796,8 +1808,8 @@ li[data-kind="note"] .gh-mail-stamp {
 
 /* 06 — KEEP BLOOMING */
 .gh-six {
-  min-height: 132svh;
-  padding: 23svh 0 44svh;
+  min-height: 124svh;
+  padding: 17svh 0 30svh;
   color: var(--gh-wine-deep);
 }
 .gh-six-body {
@@ -1807,8 +1819,8 @@ li[data-kind="note"] .gh-mail-stamp {
   margin-top: 1.6rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: min(11.5vw, 21svh);
-  line-height: 0.96;
+  font-size: min(9.4vw, 14.5svh);
+  line-height: 0.98;
   letter-spacing: -0.012em;
 }
 .gh-six-feelings {
@@ -1819,7 +1831,12 @@ li[data-kind="note"] .gh-mail-stamp {
 }
 .gh-six-end {
   max-width: 30rem;
-  margin: clamp(2rem, 4vw, 3.5rem) 0 0 6vw;
+  margin: clamp(2.2rem, 7svh, 4rem) 0 0 6vw;
+  color: var(--gh-ivory);
+}
+.gh-six-end .gh-btn-line {
+  color: var(--gh-ivory);
+  background: color-mix(in oklab, var(--gh-wine-deep) 30%, transparent);
 }
 .gh-six-end p {
   font-size: 0.98rem;
@@ -2212,8 +2229,8 @@ li[data-kind="note"] .gh-mail-stamp {
     margin-left: 0;
   }
   .gh-three-petals {
-    width: 46vw;
-    bottom: -8svh;
+    width: 40vw;
+    bottom: -12svh;
   }
   .gh-four {
     padding: 18svh 0 16svh;
@@ -2272,11 +2289,11 @@ li[data-kind="note"] .gh-mail-stamp {
     font-size: 1.22rem;
   }
   .gh-six {
-    min-height: 118svh;
-    padding: 18svh 0 40svh;
+    min-height: 112svh;
+    padding: 16svh 0 26svh;
   }
   .gh-six-title {
-    font-size: min(16vw, 16svh);
+    font-size: min(15vw, 12svh);
   }
   .gh-six-feelings {
     margin-left: 12vw;
