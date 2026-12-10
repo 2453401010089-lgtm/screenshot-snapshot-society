@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { GardenIntro } from "@/components/brand/GardenIntro";
-import { CinematicHome } from "@/components/brand/CinematicHome";
+import { GardenHome } from "@/components/home/GardenHome";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { cn } from "@/lib/utils";
@@ -64,9 +64,9 @@ function Home() {
     <>
       {showIntro && <GardenIntro onDone={finishIntro} />}
       <div className={cn("transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
-        <SiteHeader />
+        <SiteHeader tone="dark" />
         <main>
-          <CinematicHome />
+          <GardenHome entered={ready} />
         </main>
         <SiteFooter />
       </div>

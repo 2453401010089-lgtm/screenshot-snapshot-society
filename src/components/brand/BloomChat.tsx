@@ -38,25 +38,8 @@ export function BloomChat() {
     ]);
     setInput("");
   };
-  // The intro remains uninterrupted; Home reveals the widget only after its gate closes.
-  const [intro, setIntro] = useState(true);
-  useEffect(() => {
-    const check = () =>
-      setIntro(
-        Boolean(document.querySelector("[data-garden-intro]")) ||
-          document.body.style.overflow === "hidden",
-      );
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["style"],
-    });
-    check();
-    return () => observer.disconnect();
-  }, [location.pathname]);
-  if (intro && location.pathname === "/") return null;
+  // Home has its own corner companion, BLOOM MATCHER, so the chat stays on the other pages.
+  if (location.pathname === "/") return null;
   return (
     <aside className="bloom-chat">
       {open && (
