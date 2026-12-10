@@ -2347,3 +2347,1295 @@ li[data-kind="note"] .gh-mail-stamp {
     transition: none;
   }
 }
+
+/* ---------- THE FLORAL ARCHIVE (/collection): an opening and three exhibition rooms ----------
+ * Each room keeps its environment photo pinned behind it while the pieces scroll past;
+ * a wall with an arch (.fa-passage) is the only transition between rooms. CSS only.
+ */
+:root {
+  --fa-champagne: oklch(0.84 0.05 86);
+  --fa-champagne-deep: oklch(0.68 0.075 78);
+  --fa-walnut: oklch(0.36 0.04 50);
+  --fa-conservatory: oklch(0.955 0.02 98);
+  --fa-pad: clamp(1.25rem, 4vw, 3rem);
+}
+.fa {
+  position: relative;
+  overflow-x: clip;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.fa :focus-visible,
+.fa-modal :focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 4px;
+}
+.fa ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fa [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.97);
+  transition:
+    opacity 1.1s var(--ease-bloom),
+    transform 1.3s var(--ease-bloom);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.fa [data-reveal][data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+@keyframes fa-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fa-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+}
+@keyframes fa-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+@keyframes fa-bob {
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+@keyframes fa-leaves {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(-0.4deg);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) rotate(0.5deg);
+  }
+}
+@keyframes fa-sun {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* Room guide */
+.fa-nav {
+  position: fixed;
+  z-index: 30;
+  top: 5rem;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: color-mix(in oklab, var(--ivory) 86%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in oklab, var(--fa-champagne-deep) 35%, transparent);
+}
+.fa-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  font-size: 0.53rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: color-mix(in oklab, var(--ink) 62%, transparent);
+  transition: color 0.5s;
+}
+.fa-nav i {
+  display: none;
+}
+.fa-nav a[aria-current="true"] {
+  color: var(--burgundy);
+  box-shadow: inset 0 -2px 0 var(--burgundy);
+}
+@media (min-width: 1024px) {
+  .fa-nav {
+    top: 50%;
+    inset-inline: 1.25rem auto;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+  .fa-nav a {
+    justify-content: flex-start;
+    gap: 0.7rem;
+    min-height: 2.1rem;
+    padding: 0 0.85rem 0 0.7rem;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+    background: color-mix(in oklab, var(--ivory) 72%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .fa-nav i {
+    display: block;
+    font-family: var(--font-editorial);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .fa-nav span {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+      max-width 0.7s var(--ease-bloom),
+      opacity 0.5s;
+  }
+  .fa-nav a:hover span,
+  .fa-nav a:focus-visible span {
+    max-width: 12rem;
+    opacity: 1;
+  }
+  .fa-nav a[aria-current="true"] {
+    background: var(--burgundy);
+    color: var(--ivory);
+    box-shadow: none;
+  }
+}
+
+/* Opening */
+.fa-opening {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.fa-opening-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.fa-opening-art img {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: auto;
+  min-height: 56%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mask-image: linear-gradient(to bottom, transparent, black 26%);
+  animation:
+    fa-fade 2.4s ease both,
+    fa-settle 3.2s var(--ease-bloom) both;
+}
+.fa-opening::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 30% 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--ivory) 45%, transparent);
+}
+.fa-opening::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 20%;
+  background: linear-gradient(to top, var(--ivory), transparent);
+  pointer-events: none;
+}
+.fa-opening-text {
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  padding: 9.5rem var(--fa-pad) 4rem;
+}
+.fa-opening-text > * {
+  animation: fa-rise 1.3s var(--ease-bloom) both;
+}
+.fa-brand {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.44em;
+  color: var(--burgundy);
+  animation-delay: 0.5s;
+}
+.fa-opening h1 {
+  display: grid;
+  margin-top: 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.1rem, 7.6vw, 7.4rem);
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  color: var(--burgundy);
+  animation-delay: 0.8s;
+}
+.fa-opening h1 span:first-child {
+  margin: 0 0 0.25em 0.12em;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.4em;
+  letter-spacing: 0.16em;
+  color: var(--fa-champagne-deep);
+}
+.fa-opening h1 span:last-child {
+  margin-left: clamp(1.25rem, 6.5vw, 6.5rem);
+}
+.fa-count {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  color: var(--olive);
+  animation-delay: 1.15s;
+}
+.fa-count::before {
+  content: "";
+  flex: none;
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+}
+.fa-quote {
+  max-width: 25rem;
+  margin-top: 1.4rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  line-height: 1.5;
+  animation-delay: 1.4s;
+}
+.fa-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.2rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--burgundy);
+  animation-delay: 1.7s;
+}
+.fa-scroll span {
+  width: 1px;
+  height: 2.6rem;
+  background: currentColor;
+  transform-origin: top;
+  animation: fa-bob 2.6s ease-in-out infinite;
+}
+@media (min-width: 768px) and (min-aspect-ratio: 4/5) {
+  .fa-opening {
+    align-items: center;
+  }
+  .fa-opening-art img {
+    inset: 0;
+    height: 100%;
+    object-position: right center;
+    mask-image: none;
+  }
+  .fa-opening::before {
+    inset: 0 45% 0 0;
+    background: linear-gradient(to right, color-mix(in oklab, var(--ivory) 70%, transparent), transparent);
+  }
+  .fa-opening-text {
+    padding: 8rem clamp(3rem, 8vw, 8rem) 5rem;
+  }
+}
+
+/* Rooms: a pinned environment, with the exhibits scrolling in front of it */
+.fa-room {
+  position: relative;
+}
+.fa-room-bg {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.fa-room-body {
+  margin-top: -100vh;
+}
+@supports (height: 100lvh) {
+  .fa-room-bg {
+    height: 100lvh;
+  }
+  .fa-room-body {
+    margin-top: -100lvh;
+  }
+}
+.fa-room-bg > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fa-room-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.fa-room-body {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(9rem, 22vh, 15rem);
+}
+.fa-room-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: clamp(7rem, 18vh, 12rem);
+  pointer-events: none;
+}
+.fa-head {
+  scroll-margin-top: 7rem;
+  padding: clamp(6.5rem, 15vh, 10rem) var(--fa-pad) clamp(3rem, 7vw, 5.5rem);
+  text-align: center;
+}
+.fa-head-no {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+}
+.fa-head h2 {
+  margin-top: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6.4vw, 5.8rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--burgundy);
+}
+.fa-head-theme {
+  margin-top: 1rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  letter-spacing: 0.16em;
+}
+.fa-head-intro {
+  max-width: 31rem;
+  margin: 1.5rem auto 0;
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: color-mix(in oklab, var(--ink) 78%, transparent);
+}
+
+/* The wall between two rooms */
+.fa-passage {
+  height: 86vh;
+}
+.fa-passage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fa-arch-trim {
+  fill: none;
+  stroke: var(--fa-champagne-deep);
+  stroke-width: 2;
+}
+.fa-passage[data-to="greenhouse"] .fa-wall-from {
+  stop-color: var(--ivory);
+}
+.fa-passage[data-to="greenhouse"] .fa-wall-to {
+  stop-color: var(--fa-conservatory);
+}
+.fa-passage[data-to="salon"] .fa-wall-from {
+  stop-color: var(--fa-conservatory);
+}
+.fa-passage[data-to="salon"] .fa-wall-to {
+  stop-color: var(--burgundy);
+}
+.fa-passage[data-to="salon"] .fa-arch-trim {
+  stroke: var(--fa-champagne);
+}
+
+/* ROOM 01 · a classical Paris gallery, hung salon-style */
+.fa-r1 .fa-room-bg::after {
+  background: color-mix(in oklab, var(--ivory) 26%, transparent);
+}
+.fa-r1 .fa-room-body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 34vh;
+  background: linear-gradient(to bottom, var(--ivory), transparent);
+  pointer-events: none;
+}
+.fa-r1 .fa-room-body::after {
+  background: linear-gradient(to top, var(--ivory), transparent);
+}
+.fa-r1 .fa-head {
+  position: relative;
+}
+.fa-r1 .fa-head-no,
+.fa-r1 .fa-head-theme {
+  color: var(--fa-champagne-deep);
+}
+.fa-salon {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3.2rem 1.1rem;
+  align-items: start;
+  width: min(1240px, 100% - 2 * var(--fa-pad));
+  margin-inline: auto !important;
+}
+.fa-salon li {
+  position: relative;
+  grid-column: span 3;
+}
+.fa-salon li:nth-child(5n + 1) {
+  grid-column: span 6;
+  width: 84%;
+}
+.fa-salon li:nth-child(10n + 6) {
+  justify-self: end;
+}
+.fa-salon li:nth-child(5n + 3),
+.fa-salon li:nth-child(5n + 5) {
+  margin-top: 2.6rem;
+}
+.fa-spot {
+  position: absolute;
+  left: 50%;
+  top: -3rem;
+  width: 150%;
+  height: calc(100% + 1rem);
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 50% 88% at 50% 0%,
+    color-mix(in oklab, oklch(0.95 0.075 90) 62%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.6s ease 0.5s;
+}
+[data-in="true"] > .fa-spot {
+  opacity: 0.75;
+}
+li:hover > .fa-spot {
+  opacity: 1;
+  transition-delay: 0s;
+  transition-duration: 0.6s;
+}
+.fa-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: var(--card);
+  cursor: pointer;
+  box-shadow:
+    0 30px 40px -24px oklch(0.3 0.05 50 / 0.55),
+    0 2px 5px oklch(0.3 0.05 50 / 0.25);
+  transition:
+    transform 0.8s var(--ease-bloom),
+    filter 0.8s var(--ease-bloom);
+}
+.fa-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fa-frame:hover,
+.fa-frame:focus-visible {
+  transform: scale(1.025);
+  filter: brightness(1.05);
+}
+.fa-frame-gold {
+  padding: clamp(6px, 1vw, 14px);
+  border: clamp(7px, 0.9vw, 12px) solid var(--fa-champagne-deep);
+  border-image: linear-gradient(
+      135deg,
+      var(--fa-champagne),
+      var(--fa-champagne-deep) 32%,
+      oklch(0.9 0.04 88) 52%,
+      var(--fa-champagne-deep) 78%,
+      var(--fa-champagne)
+    )
+    1;
+}
+.fa-frame-ivory {
+  border: clamp(9px, 1.2vw, 16px) solid oklch(0.975 0.008 85);
+  outline: 1px solid color-mix(in oklab, var(--fa-champagne-deep) 55%, transparent);
+}
+.fa-frame-walnut {
+  padding: clamp(9px, 1.6vw, 22px);
+  border: clamp(4px, 0.5vw, 7px) solid var(--fa-walnut);
+}
+.fa-plaque {
+  position: relative;
+  margin-top: 1rem;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: color-mix(in oklab, var(--ink) 74%, transparent);
+}
+.fa-plaque span {
+  margin-right: 0.7em;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.35em;
+  letter-spacing: 0.04em;
+  color: var(--fa-champagne-deep);
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .fa-salon li,
+  .fa-salon li:nth-child(5n + 1) {
+    grid-column: span 2;
+    width: auto;
+  }
+  .fa-salon li:nth-child(5n + 1) {
+    grid-column: span 4;
+  }
+}
+@media (min-width: 1024px) {
+  .fa-salon {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(4rem, 6.5vw, 6rem) clamp(1rem, 2.2vw, 2rem);
+    width: min(1240px, 100% - 11rem);
+  }
+  .fa-salon li:nth-child(n) {
+    width: auto;
+    justify-self: stretch;
+    margin-top: 0;
+  }
+  .fa-salon li:nth-child(1) { grid-column: 1 / span 3; margin-top: 7rem; }
+  .fa-salon li:nth-child(2) { grid-column: 4 / span 5; }
+  .fa-salon li:nth-child(3) { grid-column: 10 / span 3; margin-top: 3rem; }
+  .fa-salon li:nth-child(4) { grid-column: 1 / span 3; }
+  .fa-salon li:nth-child(5) { grid-column: 4 / span 2; margin-top: 5rem; }
+  .fa-salon li:nth-child(6) { grid-column: 6 / span 4; }
+  .fa-salon li:nth-child(7) { grid-column: 10 / span 3; margin-top: 6rem; }
+  .fa-salon li:nth-child(8) { grid-column: 2 / span 2; margin-top: 4rem; }
+  .fa-salon li:nth-child(9) { grid-column: 4 / span 4; }
+  .fa-salon li:nth-child(10) { grid-column: 8 / span 2; margin-top: 7rem; }
+  .fa-salon li:nth-child(11) { grid-column: 10 / span 3; margin-top: 1rem; }
+  .fa-salon li:nth-child(12) { grid-column: 1 / span 3; margin-top: 2rem; }
+  .fa-salon li:nth-child(13) { grid-column: 4 / span 3; margin-top: 6rem; }
+  .fa-salon li:nth-child(14) { grid-column: 7 / span 2; }
+  .fa-salon li:nth-child(15) { grid-column: 9 / span 4; margin-top: 3rem; }
+}
+
+/* ROOM 02 · a botanical conservatory: five bays of plinths */
+.fa-r2 .fa-room-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 60% 70% at 70% 10%, oklch(0.99 0.05 100 / 0.7), transparent 70%);
+  animation: fa-sun 16s ease-in-out infinite alternate;
+}
+.fa-r2 .fa-room-bg::after {
+  background: color-mix(in oklab, var(--ivory) 30%, transparent);
+}
+.fa-leaves {
+  position: absolute;
+  inset: -8%;
+  z-index: 2;
+  background-size: cover;
+  background-position: center;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  animation: fa-leaves 40s ease-in-out infinite alternate;
+}
+.fa:not([data-active="single"]) .fa-leaves,
+.fa:not([data-active="single"]) .fa-r2 .fa-room-bg::before {
+  animation-play-state: paused;
+}
+.fa-r2 .fa-room-body::after {
+  background: linear-gradient(to top, var(--fa-conservatory), transparent);
+}
+.fa-r2 .fa-head {
+  width: min(1240px, 100%);
+  margin-inline: auto;
+  text-align: left;
+}
+.fa-r2 .fa-head-intro {
+  margin-inline: 0;
+}
+.fa-r2 .fa-head h2,
+.fa-r2 .fa-head-no,
+.fa-r2 .fa-head-theme {
+  color: var(--olive);
+}
+.fa-bay {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  width: min(1240px, 100% - 2 * var(--fa-pad));
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.fa-bay::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--olive) 40%, transparent), transparent);
+}
+.fa-bay header {
+  text-shadow: 0 0 24px var(--ivory);
+}
+.fa-bay-no {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--olive);
+}
+.fa-bay h3 {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--olive);
+}
+.fa-bay-vi {
+  margin-top: 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.fa-bay-meaning {
+  max-width: 17rem;
+  margin-top: 0.6rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.fa-plinths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2.2rem 1rem;
+}
+.fa-plinths li {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+.fa-plinths li:first-child {
+  flex: 0 0 76%;
+  margin-inline: auto;
+}
+.fa-vitrine {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  background: oklch(1 0 0 / 0.42);
+  border: 1px solid oklch(1 0 0 / 0.95);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--olive) 20%, transparent),
+    0 36px 44px -32px color-mix(in oklab, var(--olive) 70%, black);
+  transition: box-shadow 0.9s var(--ease-bloom);
+}
+.fa-vitrine img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 1.3s var(--ease-bloom);
+}
+.fa-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 32%, oklch(1 0 0 / 0.42) 46%, transparent 58%);
+  transform: translateX(-70%);
+  transition: transform 1.2s var(--ease-bloom);
+  pointer-events: none;
+}
+.fa-vitrine:hover img,
+.fa-vitrine:focus-visible img {
+  transform: scale(1.045);
+}
+.fa-vitrine:hover .fa-sheen,
+.fa-vitrine:focus-visible .fa-sheen {
+  transform: translateX(70%);
+}
+.fa-vitrine:hover,
+.fa-vitrine:focus-visible {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--olive) 30%, transparent),
+    0 0 70px -6px oklch(0.99 0.06 100 / 0.9),
+    0 36px 44px -32px color-mix(in oklab, var(--olive) 70%, black);
+}
+.fa-plinth {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.2rem;
+  margin-inline: auto;
+  padding-inline: 0.4rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: color-mix(in oklab, var(--ink) 80%, transparent);
+}
+[data-rise="1"] > .fa-plinth {
+  height: 7.5rem;
+}
+[data-rise="2"] > .fa-plinth {
+  height: 5.2rem;
+}
+.fa-plinth[data-material="stone"] {
+  background: linear-gradient(
+    90deg,
+    oklch(0.89 0.022 84),
+    oklch(0.965 0.014 88) 28%,
+    oklch(0.935 0.018 86) 68%,
+    oklch(0.86 0.024 82)
+  );
+  box-shadow: 0 28px 26px -22px oklch(0.4 0.05 100 / 0.5);
+}
+.fa-plinth[data-material="mica"] {
+  width: 86%;
+  background: linear-gradient(90deg, oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.22) 42%, oklch(1 0 0 / 0.55));
+  border: 1px solid oklch(1 0 0 / 0.92);
+  border-top: 0;
+  backdrop-filter: blur(3px);
+}
+.fa-plinth[data-material="glass"] {
+  width: 72%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--pistachio) 50%, white),
+    oklch(1 0 0 / 0.4) 45%,
+    color-mix(in oklab, var(--pistachio) 38%, white)
+  );
+  border: 1px solid oklch(1 0 0 / 0.85);
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 12px 12px;
+}
+@media (min-width: 768px) {
+  .fa-bay {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+  }
+  .fa-bay::after {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .fa-bay[data-side="right"] {
+    grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+  }
+  .fa-bay[data-side="right"] header {
+    order: 2;
+  }
+  .fa-bay header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    column-gap: 1.3rem;
+    padding-bottom: 3.2rem;
+  }
+  .fa-bay h3 {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin: 0;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+  }
+  .fa-bay header p {
+    grid-column: 2;
+  }
+  .fa-bay-no {
+    align-self: end;
+  }
+  .fa-plinths {
+    flex-wrap: nowrap;
+    gap: clamp(1rem, 2.6vw, 2.4rem);
+  }
+  .fa-plinths li,
+  .fa-plinths li:first-child {
+    flex: 1 1 0;
+    margin: 0;
+  }
+  .fa-plinths li[data-rise="1"] {
+    flex-grow: 0.86;
+  }
+}
+@media (min-width: 1024px) {
+  .fa-bay,
+  .fa-r2 .fa-head {
+    width: min(1240px, 100% - 11rem);
+  }
+  .fa-r2 .fa-head {
+    padding-inline: 0;
+  }
+}
+
+/* ROOM 03 · the grand salon: sculptures on pedestals, alcoves behind */
+.fa-r3 .fa-room-bg::after {
+  background: radial-gradient(
+    ellipse 75% 95% at 50% 45%,
+    color-mix(in oklab, var(--ivory) 76%, transparent) 35%,
+    color-mix(in oklab, var(--ivory) 30%, transparent) 75%,
+    transparent
+  );
+}
+.fa-r3 .fa-room-body::after {
+  background: linear-gradient(to top, var(--ivory), transparent);
+}
+.fa-r3 .fa-head-no,
+.fa-r3 .fa-head-theme {
+  color: var(--burgundy);
+}
+.fa-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5rem 1.2rem;
+  align-items: start;
+  width: min(1280px, 100% - 2 * var(--fa-pad));
+  margin-inline: auto !important;
+}
+.fa-sculpture {
+  position: relative;
+}
+.fa-sculpture[data-role="centre"] {
+  grid-column: 1 / -1;
+  width: 84%;
+  margin-inline: auto;
+}
+.fa-sculpture[data-pos="2"],
+.fa-sculpture[data-pos="4"],
+.fa-sculpture[data-pos="6"] {
+  margin-top: 2.6rem;
+}
+.fa-sculpture[data-pos="7"] {
+  grid-column: 1 / -1;
+  width: 62%;
+  margin-inline: auto;
+}
+.fa-alcove {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+  box-shadow:
+    0 0 0 1px var(--fa-champagne-deep),
+    0 0 0 7px color-mix(in oklab, var(--ivory) 88%, transparent),
+    0 0 0 8px var(--fa-champagne);
+  transition: filter 0.9s var(--ease-bloom);
+}
+.fa-alcove img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 1.3s var(--ease-bloom);
+}
+.fa-alcove:hover img,
+.fa-alcove:focus-visible img {
+  transform: scale(1.04);
+}
+.fa-stage:has(.fa-alcove:hover) .fa-sculpture:not(:hover) .fa-alcove {
+  filter: brightness(0.88) saturate(0.9);
+}
+.fa-sculpture > .fa-spot {
+  top: -14%;
+  width: 170%;
+  height: 120%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 46%,
+    color-mix(in oklab, oklch(0.97 0.06 90) 70%, transparent),
+    transparent 70%
+  );
+}
+.fa-pedestal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82%;
+  height: 4rem;
+  margin: 8px auto 0;
+  padding-inline: 0.4rem;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: var(--burgundy);
+  box-shadow: 0 34px 30px -26px oklch(0.3 0.06 15 / 0.6);
+}
+.fa-pedestal::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6% auto;
+  height: 7px;
+  background: inherit;
+  box-shadow: 0 2px 3px oklch(0.3 0.06 15 / 0.2);
+}
+.fa-pedestal[data-material="marble"] {
+  background:
+    linear-gradient(118deg, transparent 46%, oklch(0.6 0.03 20 / 0.14) 48%, transparent 51%) 0 0 / 150px 100%,
+    linear-gradient(72deg, transparent 60%, oklch(0.6 0.03 20 / 0.1) 62%, transparent 64%) 0 0 / 210px 100%,
+    linear-gradient(90deg, oklch(0.93 0.01 60), oklch(0.985 0.005 70) 30%, oklch(0.955 0.008 60) 70%, oklch(0.89 0.014 50));
+}
+.fa-pedestal[data-material="champagne"] {
+  background: linear-gradient(
+    90deg,
+    var(--fa-champagne-deep),
+    var(--fa-champagne) 28%,
+    oklch(0.92 0.035 88) 50%,
+    var(--fa-champagne) 72%,
+    var(--fa-champagne-deep)
+  );
+  color: var(--ink);
+}
+.fa-sculpture[data-role="centre"] .fa-pedestal {
+  height: 7rem;
+  font-size: 0.68rem;
+}
+.fa-sculpture[data-pos="4"] .fa-pedestal,
+.fa-sculpture[data-pos="6"] .fa-pedestal {
+  height: 5.4rem;
+}
+.fa-sculpture[data-pos="5"] .fa-pedestal {
+  height: 6.6rem;
+}
+.fa-gallery-wall {
+  margin-top: clamp(6rem, 12vw, 10rem);
+  padding: clamp(4.5rem, 9vw, 7.5rem) 0 clamp(5rem, 10vw, 8.5rem);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 13.5rem, oklch(0 0 0 / 0.12) 13.5rem calc(13.5rem + 1px)),
+    linear-gradient(90deg, var(--burgundy-deep), var(--burgundy) 22%, var(--burgundy) 78%, var(--burgundy-deep));
+  border-block: 1px solid var(--fa-champagne);
+  box-shadow: 0 40px 60px -40px oklch(0.2 0.06 15 / 0.7);
+}
+.fa-niches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3rem 1.6rem;
+  width: min(1180px, 100% - 2 * var(--fa-pad));
+  margin-inline: auto !important;
+}
+.fa-niches li {
+  flex: 0 0 calc(50% - 0.8rem);
+}
+.fa-niches li:nth-child(even) {
+  margin-top: 2.6rem;
+}
+.fa-niche {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  box-shadow:
+    0 0 0 1px var(--fa-champagne),
+    0 0 0 9px color-mix(in oklab, var(--burgundy-deep) 60%, var(--burgundy)),
+    0 0 0 10px color-mix(in oklab, var(--fa-champagne) 65%, transparent),
+    0 0 70px -12px color-mix(in oklab, var(--fa-champagne) 55%, transparent);
+  transition: box-shadow 0.9s var(--ease-bloom);
+}
+.fa-niche img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 1.3s var(--ease-bloom);
+}
+.fa-niche:hover img,
+.fa-niche:focus-visible img {
+  transform: scale(1.04);
+}
+.fa-niche:hover,
+.fa-niche:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--fa-champagne),
+    0 0 0 9px color-mix(in oklab, var(--burgundy-deep) 60%, var(--burgundy)),
+    0 0 0 10px var(--fa-champagne),
+    0 0 90px 0 color-mix(in oklab, var(--fa-champagne) 80%, transparent);
+}
+.fa-niches p {
+  margin-top: 1.5rem;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: var(--ivory);
+}
+@media (min-width: 768px) {
+  .fa-niches {
+    gap: 3.5rem 2.4rem;
+  }
+  .fa-niches li {
+    flex-basis: calc((100% - 3 * 2.4rem) / 4);
+  }
+}
+@media (min-width: 1024px) {
+  .fa-stage {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 5rem clamp(0.6rem, 1.2vw, 1.1rem);
+    width: min(1280px, 100% - 11rem);
+  }
+  .fa-niches {
+    width: min(1180px, 100% - 11rem);
+  }
+  .fa-sculpture:nth-child(n) {
+    width: auto;
+    margin-inline: 0;
+  }
+  .fa-sculpture[data-role="centre"] { grid-area: 1 / 7 / auto / span 8; }
+  .fa-sculpture[data-pos="1"] { grid-area: 1 / 1 / auto / span 5; margin-top: 10rem; }
+  .fa-sculpture[data-pos="2"] { grid-area: 1 / 16 / auto / span 5; margin-top: 10rem; }
+  .fa-sculpture[data-pos="3"] { grid-area: 2 / 1 / auto / span 4; margin-top: 0; }
+  .fa-sculpture[data-pos="4"] { grid-area: 2 / 5 / auto / span 4; margin-top: 4rem; }
+  .fa-sculpture[data-pos="5"] { grid-area: 2 / 9 / auto / span 4; margin-top: 7rem; }
+  .fa-sculpture[data-pos="6"] { grid-area: 2 / 13 / auto / span 4; margin-top: 4rem; }
+  .fa-sculpture[data-pos="7"] { grid-area: 2 / 17 / auto / span 4; margin-top: 0; }
+}
+
+/* Closing */
+.fa-finale {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2.2rem;
+  min-height: 82vh;
+  padding: 8rem var(--fa-pad);
+  background: var(--ivory);
+  overflow: hidden;
+  text-align: center;
+}
+.fa-finale img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+  transform: scaleX(-1);
+}
+.fa-finale::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--ivory), transparent 35%, transparent 65%, var(--ivory));
+}
+.fa-finale p {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.6vw, 3rem);
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  color: var(--burgundy);
+}
+.fa-finale p:last-child {
+  color: var(--ink);
+}
+.fa-finale span {
+  width: 1px;
+  height: 4.5rem;
+  background: var(--fa-champagne-deep);
+}
+@media (min-width: 768px) {
+  .fa-finale p:first-of-type {
+    margin-right: 14vw;
+  }
+  .fa-finale p:last-child {
+    margin-left: 14vw;
+  }
+}
+
+/* Artwork detail window */
+.fa-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in oklab, var(--burgundy-deep) 58%, transparent);
+  backdrop-filter: blur(4px);
+  animation: fa-fade 0.4s ease both;
+}
+@keyframes fa-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 22px)) scale(0.98);
+  }
+}
+.fa-modal {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  width: min(1040px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-shadow: 0 50px 90px -40px oklch(0.15 0.05 15 / 0.8);
+  animation: fa-modal-in 0.55s var(--ease-bloom) both;
+}
+.fa-modal-art {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  background: oklch(0.94 0.022 75);
+}
+.fa-modal-art img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 44dvh;
+  object-fit: contain;
+  animation: fa-fade 0.5s ease both;
+}
+.fa-modal-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.6rem 1.5rem 1.8rem;
+}
+.fa-modal-room {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--olive);
+}
+.fa-modal-title {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.6vw, 2.9rem);
+  line-height: 1.12;
+  color: var(--burgundy);
+}
+.fa-modal-detail {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: color-mix(in oklab, var(--ink) 66%, transparent);
+}
+.fa-modal-msg {
+  margin: 1.3rem 0 1.7rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--fa-champagne-deep);
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.45;
+}
+.fa-modal-cta {
+  align-self: flex-start;
+  padding: 1.05rem 1.7rem;
+  background: var(--burgundy);
+  color: var(--ivory);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  cursor: pointer;
+  transition: background 0.5s var(--ease-bloom);
+}
+.fa-modal-cta:hover {
+  background: var(--burgundy-deep);
+}
+.fa-modal-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.7rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+.fa-modal-nav button,
+.fa-modal-close {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--burgundy) 40%, transparent);
+  color: var(--burgundy);
+  cursor: pointer;
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+.fa-modal-nav button:hover,
+.fa-modal-close:hover {
+  background: var(--burgundy);
+  color: var(--ivory);
+}
+.fa-modal-nav svg,
+.fa-modal-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+.fa-modal-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+}
+@media (min-width: 768px) {
+  .fa-modal {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+  .fa-modal-art {
+    padding: 1.6rem;
+  }
+  .fa-modal-art img {
+    max-height: min(76dvh, 660px);
+  }
+  .fa-modal-text {
+    padding: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fa [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .fa-opening-art img,
+  .fa-opening-text > *,
+  .fa-scroll span,
+  .fa-leaves,
+  .fa-r2 .fa-room-bg::before,
+  .fa-dim,
+  .fa-modal,
+  .fa-modal-art img {
+    animation: none;
+  }
+  .fa-spot {
+    transition: none;
+  }
+  .fa-frame,
+  .fa-frame:hover,
+  .fa-vitrine img,
+  .fa-alcove img,
+  .fa-niche img,
+  .fa-sheen {
+    transform: none !important;
+    transition: none;
+  }
+}
