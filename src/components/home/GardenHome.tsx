@@ -212,8 +212,7 @@ export function GardenHome({ entered }: { entered: boolean }) {
                 <ArrowDown aria-hidden="true" />
               </button>
               <p className="gh-one-hello" data-reveal="rise" style={vars({ "--d": "1350ms" })}>
-                Chào bạn đến với khu vườn nhỏ của chúng mình. Ở đây, mỗi đoá hoa là một điều chưa kịp
-                nói. Hãy thong thả dạo bước và lắng nghe cảm xúc của chính bạn.
+                {"\n"}
               </p>
             </div>
           </div>
