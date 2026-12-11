@@ -8,7 +8,7 @@ export const Route = createFileRoute("/shop")({
 
 function ShopLayout() {
   return (
-    <div className="surface-atelier flex min-h-screen flex-col">
+    <div className="shop-surface flex min-h-screen flex-col">
       <ShopHeader />
       <main className="flex-1">
         <Outlet />

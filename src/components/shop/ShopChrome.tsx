@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
 
+import headerFlowers from "@/assets/collection/archive-fg-roses.webp.asset.json";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -21,17 +22,17 @@ export function ShopHeader() {
   const current = stepIndex(pathname);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className="shop-header sticky top-0 z-40 border-b border-shop-ivory/25 bg-shop-burgundy text-shop-ivory">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
-        <Link to="/" className="eyebrow inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-burgundy">
+        <Link to="/" className="eyebrow inline-flex items-center gap-2 text-shop-ivory transition-colors hover:text-shop-ivory/80">
           <ArrowLeft className="h-4 w-4" />
           <span className="hidden sm:inline">BACK TO GARDEN</span>
         </Link>
         <Link to="/" className="text-center">
-          <span className="font-display block text-xl tracking-[0.18em] text-burgundy md:text-2xl">MADE TO BLOOM</span>
-          <span className="eyebrow block text-[0.55rem] text-olive">THE ATELIER</span>
+          <span className="font-display block text-xl tracking-[0.18em] text-shop-ivory md:text-2xl">MADE TO BLOOM</span>
+          <span className="eyebrow block text-[0.55rem] text-shop-ivory">THE ATELIER</span>
         </Link>
-        <Link to="/collection" className="eyebrow hidden text-muted-foreground transition-colors hover:text-burgundy sm:inline">
+        <Link to="/collection" className="eyebrow hidden text-shop-ivory transition-colors hover:text-shop-ivory/80 sm:inline">
           COLLECTION
         </Link>
         <span className="w-4 sm:hidden" />
@@ -47,24 +48,25 @@ export function ShopHeader() {
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "inline-flex items-center gap-2 text-[0.6rem] font-medium tracking-[0.25em] transition-colors",
-                  active ? "text-burgundy" : done ? "text-olive" : "text-muted-foreground/70",
+                  "text-shop-ivory",
                 )}
               >
                 <span
                   className={cn(
                     "inline-flex h-6 w-6 items-center justify-center rounded-full border text-[0.65rem]",
-                    active ? "border-burgundy bg-burgundy text-ivory" : done ? "border-olive text-olive" : "border-border",
+                    active ? "border-shop-ivory bg-shop-ivory/15 text-shop-ivory" : done ? "border-shop-ivory text-shop-ivory" : "border-shop-ivory/40",
                   )}
                 >
                   {done ? <Check className="h-3 w-3" /> : i + 1}
                 </span>
                 <span className={cn(!active && "hidden md:inline")}>{s.label}</span>
               </span>
-              {i < STEPS.length - 1 && <span className="h-px w-6 bg-border md:w-12" />}
+              {i < STEPS.length - 1 && <span className="h-px w-6 bg-shop-ivory/40 md:w-12" />}
             </li>
           );
         })}
       </ol>
+      <img src={headerFlowers.url} alt="" aria-hidden="true" className="shop-header-flowers" />
     </header>
   );
 }
