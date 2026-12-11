@@ -1100,6 +1100,8 @@
   pointer-events: none;
 }
 .gh-one-branch {
+  display: none;
+
   position: absolute;
   left: -7vw;
   bottom: -19svh;
@@ -2211,6 +2213,8 @@ li[data-kind="note"] .gh-mail-stamp {
     display: none;
   }
   .gh-one-branch {
+    display: none;
+
     left: -18vw;
     bottom: -9svh;
     width: 92vw;
