@@ -1016,13 +1016,14 @@
   margin-top: 1.4rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: min(14.5vw, 26svh);
-  line-height: 0.92;
-  letter-spacing: -0.015em;
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: 0.02em;
 }
 .gh-one-bloom {
-  margin-left: 16vw;
+  margin-left: clamp(2rem, 6vw, 5rem);
 }
+
 .gh-one-slogan {
   display: flex;
   align-items: center;
