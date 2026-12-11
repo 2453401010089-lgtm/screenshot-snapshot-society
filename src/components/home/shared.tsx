@@ -19,7 +19,7 @@ export function ChapterLabel({ index }: { index: 0 | 1 | 2 | 3 | 4 | 5 }) {
   return (
     <p className="gh-label" data-reveal="rise">
       <span>
-        CHAPTER {chapter.no} <span aria-hidden="true">·</span> {chapter.name}
+        {index === 0 ? "\n" : <>CHAPTER {chapter.no} <span aria-hidden="true">·</span> {chapter.name}</>}
       </span>
     </p>
   );
