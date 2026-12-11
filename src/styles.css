@@ -4686,3 +4686,1404 @@ li:hover > .fa-spot {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   ABOUT US — a brand handbook in six plates (.ab*). Each plate has its own
+   ground and layout; reveals use one IntersectionObserver. Brand tokens only.
+   ========================================================================== */
+.ab {
+  --ab-pad: clamp(1.25rem, 4vw, 3.5rem);
+  --ab-y: clamp(4.5rem, 9vw, 8.5rem);
+  --ab-line: color-mix(in oklab, var(--burgundy) 30%, transparent);
+  --ab-soft: color-mix(in oklab, var(--ink) 78%, transparent);
+  --ab-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.16 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  position: relative;
+  overflow: clip;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.ab section {
+  position: relative;
+  scroll-margin-top: 4.5rem;
+}
+.ab-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: var(--ab-y) var(--ab-pad);
+}
+.ab img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.ab a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- shared type ---- */
+.ab-mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+}
+.ab-mark span {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.ab-h {
+  margin-top: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 5.4vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--burgundy);
+  text-wrap: balance;
+}
+.ab-h em {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dusty);
+}
+.ab-head-center {
+  text-align: center;
+}
+.ab-head-center .ab-mark {
+  justify-content: center;
+}
+.ab h3,
+.ab h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.ab p {
+  line-height: 1.8;
+}
+
+/* ---- reveal ---- */
+.ab [data-ab] {
+  transition:
+    opacity 1s var(--ease-bloom),
+    transform 1s var(--ease-bloom);
+}
+.ab[data-ready] [data-ab]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* ---- seal ---- */
+.ab-seal {
+  width: clamp(6.5rem, 11vw, 9.5rem);
+  height: auto;
+  color: var(--burgundy);
+  overflow: visible;
+}
+.ab-seal circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.ab-seal circle:first-of-type {
+  fill: var(--ivory);
+}
+.ab-seal-ring {
+  fill: currentColor;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+.ab-seal-mid {
+  fill: currentColor;
+  font-family: var(--font-display);
+  font-size: 30px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-seal {
+    animation: ab-turn 48s linear infinite;
+  }
+}
+@keyframes ab-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ==== 01 — the brand identity cover ==== */
+.ab-cover {
+  padding: 7.5rem var(--ab-pad) 0;
+  background-color: var(--ivory);
+  background-image:
+    var(--ab-grain),
+    radial-gradient(60rem 40rem at 0% 100%, color-mix(in oklab, var(--dusty-soft) 70%, transparent), transparent 70%);
+}
+.ab-cover-panel {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--burgundy);
+}
+/* On small screens the colour block sits directly behind the print. */
+.ab-cover-photo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -1.6rem;
+  right: calc(-1 * var(--ab-pad));
+  bottom: 28%;
+  left: 34%;
+  background: var(--burgundy);
+}
+.ab-cover-plate {
+  position: absolute;
+  left: -4rem;
+  bottom: 6rem;
+  width: 17rem;
+  opacity: 0.34;
+  filter: brightness(1.2) contrast(1.15);
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  pointer-events: none;
+}
+.ab-cover-grid {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: grid;
+  gap: 2rem;
+}
+.ab-cover-tag {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--burgundy);
+}
+.ab-title {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.6rem, 19vw, 11.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  color: var(--burgundy);
+}
+.ab-title-about {
+  margin-bottom: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.4em;
+  color: var(--ink);
+}
+.ab-title-to {
+  align-self: flex-start;
+  margin-left: 0.55em;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.52em;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--dusty);
+}
+.ab-cover-photo {
+  position: relative;
+  width: 78%;
+  margin: 0 0 0 auto;
+  padding: 0.5rem;
+  background: var(--card);
+  box-shadow: 0 34px 52px -30px color-mix(in oklab, var(--burgundy-deep) 60%, transparent);
+}
+.ab-cover-photo figcaption,
+.ab-specimen figcaption {
+  padding: 0.7rem 0.2rem 0.2rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ab-soft);
+}
+.ab-cover-photo figcaption span,
+.ab-specimen figcaption span {
+  margin-right: 0.5rem;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+}
+.ab-cover-seal {
+  position: absolute;
+  left: -2.6rem;
+  bottom: 12%;
+}
+.ab-slogan {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1;
+  color: var(--burgundy);
+}
+.ab-lead {
+  margin-top: 1.4rem;
+  max-width: 32rem;
+  font-weight: 300;
+  font-size: clamp(1.02rem, 1.35vw, 1.2rem);
+  color: var(--ink);
+}
+.ab-values {
+  margin-top: 1.5rem;
+  max-width: 30rem;
+  border-top: 1px solid var(--ab-line);
+}
+.ab-values li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ab-soft);
+  border-bottom: 1px solid var(--ab-line);
+}
+.ab-values span {
+  flex: none;
+  width: 1.2rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--burgundy);
+}
+.ab-contents {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 3.5rem auto 0;
+  padding: 1.4rem 0 2.2rem;
+  border-top: 1px solid var(--burgundy);
+}
+.ab-contents p {
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--burgundy);
+}
+.ab-contents ol {
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.1rem 2rem;
+}
+.ab-contents a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.55rem 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  color: var(--ink);
+  transition: color 0.4s;
+}
+.ab-contents a:hover {
+  color: var(--burgundy);
+}
+.ab-contents a span {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  color: var(--dusty);
+}
+
+/* ==== 02 — the digital memory instruction board ==== */
+.ab-qr {
+  color: var(--ivory);
+  background-color: var(--burgundy-deep);
+  background-image:
+    radial-gradient(46rem 34rem at 18% 38%, color-mix(in oklab, var(--dusty) 34%, transparent), transparent 70%),
+    linear-gradient(color-mix(in oklab, var(--ivory) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ivory) 7%, transparent) 1px, transparent 1px);
+  background-size:
+    auto,
+    3.2rem 3.2rem,
+    3.2rem 3.2rem;
+}
+.ab-qr .ab-mark,
+.ab-qr .ab-h {
+  color: var(--ivory);
+}
+.ab-qr .ab-h em {
+  color: var(--dusty);
+}
+.ab-qr-board {
+  margin-top: 3rem;
+  display: grid;
+  gap: 3.5rem;
+}
+.ab-qr-stage {
+  position: relative;
+  justify-self: center;
+  width: min(15.5rem, 68vw);
+}
+.ab-phone {
+  position: relative;
+  aspect-ratio: 9 / 18.5;
+  padding: 0.5rem;
+  border-radius: 2.4rem;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--ivory) 30%, transparent),
+    0 40px 70px -30px #000;
+  rotate: -4deg;
+}
+.ab-phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.95rem;
+}
+.ab-phone-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  scale: 1.5;
+  transform-origin: 62% 42%;
+}
+.ab-scan {
+  --c: var(--ivory);
+  position: absolute;
+  left: 30%;
+  top: 21%;
+  width: 62%;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 1.3rem 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / 2px 1.3rem no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 1.3rem 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 2px 1.3rem no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 1.3rem 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 2px 1.3rem no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 1.3rem 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 2px 1.3rem no-repeat;
+}
+.ab-scan i {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+  background: var(--pistachio);
+  box-shadow: 0 0 14px 2px color-mix(in oklab, var(--pistachio) 70%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-scan i {
+    animation: ab-scan 2.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes ab-scan {
+  from {
+    top: 8%;
+  }
+  to {
+    top: 92%;
+  }
+}
+.ab-phone-link {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  translate: -50% 0;
+  padding: 0.5rem 0.9rem;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--ivory);
+  border-radius: 99px;
+  box-shadow: 0 8px 18px -8px #000;
+}
+.ab-qr-chip {
+  position: absolute;
+  right: -2.4rem;
+  bottom: -1.4rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.6rem 0.5rem;
+  color: var(--ink);
+  background: var(--ivory);
+  box-shadow: 0 20px 34px -18px #000;
+  rotate: 6deg;
+}
+.ab-qr-code {
+  width: 4.2rem;
+  height: 4.2rem;
+  fill: var(--ink);
+}
+.ab-qr-chip span {
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+.ab-qr-note {
+  display: none;
+}
+.ab-steps {
+  position: relative;
+  display: grid;
+  gap: 1.9rem;
+}
+.ab-steps::before {
+  content: "";
+  position: absolute;
+  left: 1.45rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  border-left: 1px dashed color-mix(in oklab, var(--ivory) 45%, transparent);
+}
+.ab-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.ab-step-no {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--burgundy-deep);
+  background: var(--ivory);
+  border-radius: 50%;
+}
+.ab-steps h3 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.2;
+}
+.ab-steps p {
+  margin-top: 0.35rem;
+  max-width: 30rem;
+  font-size: 0.95rem;
+  color: color-mix(in oklab, var(--ivory) 78%, transparent);
+}
+.ab-help {
+  margin-top: 4.5rem;
+  padding-top: 2.2rem;
+  border-top: 1px dashed color-mix(in oklab, var(--ivory) 40%, transparent);
+  scroll-margin-top: 5rem;
+}
+.ab-help-h {
+  font-family: var(--font-sans) !important;
+  font-size: 0.66rem;
+  font-weight: 500 !important;
+  letter-spacing: 0.34em;
+  color: var(--dusty);
+}
+.ab-help-grid {
+  margin-top: 1.6rem;
+  display: grid;
+  gap: 1.8rem;
+}
+.ab-help-item {
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--dusty);
+}
+.ab-help-item h4 {
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+.ab-help-item p {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: color-mix(in oklab, var(--ivory) 76%, transparent);
+}
+.ab-help-contact {
+  margin-top: 2.4rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.5 !important;
+  color: var(--ivory);
+}
+.ab-help-contact a {
+  white-space: nowrap;
+  color: var(--dusty-soft);
+}
+
+/* ==== 03 — botanical care chart ==== */
+.ab-care {
+  background-color: var(--atelier);
+  background-image:
+    var(--ab-grain),
+    radial-gradient(44rem 34rem at 50% 44%, color-mix(in oklab, var(--dusty-soft) 85%, transparent), transparent 70%);
+}
+.ab-care-plate {
+  position: absolute;
+  right: -5rem;
+  top: 2rem;
+  width: min(30rem, 80vw);
+  opacity: 0.26;
+  filter: brightness(1.2) contrast(1.15);
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  pointer-events: none;
+}
+.ab-chart {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 1.6rem;
+}
+.ab-chart-label {
+  justify-self: center;
+  padding: 0.4rem 1rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--burgundy);
+  border: 1px solid var(--ab-line);
+  border-radius: 99px;
+}
+.ab-specimen {
+  position: relative;
+  justify-self: center;
+  width: min(19rem, 78%);
+  margin: 0.8rem 0 0.6rem;
+  text-align: center;
+}
+.ab-specimen img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  outline: 1px solid var(--ab-line);
+  outline-offset: 0.9rem;
+  box-shadow: 0 30px 50px -30px color-mix(in oklab, var(--burgundy-deep) 55%, transparent);
+}
+.ab-specimen figcaption {
+  padding-top: 1.7rem;
+}
+.ab-note {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+}
+.ab-note svg,
+.ab-clean svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--burgundy);
+}
+.ab-note svg {
+  grid-row: span 2;
+}
+.ab-note h3,
+.ab-clean h3 {
+  font-size: 1.22rem;
+  line-height: 1.25;
+  color: var(--burgundy);
+}
+.ab-note p,
+.ab-clean p {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+  color: var(--ab-soft);
+}
+.ab-clean {
+  margin-top: 3.5rem;
+  padding: 2rem 0 0.4rem;
+  display: grid;
+  gap: 1.6rem;
+  border-top: 1px solid var(--ab-line);
+}
+.ab-clean-row {
+  display: grid;
+  gap: 1.6rem;
+}
+.ab-clean-row > div {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+.ab-clean-row svg {
+  grid-row: span 2;
+}
+.ab-clean-rule {
+  display: none;
+}
+
+/* ==== 04 — the journey of a bloom ==== */
+.ab-ship {
+  background-color: var(--dusty-soft);
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--burgundy) 22%, transparent) 1px, transparent 1.4px),
+    linear-gradient(180deg, transparent 55%, var(--ivory));
+  background-size:
+    1.5rem 1.5rem,
+    auto;
+}
+.ab-ship-photos {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+.ab-ship-photo {
+  margin: 0;
+  padding: 0.4rem;
+  background: var(--card);
+  box-shadow: 0 26px 42px -28px color-mix(in oklab, var(--burgundy-deep) 60%, transparent);
+}
+.ab-ship-photo-b {
+  margin-top: 1.6rem;
+}
+.ab-route {
+  position: relative;
+  margin-top: 3.5rem;
+}
+.ab-route-line {
+  display: none;
+}
+.ab-route ol {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+}
+.ab-route ol::before {
+  content: "";
+  position: absolute;
+  left: 1.3rem;
+  top: 1rem;
+  bottom: 1rem;
+  border-left: 1px dashed var(--burgundy);
+}
+.ab-route li {
+  position: relative;
+  padding-left: 4rem;
+}
+.ab-stop {
+  position: absolute;
+  left: 0;
+  top: -0.2rem;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ivory);
+  background: var(--burgundy);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--dusty-soft);
+}
+.ab-route h3 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--burgundy);
+}
+.ab-route p {
+  margin-top: 0.3rem;
+  max-width: 24rem;
+  font-size: 0.92rem;
+  color: var(--ab-soft);
+}
+.ab-facts {
+  margin-top: 3.5rem;
+  display: grid;
+  background: var(--card);
+  box-shadow: 0 30px 48px -34px color-mix(in oklab, var(--burgundy-deep) 55%, transparent);
+}
+.ab-facts > div {
+  padding: 1.6rem 1.5rem 1.7rem;
+}
+.ab-facts > div + div {
+  border-top: 1px dashed var(--ab-line);
+}
+.ab-facts dt {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--dusty);
+}
+.ab-facts dd {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ab-soft);
+}
+.ab-facts strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  line-height: 1.15;
+  color: var(--burgundy);
+}
+.ab-transit {
+  margin-top: 1.2rem;
+  padding: 1.8rem 1.5rem;
+  display: grid;
+  gap: 1.2rem;
+  color: var(--ivory);
+  background: var(--burgundy);
+}
+.ab-transit h3 {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--dusty-soft);
+}
+.ab-transit > div {
+  display: grid;
+  gap: 1.2rem;
+}
+.ab-transit p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--ivory) 84%, transparent);
+}
+.ab-transit b {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ivory);
+}
+
+/* ==== 05 — the promise of quality ==== */
+.ab-promise {
+  background-color: var(--ivory);
+  background-image:
+    repeating-radial-gradient(circle at 0 100%, color-mix(in oklab, var(--burgundy) 9%, transparent) 0 1px, transparent 1px 15px),
+    repeating-radial-gradient(circle at 100% 0, color-mix(in oklab, var(--dusty) 12%, transparent) 0 1px, transparent 1px 19px);
+}
+.ab-promise-grid {
+  display: grid;
+  gap: 3rem;
+}
+.ab-promise-side {
+  position: relative;
+  justify-self: center;
+  width: min(17rem, 64%);
+}
+.ab-promise-side::before {
+  content: "";
+  position: absolute;
+  inset: -1.4rem 22% 22% -1.4rem;
+  background: var(--dusty);
+  opacity: 0.55;
+}
+.ab-promise-photo {
+  position: relative;
+  margin: 0;
+  padding: 0.45rem;
+  background: var(--card);
+  box-shadow: 0 30px 48px -30px color-mix(in oklab, var(--burgundy-deep) 60%, transparent);
+}
+.ab-promise-seal {
+  position: absolute;
+  right: -2.6rem;
+  bottom: -2rem;
+}
+.ab-cert {
+  position: relative;
+  padding: clamp(1.6rem, 3.4vw, 3.2rem);
+  background: color-mix(in oklab, var(--card) 94%, transparent);
+  border: 1px solid var(--burgundy);
+  outline: 1px solid var(--ab-line);
+  outline-offset: 0.4rem;
+}
+.ab-cert .ab-h {
+  font-size: clamp(1.8rem, 3.6vw, 3.1rem);
+}
+.ab-cert-cols {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: 2rem;
+}
+.ab-cert-cols h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--burgundy);
+  border-bottom: 1px solid var(--burgundy);
+}
+.ab-cert-cols i {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  color: var(--ivory);
+  background: var(--burgundy);
+  border-radius: 50%;
+}
+.ab-cert-cols [data-kind="no"] h3 {
+  color: var(--ab-soft);
+  border-bottom-color: var(--ab-line);
+}
+.ab-cert-cols [data-kind="no"] i {
+  color: var(--burgundy);
+  background: transparent;
+  border: 1px solid var(--burgundy);
+}
+.ab-cert-cols li {
+  padding: 0.8rem 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ab-soft);
+  border-bottom: 1px solid color-mix(in oklab, var(--burgundy) 12%, transparent);
+}
+.ab-cert-terms {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: 1.4rem;
+}
+.ab-cert-time {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.ab-cert-time strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 7vw, 6rem);
+  line-height: 0.8;
+  color: var(--burgundy);
+}
+.ab-cert-time span {
+  max-width: 17rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.ab-cert-cond {
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  color: var(--ab-soft);
+  border-left: 2px solid var(--dusty);
+}
+.ab-cert-cond b {
+  font-weight: 500;
+  color: var(--burgundy);
+}
+.ab-flow {
+  margin-top: 2.2rem;
+  padding-top: 1.6rem;
+  display: grid;
+  gap: 0.9rem;
+  border-top: 1px dashed var(--ab-line);
+}
+.ab-flow li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ab-flow span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--burgundy);
+  border: 1px solid var(--burgundy);
+  border-radius: 50%;
+}
+
+/* ==== 06 — the art of personal touch ==== */
+.ab-touch {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(38rem 30rem at 92% 12%, color-mix(in oklab, var(--dusty) 38%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 4% 88%, color-mix(in oklab, var(--dusty) 30%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--dusty-soft), var(--ivory) 48%, var(--dusty-soft));
+}
+.ab-duo {
+  margin-top: 3rem;
+  display: grid;
+  gap: 4.5rem;
+}
+.ab-thread {
+  display: none;
+}
+.ab-svc {
+  display: grid;
+  gap: 1.8rem;
+  align-content: start;
+}
+.ab-svc-photo {
+  width: 84%;
+  margin: 0;
+  padding: 0.45rem;
+  background: var(--card);
+  box-shadow: 0 32px 50px -30px color-mix(in oklab, var(--burgundy-deep) 60%, transparent);
+  rotate: -1.5deg;
+}
+.ab-svc-qr .ab-svc-photo {
+  justify-self: end;
+  rotate: 1.5deg;
+}
+.ab-svc-text h3 {
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--burgundy);
+}
+.ab-svc-text > p {
+  margin-top: 0.9rem;
+  max-width: 30rem;
+  font-size: 0.98rem;
+  color: var(--ab-soft);
+}
+.ab-limits {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 2rem;
+}
+.ab-limits li {
+  display: grid;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ab-soft);
+}
+.ab-limits b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  color: var(--burgundy);
+}
+.ab-svc-foot {
+  font-size: 0.86rem !important;
+}
+.ab-svc-foot a {
+  color: var(--burgundy);
+}
+.ab-hands {
+  padding: 1.5rem 1.6rem;
+  display: grid;
+  gap: 1rem;
+  color: var(--ivory);
+  background: var(--burgundy);
+  box-shadow: 0 26px 40px -28px color-mix(in oklab, var(--burgundy-deep) 70%, transparent);
+}
+.ab-hands p {
+  display: grid;
+  gap: 0.1rem;
+  line-height: 1.35;
+}
+.ab-hands span {
+  font-size: 1.45rem;
+}
+.ab-hands small {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ivory) 70%, transparent);
+}
+
+/* ---- tablet ---- */
+@media (min-width: 640px) {
+  .ab-contents ol {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ab-help-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ab-chart {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+  .ab-chart > .ab-chart-label,
+  .ab-specimen {
+    grid-column: 1 / -1;
+  }
+  .ab-clean-row {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .ab-clean-rule {
+    display: block;
+    width: 1px;
+    height: 3.5rem;
+    background: var(--ab-line);
+  }
+  .ab-facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ab-facts > div + div {
+    border-top: 0;
+    border-left: 1px dashed var(--ab-line);
+  }
+  .ab-cert-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ab-cert-terms {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .ab-flow {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ab-flow li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ab-transit > div {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .ab-svc-photo {
+    width: 60%;
+  }
+}
+
+/* ---- desktop: each plate opens into its own layout ---- */
+@media (min-width: 960px) {
+  .ab-cover {
+    padding-top: 9rem;
+  }
+  .ab-cover-panel {
+    display: block;
+    width: 33%;
+    bottom: 9rem;
+  }
+  .ab-cover-photo::before {
+    display: none;
+  }
+  .ab-cover-plate {
+    left: 30%;
+    bottom: 4rem;
+    width: 21rem;
+    opacity: 0.26;
+  }
+  .ab-cover-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    row-gap: 2.5rem;
+    align-items: start;
+  }
+  .ab-cover-tag {
+    grid-column: 1 / 8;
+    grid-row: 1;
+    flex-direction: row;
+    gap: 2.5rem;
+  }
+  .ab-title {
+    grid-column: 1 / 9;
+    grid-row: 2;
+    font-size: clamp(6rem, 11.5vw, 11.5rem);
+  }
+  .ab-cover-photo {
+    grid-column: 8 / 13;
+    grid-row: 1 / 4;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .ab-cover-text {
+    grid-column: 1 / 6;
+    grid-row: 3;
+  }
+  .ab-cover-seal {
+    left: -4.5rem;
+  }
+  .ab-contents {
+    margin-top: 5rem;
+  }
+  .ab-contents ol {
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+  }
+  .ab-contents a {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .ab-qr-board {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 5rem;
+    margin-top: 4.5rem;
+  }
+  .ab-qr-stage {
+    width: 17.5rem;
+  }
+  .ab-qr-note {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    white-space: nowrap;
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--dusty-soft);
+  }
+  .ab-qr-note::before {
+    content: "";
+    width: 3rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .ab-qr-note-a {
+    left: calc(100% + 0.6rem);
+    bottom: 1.6rem;
+  }
+  .ab-qr-note-b {
+    right: calc(100% - 1.2rem);
+    top: 36%;
+    flex-direction: row-reverse;
+  }
+  .ab-qr-chip {
+    right: -3.4rem;
+  }
+  .ab-steps {
+    gap: 2.4rem;
+  }
+
+  .ab-chart {
+    grid-template-columns: 1fr minmax(18rem, 24rem) 1fr;
+    column-gap: 0;
+    row-gap: 3.5rem;
+    align-items: center;
+    margin-top: 3.5rem;
+  }
+  .ab-chart > .ab-chart-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ab-specimen {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    width: 100%;
+  }
+  .ab-note {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+  }
+  .ab-note svg {
+    grid-row: auto;
+  }
+  .ab-note[data-side="l"] {
+    grid-column: 1;
+    justify-items: end;
+    padding-right: 5.5rem;
+    text-align: right;
+  }
+  .ab-note[data-side="r"] {
+    grid-column: 3;
+    padding-left: 5.5rem;
+  }
+  .ab-note[data-n="1"],
+  .ab-note[data-n="3"] {
+    grid-row: 2;
+  }
+  .ab-note[data-n="2"],
+  .ab-note[data-n="4"] {
+    grid-row: 3;
+  }
+  /* Leader lines from each note to the specimen. */
+  .ab-note::after {
+    content: "";
+    position: absolute;
+    top: 1.1rem;
+    width: 4rem;
+    height: 1px;
+    background: var(--burgundy);
+  }
+  .ab-note::before {
+    content: "";
+    position: absolute;
+    top: calc(1.1rem - 3px);
+    width: 7px;
+    height: 7px;
+    background: var(--burgundy);
+    border-radius: 50%;
+  }
+  .ab-note[data-side="l"]::after {
+    right: 0.6rem;
+  }
+  .ab-note[data-side="l"]::before {
+    right: 0.4rem;
+  }
+  .ab-note[data-side="r"]::after {
+    left: 0.6rem;
+  }
+  .ab-note[data-side="r"]::before {
+    left: 0.4rem;
+  }
+  .ab-clean {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 5rem;
+  }
+
+  .ab-ship .ab-wrap {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .ab-ship .ab-head {
+    grid-column: 1 / 7;
+    align-self: center;
+  }
+  .ab-ship-photos {
+    grid-column: 7 / 13;
+    margin-top: 0;
+    gap: 0;
+  }
+  .ab-ship-photo-a {
+    rotate: -3deg;
+    translate: 1rem 0;
+  }
+  .ab-ship-photo-b {
+    position: relative;
+    margin-top: 4.5rem;
+    rotate: 2.5deg;
+  }
+  .ab-route,
+  .ab-facts,
+  .ab-transit {
+    grid-column: 1 / -1;
+  }
+  .ab-route {
+    margin-top: 4.5rem;
+    padding-top: 6.5rem;
+  }
+  .ab-route-line {
+    position: absolute;
+    display: block;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 9rem;
+    overflow: visible;
+  }
+  .ab-route-line path {
+    fill: none;
+    stroke: var(--burgundy);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 7;
+    vector-effect: non-scaling-stroke;
+  }
+  .ab-route ol {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .ab-route ol::before {
+    display: none;
+  }
+  .ab-route li {
+    padding-left: 0;
+    padding-top: 3.6rem;
+  }
+  .ab-route li:nth-child(even) {
+    margin-top: 2.6rem;
+  }
+  .ab-facts {
+    margin-top: 4.5rem;
+  }
+  .ab-facts > div {
+    padding: 2.2rem 2.2rem 2.4rem;
+  }
+  .ab-transit {
+    grid-template-columns: 9rem 1fr;
+    padding: 2.4rem 2.2rem;
+  }
+
+  .ab-promise-grid {
+    grid-template-columns: 4fr 8fr;
+    gap: 5.5rem;
+    align-items: center;
+  }
+  .ab-promise-side {
+    width: 100%;
+  }
+  .ab-promise-seal {
+    right: -3.6rem;
+  }
+
+  .ab-duo {
+    grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr);
+    gap: 0;
+    margin-top: 4.5rem;
+  }
+  .ab-thread {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ab-thread path {
+    fill: none;
+    stroke: var(--burgundy);
+    stroke-width: 1;
+    stroke-dasharray: 3 6;
+    vector-effect: non-scaling-stroke;
+  }
+  .ab-svc-qr {
+    margin-top: 9rem;
+  }
+  .ab-svc-photo {
+    width: 68%;
+  }
+  .ab-svc-qr .ab-svc-text {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ready] [data-ab]:not([data-in]) {
+    opacity: 1;
+    transform: none;
+  }
+}

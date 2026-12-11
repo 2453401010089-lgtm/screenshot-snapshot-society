@@ -8,4 +8,6 @@
 - [x] Giai đoạn COLLECTION: THE FLORAL ARCHIVE với màn mở đầu, ba phòng, cửa sổ chi tiết 45 tác phẩm, kiểm thử máy tính và điện thoại
 - [x] Tinh chỉnh khung trang trí ROOM 02 và căn trục ảnh ROOM 03, không đổi nội dung hay chức năng
 - [x] Giai đoạn OUR STORY: cuốn art book trên nền giấy, sáu đoạn kể liền mạch, kiểm thử máy tính, máy tính bảng và điện thoại
+- [x] Giai đoạn ABOUT US: sổ tay thương hiệu sáu khu vực, kiểm thử máy tính, máy tính bảng và điện thoại
+- [ ] Nội dung bảo hành ở ABOUT US là bản nháp: chờ nhóm duyệt hoặc gửi chính sách chính thức (khi đó cập nhật cả câu trả lời của chat)
 - [ ] Email xác nhận gửi thật: chờ kết nối tên miền gửi email (tồn tại trước lượt này)
