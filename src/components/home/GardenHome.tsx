@@ -208,7 +208,7 @@ export function GardenHome({ entered }: { entered: boolean }) {
                 onClick={() => goTo(CHAPTERS[1].id)}
               >
                 <span className="gh-scroll-line" aria-hidden="true" />
-                SCROLL TO EXPLORE
+                {"\n"}
                 <ArrowDown aria-hidden="true" />
               </button>
               <p className="gh-one-hello" data-reveal="rise" style={vars({ "--d": "1350ms" })}>
