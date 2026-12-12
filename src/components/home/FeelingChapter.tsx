@@ -125,7 +125,7 @@ export function FeelingChapter() {
             <figure
               className="gh-two-frame"
               data-phase={phase}
-              style={vars({ "--ratio": feeling.ratio })}
+              data-fit={feeling.ratio === 1 ? "contain" : "cover"}
               data-reveal="mask"
             >
               <img
