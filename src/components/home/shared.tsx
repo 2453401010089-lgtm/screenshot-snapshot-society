@@ -6,7 +6,7 @@ export function vars(values: Record<string, string | number>): CSSProperties {
 }
 
 export const CHAPTERS = [
-  { no: "01", id: "the-garden-opens", name: "THE GARDEN OPENS", tone: "light" },
+  { no: "01", id: "the-garden-opens", name: "THE GARDEN OPENS", tone: "dark" },
   { no: "02", id: "find-your-feeling", name: "FIND YOUR FEELING", tone: "dark" },
   { no: "03", id: "a-letter-in-bloom", name: "A LETTER IN BLOOM", tone: "dark" },
   { no: "04", id: "the-art-of-giving", name: "THE ART OF GIVING", tone: "light" },
