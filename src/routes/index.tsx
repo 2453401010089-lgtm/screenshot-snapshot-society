@@ -64,7 +64,7 @@ function Home() {
     <>
       {showIntro && <GardenIntro onDone={finishIntro} />}
       <div className={cn("transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
-        <SiteHeader tone="dark" />
+        <SiteHeader />
         <main>
           <GardenHome entered={ready} />
         </main>

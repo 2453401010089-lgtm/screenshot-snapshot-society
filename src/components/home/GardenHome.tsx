@@ -2,23 +2,21 @@ import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import gardenImg from "@/assets/home/garden-ch1-garden.webp.asset.json";
 import wallImg from "@/assets/home/garden-ch2-wall.webp.asset.json";
 import petalsImg from "@/assets/home/garden-ch4-petals.webp.asset.json";
 import meadowImg from "@/assets/home/garden-ch6-meadow.webp.asset.json";
-import branchImg from "@/assets/home/garden-fg-branch.webp.asset.json";
-import loosePetalsImg from "@/assets/home/garden-fg-petals.webp.asset.json";
 
 import { BloomMatcher } from "./BloomMatcher";
 import { FeelingChapter } from "./FeelingChapter";
 import { GivingChapter } from "./GivingChapter";
+import { HeroBloom } from "./HeroBloom";
 import { LetterChapter } from "./LetterChapter";
 import { LettersChapter } from "./LettersChapter";
 import { ChapterLabel, CHAPTERS, DriftingPetals, FlowerMark, vars } from "./shared";
 
 /** The four cinematic backdrops; chapters 03 and 05 are paper and wood that slide over them. */
 const STAGES = [
-  { stage: 1, src: gardenImg.url },
+  { stage: 1, src: wallImg.url },
   { stage: 2, src: wallImg.url },
   { stage: 4, src: petalsImg.url },
   { stage: 6, src: meadowImg.url },
@@ -174,29 +172,20 @@ export function GardenHome({ entered }: { entered: boolean }) {
         aria-labelledby="gh-one-title"
       >
         <div className="gh-one-inner">
-          <DriftingPetals set="dusk" />
-          <img
-            src={loosePetalsImg.url}
-            alt=""
-            aria-hidden="true"
-            width={800}
-            height={800}
-            className="gh-one-near gh-par"
-            style={vars({ "--depth": "-150px" })}
-          />
+          <HeroBloom entered={entered} />
           <div className="gh-wrap gh-one-grid">
             <div className="gh-one-head">
               <ChapterLabel index={0} />
               <h1 id="gh-one-title" className="gh-one-title" data-reveal="lines">
                 <span className="gh-line">
-                  <span>MADE TO</span>
+                  <span>Có điều gì</span>
                 </span>{" "}
-                <span className="gh-line gh-one-bloom" style={vars({ "--i": 1 })}>
-                  <span>BLOOM</span>
+                <span className="gh-line gh-one-ask" style={vars({ "--i": 1 })}>
+                  <span>chưa kịp nói?</span>
                 </span>
               </h1>
-              <p className="gh-one-slogan" data-reveal="rise" style={vars({ "--d": "1000ms" })}>
-                BLOOM YOUR FEELINGS
+              <p className="gh-one-slogan" data-reveal="rise" style={vars({ "--d": "1600ms" })}>
+                Thiệp hoa và hoa sáp trong mica, kèm lời nhắn viết tay của riêng bạn.
               </p>
             </div>
             <div className="gh-one-foot">
@@ -217,16 +206,6 @@ export function GardenHome({ entered }: { entered: boolean }) {
             </div>
           </div>
         </div>
-        <img
-          src={branchImg.url}
-          alt=""
-          aria-hidden="true"
-          width={1100}
-          height={880}
-          loading="lazy"
-          className="gh-one-branch gh-par"
-          style={vars({ "--depth": "-120px" })}
-        />
       </section>
 
       <FeelingChapter />
