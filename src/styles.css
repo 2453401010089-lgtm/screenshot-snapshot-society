@@ -1026,9 +1026,74 @@
   font-size: clamp(2.4rem, 4.8vw, 4.6rem);
   line-height: 1.25;
 }
-.gh-one-ask {
+.gh-one-title .gh-one-ask {
   font-family: var(--font-editorial);
   font-style: italic;
+  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+}
+/* The question is "written" from left to right once the card has bloomed. */
+.gh-write {
+  display: inline-block;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  clip-path: inset(-20% 100% -30% 0);
+}
+.gh-one-title[data-in="true"] .gh-write {
+  animation: gh-write 1.8s 2.2s cubic-bezier(0.45, 0.1, 0.35, 1) forwards;
+}
+@keyframes gh-write {
+  to {
+    clip-path: inset(-20% 0 -30% 0);
+  }
+}
+.gh-one-stroke {
+  width: min(20rem, 70%);
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.gh-one-stroke path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.gh-one-title[data-in="true"] + .gh-one-stroke path {
+  animation: gh-stroke 0.9s 3.9s ease-out forwards;
+}
+@keyframes gh-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gh-one-note {
+  min-height: 1.7em;
+  margin-top: 0.4rem;
+  font-family: "Dancing Script", var(--font-editorial);
+  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+  line-height: 1.7;
+}
+.gh-one-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 0.9em;
+  margin-left: 0.12em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  animation: gh-caret 1s steps(1) infinite;
+}
+@keyframes gh-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-write {
+    clip-path: none;
+  }
+  .gh-one-stroke path {
+    stroke-dashoffset: 0;
+  }
 }
 .gh-one-slogan {
   max-width: 26rem;
@@ -2239,7 +2304,20 @@ li[data-kind="note"] .gh-mail-stamp {
     padding-top: 1rem;
   }
   .gh-one-title .gh-line {
-    font-size: min(10.5vw, 3rem);
+    font-size: min(9.5vw, 2.3rem);
+  }
+  .gh-one-title .gh-one-ask {
+    font-size: min(11vw, 2.6rem);
+  }
+  .gh-one-stroke {
+    width: 12rem;
+  }
+  .gh-one-note {
+    font-size: 1.5rem;
+  }
+  .gh-one-slogan {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
   }
   .gh-hero-card {
     right: 4vw;
