@@ -192,7 +192,7 @@ export function GardenHome({ entered }: { entered: boolean }) {
               </svg>
               <TypedNotes entered={entered} />
               <p className="gh-one-slogan" data-reveal="rise" style={vars({ "--d": "1600ms" })}>
-                Thiệp hoa và hoa sáp trong mica, kèm lời nhắn viết tay của riêng bạn.
+                {"\n"}
               </p>
             </div>
             <div className="gh-one-foot">
