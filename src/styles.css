@@ -1011,18 +1011,7 @@
 }
 .gh-one-head {
   align-self: center;
-}
-.gh-one-head {
-  align-self: center;
   max-width: 38rem;
-}
-.gh-one-head::before {
-  content: "";
-  display: block;
-  width: 3.2rem;
-  height: 1px;
-  background: color-mix(in oklab, var(--gh-ivory) 45%, transparent);
-  margin-bottom: 1.4rem;
 }
 .gh-one-title {
   margin-top: 0;
@@ -1031,17 +1020,23 @@
   display: flex;
   flex-direction: column;
 }
+.gh-one-title .gh-line {
+  padding-left: 0;
+  margin-left: 0;
+}
 .gh-one-title .gh-line:first-child {
   font-size: clamp(2.4rem, 4.6vw, 4.2rem);
   letter-spacing: 0.06em;
   line-height: 1;
 }
 .gh-one-bloom {
+  padding-left: 0;
   margin-left: 0;
   font-size: clamp(3.8rem, 7.6vw, 7.4rem);
   letter-spacing: 0.02em;
   line-height: 0.9;
 }
+
 .gh-one-slogan {
   display: flex;
   align-items: center;
@@ -2223,7 +2218,7 @@ li[data-kind="note"] .gh-mail-stamp {
     font-size: min(17vw, 20svh);
   }
   .gh-one-bloom {
-    margin-left: 14vw;
+    margin-left: 0;
   }
   .gh-one-foot {
     flex-direction: column-reverse;
