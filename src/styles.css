@@ -1012,35 +1012,55 @@
 .gh-one-head {
   align-self: center;
 }
+.gh-one-head {
+  align-self: center;
+  max-width: 38rem;
+}
+.gh-one-head::before {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 1px;
+  background: color-mix(in oklab, var(--gh-ivory) 45%, transparent);
+  margin-bottom: 1.4rem;
+}
 .gh-one-title {
-  margin-top: 1.4rem;
+  margin-top: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(3.2rem, 7vw, 6.2rem);
-  line-height: 0.98;
-  letter-spacing: 0.02em;
+  display: flex;
+  flex-direction: column;
+}
+.gh-one-title .gh-line:first-child {
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 .gh-one-bloom {
-  margin-left: clamp(2rem, 6vw, 5rem);
+  margin-left: 0;
+  font-size: clamp(3.8rem, 7.6vw, 7.4rem);
+  letter-spacing: 0.02em;
+  line-height: 0.9;
 }
-
 .gh-one-slogan {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
-  margin: 1.5rem 0 0 clamp(0rem, 4vw, 4rem);
+  gap: 1rem;
+  margin: 1.6rem 0 0 0;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: clamp(1.1rem, 2.1vw, 1.9rem);
-  letter-spacing: 0.3em;
+  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+  letter-spacing: 0.24em;
   color: var(--gh-gold);
 }
 .gh-one-slogan::before {
   content: "";
-  width: clamp(2rem, 6vw, 5rem);
+  width: 3.5rem;
   height: 1px;
   background: currentColor;
+  opacity: 0.85;
 }
+
 .gh-one-foot {
   display: flex;
   align-items: flex-end;
