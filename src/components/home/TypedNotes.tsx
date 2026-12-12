@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 
-const NOTES = ["Con thương mẹ nhiều lắm", "Mình xin lỗi nha", "Cảm ơn vì đã ở đây"].map((n) =>
+const NOTES = ["Con thương mẹ nhiều lắm", "Mình xin lỗi nha", "Cảm ơn vì đã ở đây",
+  "Ba ơi, con nhớ ba",
+  "Em thích anh, từ lâu rồi",
+  "Chúc bạn luôn rực rỡ",
+  "Xa mấy mình vẫn là bạn thân",
+  "Hôm nay mình giỏi lắm rồi",
+].map((n) =>
   Array.from(n.normalize("NFC")),
 );
 
