@@ -1221,7 +1221,7 @@
 .gh-two-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: var(--ratio);
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 50% 50% 0 0 / 20% 20% 0 0;
   background: oklch(0.9 0.03 78);
@@ -1247,6 +1247,13 @@
   height: 100%;
   object-fit: cover;
   transition: transform 1.8s var(--ease-bloom);
+}
+/* Square card photos keep the same frame height: shown whole, on their own paper colour. */
+.gh-two-frame[data-fit="contain"] {
+  background: #fcf2eb;
+}
+.gh-two-frame[data-fit="contain"] img {
+  object-fit: contain;
 }
 .gh-two-frame:hover img {
   transform: scale(1.03);
