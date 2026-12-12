@@ -20,6 +20,13 @@ const FLOWERS = [
   [745, 290],
 ] as const;
 
+/** Spots inside real leaves of the picture: two green, one plum. */
+const LEAVES = [
+  [232, 155],
+  [236, 232],
+  [800, 376],
+] as const;
+
 const GATHER = 1900;
 const BLOOM = 1500;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -53,6 +60,27 @@ function cutPetal(img: HTMLImageElement, x: number, y: number) {
   shade.addColorStop(1, "rgba(80,30,10,0.3)");
   g.fillStyle = shade;
   g.fillRect(0, 0, 64, 64);
+  return c;
+}
+
+/** A pointed leaf with a midrib, coloured by the photographed leaf. */
+function cutLeaf(img: HTMLImageElement, x: number, y: number) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  if (!g) return c;
+  g.beginPath();
+  g.moveTo(32, 1);
+  g.quadraticCurveTo(58, 28, 32, 63);
+  g.quadraticCurveTo(6, 28, 32, 1);
+  g.clip();
+  g.drawImage(img, x - 7, y - 7, 14, 14, 0, 0, 64, 64);
+  g.strokeStyle = "rgba(255,240,200,0.45)";
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(32, 4);
+  g.quadraticCurveTo(36, 32, 32, 62);
+  g.stroke();
   return c;
 }
 
@@ -95,6 +123,7 @@ export function HeroBloom({ entered }: { entered: boolean }) {
     let visible = true;
     let cancelled = false;
     let sprites: HTMLCanvasElement[] = [];
+    let leaves: HTMLCanvasElement[] = [];
     let petals: Petal[] = [];
 
     const resize = () => {
@@ -104,8 +133,8 @@ export function HeroBloom({ entered }: { entered: boolean }) {
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
-    const draw = (sprite: number, x: number, y: number, size: number, rot: number, alpha: number) => {
-      const s = sprites[sprite];
+    const draw = (sprite: number, x: number, y: number, size: number, rot: number, alpha: number, leaf = false) => {
+      const s = (leaf ? leaves : sprites)[sprite];
       if (!s || alpha <= 0.01) return;
       g.save();
       g.globalAlpha = alpha;
@@ -194,11 +223,18 @@ export function HeroBloom({ entered }: { entered: boolean }) {
         }
       });
 
-      // A few petals keep falling afterwards.
+      // Petals and leaves keep falling afterwards, fading in gently.
       if (time > GATHER + 800) {
-        for (let i = 0; i < 8; i++) {
-          const fall = ((time / (9000 + i * 900) + i * 0.137) % 1);
-          draw(i % sprites.length, ((i * 0.131 + 0.05) % 1) * w + Math.sin(time / 1400 + i) * 36, fall * (h + 60) - 30, 13 + (i % 3) * 6, time / 1300 + i, 0.8 * (1 - leave));
+        const count = w < 768 ? 14 : 28;
+        const appear = clamp((time - GATHER - 800) / 1500) * (1 - leave);
+        for (let i = 0; i < count; i++) {
+          const leaf = i % 3 === 1;
+          const fall = (time / (9000 + (i % 9) * 900) + i * 0.137) % 1;
+          const x = ((i * 0.618 + 0.05) % 1) * w + Math.sin(time / 1400 + i) * 36;
+          const size = 14 + (i % 4) * 6 + (leaf ? 8 : 0);
+          // Fainter over the words on the left, so they stay readable.
+          const overText = x < w * 0.45 && w >= 768 ? 0.6 : 0.9;
+          draw(i % (leaf ? leaves.length : sprites.length), x, fall * (h + 80) - 40, size, time / (1300 + (i % 5) * 180) + i, overText * appear, leaf);
         }
       }
       if (visible) frame = requestAnimationFrame(tick);
@@ -218,6 +254,7 @@ export function HeroBloom({ entered }: { entered: boolean }) {
     img.onload = () => {
       if (cancelled) return;
       sprites = FLOWERS.map(([x, y]) => cutPetal(img, x, y));
+      leaves = LEAVES.map(([x, y]) => cutLeaf(img, x, y));
       const points = targetPoints(img);
       const count = window.innerWidth < 768 ? 110 : 220;
       petals = Array.from({ length: count }, (_, i) => {
