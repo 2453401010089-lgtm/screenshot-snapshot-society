@@ -15,10 +15,9 @@ import { LettersChapter } from "./LettersChapter";
 import { TypedNotes } from "./TypedNotes";
 import { ChapterLabel, CHAPTERS, DriftingPetals, FlowerMark, vars } from "./shared";
 
-/** The four cinematic backdrops; chapters 03 and 05 are paper and wood that slide over them. */
+/** The three cinematic backdrops; chapters 03 and 05 are paper and wood that slide over them. */
 const STAGES = [
   { stage: 1, src: wallImg.url },
-  { stage: 2, src: wallImg.url },
   { stage: 4, src: petalsImg.url },
   { stage: 6, src: meadowImg.url },
 ] as const;
@@ -55,7 +54,7 @@ function useGardenScroll(root: RefObject<HTMLDivElement | null>, enabled: boolea
         if (!still) chapter.style.setProperty("--t", Math.max(0, -rect.top / vh).toFixed(3));
       });
       const stage =
-        (tops[4] ?? 1) <= 0 ? 6 : (tops[2] ?? 1) <= 0 ? 4 : (tops[1] ?? vh) <= vh * 0.55 ? 2 : 1;
+        (tops[4] ?? 1) <= 0 ? 6 : (tops[2] ?? 1) <= 0 ? 4 : 1; // chapters 01 and 02 share one wall, so nothing cross-fades
       const finished = lastBottom < vh * 0.35;
 
       if (!still) {
@@ -138,7 +137,7 @@ export function GardenHome({ entered }: { entered: boolean }) {
   useEffect(() => {
     if (!entered) return;
     const index = STAGES.findIndex((s) => s.stage === stage);
-    const wanted = [stage, STAGES[index + 1]?.stage].filter((n): n is 1 | 2 | 4 | 6 => Boolean(n));
+    const wanted = [stage, STAGES[index + 1]?.stage].filter((n): n is 1 | 4 | 6 => Boolean(n));
     setLoaded((old) => (wanted.every((n) => old.includes(n)) ? old : [...new Set([...old, ...wanted])]));
   }, [stage, entered]);
 
