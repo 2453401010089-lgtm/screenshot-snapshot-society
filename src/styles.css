@@ -1013,6 +1013,9 @@
   align-self: center;
   max-width: 38rem;
 }
+.gh-one-head .gh-label {
+  transform: translateY(-1.8rem);
+}
 .gh-one-title {
   margin-top: 0;
   font-family: var(--font-display);
