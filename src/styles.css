@@ -986,7 +986,7 @@
 /* 01 — THE GARDEN OPENS */
 .gh-one {
   z-index: 2;
-  min-height: 140svh;
+  min-height: 100svh;
   color: var(--gh-wine);
 }
 .gh-one-inner {
@@ -1210,7 +1210,7 @@
 
 /* 02 — FIND YOUR FEELING */
 .gh-two {
-  padding: 27svh 0 20svh;
+  padding: 12svh 0 20svh;
 }
 .gh-two-head {
   margin-left: clamp(0rem, 9vw, 9rem);
@@ -1307,11 +1307,11 @@
 .gh .gh-two-frame[data-reveal] {
   transition:
     clip-path 1.5s var(--ease-bloom),
-    opacity 0.32s ease,
-    transform 0.32s ease;
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 .gh .gh-two-frame[data-phase="in"] {
-  transition-duration: 1.5s, 0.9s, 0.9s;
+  transition-duration: 1.5s, 0.5s, 0.5s;
 }
 .gh-two-frame[data-phase="out"],
 .gh-two-info[data-phase="out"] {
@@ -1338,12 +1338,11 @@
 .gh-two-info {
   padding-bottom: 0.5rem;
   transition:
-    opacity 0.32s ease,
-    transform 0.32s ease;
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 .gh-two-info[data-phase="in"] {
-  transition-duration: 0.9s;
-  transition-delay: 0.12s;
+  transition-duration: 0.5s;
 }
 .gh-two-feeling {
   font-family: var(--font-editorial);
@@ -2294,7 +2293,7 @@ li[data-kind="note"] .gh-mail-stamp {
     object-position: 30% center;
   }
   .gh-one {
-    min-height: 125svh;
+    min-height: 100svh;
   }
   .gh-one-grid {
     padding-top: 6rem;
@@ -2342,7 +2341,7 @@ li[data-kind="note"] .gh-mail-stamp {
     width: 92vw;
   }
   .gh-two {
-    padding: 20svh 0 14svh;
+    padding: 10svh 0 14svh;
   }
   .gh-two-head {
     margin-left: 0;

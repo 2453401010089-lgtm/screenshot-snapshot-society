@@ -43,7 +43,7 @@ export function FeelingChapter() {
     timer.current = window.setTimeout(() => {
       setShown(id);
       setPhase("in");
-    }, 320);
+    }, 200);
   };
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
