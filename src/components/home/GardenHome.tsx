@@ -12,6 +12,7 @@ import { GivingChapter } from "./GivingChapter";
 import { HeroBloom } from "./HeroBloom";
 import { LetterChapter } from "./LetterChapter";
 import { LettersChapter } from "./LettersChapter";
+import { TypedNotes } from "./TypedNotes";
 import { ChapterLabel, CHAPTERS, DriftingPetals, FlowerMark, vars } from "./shared";
 
 /** The four cinematic backdrops; chapters 03 and 05 are paper and wood that slide over them. */
@@ -181,9 +182,15 @@ export function GardenHome({ entered }: { entered: boolean }) {
                   <span>Có điều gì</span>
                 </span>{" "}
                 <span className="gh-line gh-one-ask" style={vars({ "--i": 1 })}>
-                  <span>chưa kịp nói?</span>
+                  <span>
+                    <span className="gh-write">chưa kịp nói?</span>
+                  </span>
                 </span>
               </h1>
+              <svg className="gh-one-stroke" viewBox="0 0 320 24" aria-hidden="true">
+                <path d="M4 15 C 70 4, 130 22, 196 12 S 286 8, 316 11" pathLength="1" />
+              </svg>
+              <TypedNotes entered={entered} />
               <p className="gh-one-slogan" data-reveal="rise" style={vars({ "--d": "1600ms" })}>
                 Thiệp hoa và hoa sáp trong mica, kèm lời nhắn viết tay của riêng bạn.
               </p>
