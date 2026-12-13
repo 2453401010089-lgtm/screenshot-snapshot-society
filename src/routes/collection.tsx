@@ -21,7 +21,7 @@ export const Route = createFileRoute("/collection")({
 function Collection() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader tone="dark" />
       <main>
         <FloralArchive />
       </main>
