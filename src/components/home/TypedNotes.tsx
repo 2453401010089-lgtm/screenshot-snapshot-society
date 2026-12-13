@@ -17,14 +17,16 @@ export function TypedNotes({ entered }: { entered: boolean }) {
   useEffect(() => {
     if (!entered) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setState({ note: 0, length: NOTES[0]?.length ?? 0, erasing: false });
+      const length = NOTES[0]?.length ?? 0;
+      if (state.note !== 0 || state.length !== length || state.erasing)
+        setState({ note: 0, length, erasing: false });
       return;
     }
     const { note, length, erasing } = state;
     const full = NOTES[note]?.length ?? 0;
-    // The first note waits for the question above to be written.
+    // The parent enables typing only after the question's reveal finishes.
     let wait = erasing ? 22 : 48;
-    if (!erasing && note === 0 && length === 0) wait = 1200;
+    if (!erasing && note === 0 && length === 0) wait = 100;
     if (!erasing && length === full) wait = 1500;
     const timer = window.setTimeout(() => {
       if (!erasing && length === full) setState({ note, length, erasing: true });

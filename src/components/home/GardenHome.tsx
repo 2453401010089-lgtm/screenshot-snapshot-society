@@ -129,6 +129,11 @@ function useReveals(root: RefObject<HTMLDivElement | null>, enabled: boolean) {
 
 export function GardenHome({ entered }: { entered: boolean }) {
   const root = useRef<HTMLDivElement | null>(null);
+  const [questionReady, setQuestionReady] = useState(false);
+  useEffect(() => {
+    if (!entered) setQuestionReady(false);
+    else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setQuestionReady(true);
+  }, [entered]);
   const { active, stage, finished } = useGardenScroll(root, entered);
   useReveals(root, entered);
 
@@ -182,14 +187,20 @@ export function GardenHome({ entered }: { entered: boolean }) {
                 </span>{" "}
                 <span className="gh-line gh-one-ask" style={vars({ "--i": 1 })}>
                   <span>
-                    <span className="gh-write">chưa kịp nói?</span>
+                    <span
+                      className="gh-write"
+                      onAnimationEnd={(event) => {
+                        if (event.target === event.currentTarget && event.animationName === "gh-write")
+                          setQuestionReady(true);
+                      }}
+                    >chưa kịp nói?</span>
                   </span>
                 </span>
               </h1>
               <svg className="gh-one-stroke" viewBox="0 0 320 24" aria-hidden="true">
                 <path d="M4 15 C 70 4, 130 22, 196 12 S 286 8, 316 11" pathLength="1" />
               </svg>
-              <TypedNotes entered={entered} />
+              <TypedNotes entered={entered && questionReady} />
               <p className="gh-one-slogan" data-reveal="rise" style={vars({ "--d": "1600ms" })}>
                 {"\n"}
               </p>
