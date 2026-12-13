@@ -30,6 +30,13 @@ const FLOAT: readonly (readonly [number, number, number])[] = [
   [0.02, 0.27, -2800],
 ];
 
+/** Soft, out-of-focus cards far behind: left %, top %, width in vw. */
+const BACKDROP: readonly (readonly [number, number, number])[] = [
+  [3, 14, 8], [17, 42, 6], [30, 12, 7], [43, 30, 5], [57, 10, 6], [69, 40, 7], [83, 16, 6], [93, 46, 8],
+  [8, 76, 7], [24, 66, 5], [37, 84, 6], [50, 62, 7], [63, 80, 5], [76, 68, 6], [89, 82, 7], [49, 46, 4],
+  [13, 26, 4], [74, 14, 4],
+];
+
 const P = 1000; // the perspective of the stage
 const TRAVEL = 2700; // how far the camera walks into the garden
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -86,6 +93,7 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
         item.style.visibility = opacity < 0.03 ? "hidden" : "visible";
       });
       section.style.setProperty("--gather", String(gather));
+      section.style.setProperty("--walk", String(walk / TRAVEL));
       section.style.setProperty("--start", String(1 - clamp(shown / 0.12)));
       frame = requestAnimationFrame(tick);
     };
@@ -107,15 +115,32 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
       <div className="cg-stage">
         <div className="cg-light" aria-hidden="true" />
         <div className="cg-dust" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, i) => (
+          {Array.from({ length: 96 }, (_, i) => (
             <i
               key={i}
               style={{
-                left: `${(i * 61.8) % 100}%`,
-                top: `${(i * 37.3 + 9) % 100}%`,
-                width: 3 + (i % 4) * 2,
-                height: 3 + (i % 4) * 2,
+                left: `${(i * 61.8034) % 100}%`,
+                top: `${(i * 38.83 + (i % 7) * 5) % 100}%`,
+                width: 2 + (i % 5) * 1.6,
+                height: 2 + (i % 5) * 1.6,
                 animationDelay: `${-(i % 9) * 0.7}s`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="cg-back" aria-hidden="true">
+          {BACKDROP.map(([left, top, width], i) => (
+            <img
+              key={i}
+              src={CUTOUTS[(i * 4 + 2) % CUTOUTS.length]}
+              alt=""
+              decoding="async"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                width: `max(${width}vw, ${width * 6}px)`,
+                rotate: `${((i * 23) % 30) - 15}deg`,
+                animationDelay: `${-i * 0.9}s`,
               }}
             />
           ))}
