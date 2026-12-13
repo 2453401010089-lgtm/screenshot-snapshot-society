@@ -4,6 +4,7 @@ import { ARTWORKS, type Artwork } from "@/lib/floral-archive";
 
 import { ArtworkDialog } from "./ArtworkDialog";
 import { CardGarden } from "./CardGarden";
+import { PourRoom } from "./PourRoom";
 import { BotanicalRoom, CampaignRoom } from "./Rooms";
 
 const STOPS = [
@@ -14,7 +15,9 @@ const STOPS = [
 
 function goTo(anchor: string) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  document
+    .getElementById(anchor)
+    ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
 /** THE FLORAL ARCHIVE: one continuous page, three exhibition rooms. */
@@ -23,7 +26,10 @@ export function FloralArchive() {
   const [active, setActive] = useState<string>("card");
   const [index, setIndex] = useState<number | null>(null);
 
-  const open = useCallback((art: Artwork) => setIndex(ARTWORKS.findIndex((a) => a.id === art.id)), []);
+  const open = useCallback(
+    (art: Artwork) => setIndex(ARTWORKS.findIndex((a) => a.id === art.id)),
+    [],
+  );
 
   useEffect(() => {
     const el = root.current;
@@ -82,6 +88,7 @@ export function FloralArchive() {
       </nav>
 
       <CardGarden onOpen={open} />
+      <PourRoom onOpen={open} />
       <BotanicalRoom onOpen={open} />
       <CampaignRoom onOpen={open} />
 

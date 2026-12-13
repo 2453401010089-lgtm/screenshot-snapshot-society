@@ -5,7 +5,6 @@ import fgRoses from "@/assets/collection/archive-fg-roses.webp.asset.json";
 import zoneBag from "@/assets/collection/archive-r2-a.webp.asset.json";
 import zoneRect from "@/assets/collection/archive-r2-b.webp.asset.json";
 import zoneRound from "@/assets/collection/archive-r2-c.webp.asset.json";
-import botanicalOpen from "@/assets/collection/archive-r2-intro.webp.asset.json";
 import look1 from "@/assets/collection/archive-r3-1.webp.asset.json";
 import look2 from "@/assets/collection/archive-r3-2.webp.asset.json";
 import look3 from "@/assets/collection/archive-r3-3.webp.asset.json";
@@ -14,7 +13,13 @@ import look5 from "@/assets/collection/archive-r3-5.webp.asset.json";
 import campaignCover from "@/assets/collection/archive-r3-cover.webp.asset.json";
 import room1 from "@/assets/collection/archive-room1.webp.asset.json";
 import type { LineId } from "@/lib/catalog";
-import { BOTANICAL_ZONES, CAMPAIGN_LOOKS, CARD_ARTWORKS, ROOMS, type Artwork } from "@/lib/floral-archive";
+import {
+  BOTANICAL_ZONES,
+  CAMPAIGN_LOOKS,
+  CARD_ARTWORKS,
+  ROOMS,
+  type Artwork,
+} from "@/lib/floral-archive";
 
 import { Rail } from "./Rail";
 
@@ -25,7 +30,17 @@ function order(i: number): CSSProperties {
 }
 
 /** The photo of a piece inside whatever holds it: a frame, a mica case or an alcove. */
-function Piece({ art, onOpen, className, children }: { art: Artwork; onOpen: Open; className: string; children?: ReactNode }) {
+function Piece({
+  art,
+  onOpen,
+  className,
+  children,
+}: {
+  art: Artwork;
+  onOpen: Open;
+  className: string;
+  children?: ReactNode;
+}) {
   return (
     <button type="button" className={className} onClick={() => onOpen(art)}>
       <img
@@ -74,7 +89,18 @@ function Backdrop({ src }: { src: string }) {
 
 /** A cut-out bloom in front of the backdrop; it drifts into place once and then stays still. */
 function Bloom({ src, at }: { src: string; at: string }) {
-  return <img className="fa-fg" data-at={at} data-reveal src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  return (
+    <img
+      className="fa-fg"
+      data-at={at}
+      data-reveal
+      src={src}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }
 
 /** A few petals that cross the frame once, when a new space opens. */
@@ -126,44 +152,41 @@ const PLINTHS = ["stone", "mica", "blush"] as const;
 
 export function BotanicalRoom({ onOpen }: { onOpen: Open }) {
   return (
-    <section className="fa-room fa-r2" data-room="single" aria-labelledby="single-bloom">
-      <div className="fa-act fa-r2-open">
-        <Backdrop src={botanicalOpen.url} />
-        <Bloom src={fgRoses.url} at="open-left" />
-        <Bloom src={fgLily.url} at="open-right" />
-        <RoomHead room="single" />
-      </div>
-      {BOTANICAL_ZONES.map((zone, z) => (
-        <article key={zone.packaging} className="fa-act fa-zone" data-zone={z + 1}>
-          <Backdrop src={ZONE_ART[zone.packaging]} />
-          {z === 1 && <Bloom src={fgRoses.url} at="zone-corner" />}
-          <header className="fa-zone-head" data-reveal>
-            <p className="fa-zone-no">
-              {String(z + 1).padStart(2, "0")} <span aria-hidden="true">/</span> 03
-            </p>
-            <h3>{zone.name}</h3>
-            <p className="fa-zone-vi">{zone.vi}</p>
-            <p className="fa-zone-note">{zone.note}</p>
-          </header>
-          <Rail label={zone.name} count={zone.artworks.length}>
-            {zone.artworks.map((art, i) => (
-              <li
-                key={art.id}
-                data-reveal
-                data-rise={(z + i) % 3}
-                style={{ "--i": i % 3, "--s": ZONE_SCALE[z]?.[i] ?? 1 } as CSSProperties}
-              >
-                <Piece art={art} onOpen={onOpen} className="fa-vitrine">
-                  <span className="fa-sheen" aria-hidden="true" />
-                </Piece>
-                <div className="fa-plinth" data-material={PLINTHS[(z + i) % 3]}>
-                  <span>{art.name}</span>
-                </div>
-              </li>
-            ))}
-          </Rail>
-        </article>
-      ))}
+    <section className="fa-room fa-r2" data-room="single" aria-label="Single Bloom">
+      {/* The first zone (bags) is the poured room above. */}
+      {BOTANICAL_ZONES.map((zone, z) =>
+        z === 0 ? null : (
+          <article key={zone.packaging} className="fa-act fa-zone" data-zone={z + 1}>
+            <Backdrop src={ZONE_ART[zone.packaging]} />
+            {z === 1 && <Bloom src={fgRoses.url} at="zone-corner" />}
+            <header className="fa-zone-head" data-reveal>
+              <p className="fa-zone-no">
+                {String(z + 1).padStart(2, "0")} <span aria-hidden="true">/</span> 03
+              </p>
+              <h3>{zone.name}</h3>
+              <p className="fa-zone-vi">{zone.vi}</p>
+              <p className="fa-zone-note">{zone.note}</p>
+            </header>
+            <Rail label={zone.name} count={zone.artworks.length}>
+              {zone.artworks.map((art, i) => (
+                <li
+                  key={art.id}
+                  data-reveal
+                  data-rise={(z + i) % 3}
+                  style={{ "--i": i % 3, "--s": ZONE_SCALE[z]?.[i] ?? 1 } as CSSProperties}
+                >
+                  <Piece art={art} onOpen={onOpen} className="fa-vitrine">
+                    <span className="fa-sheen" aria-hidden="true" />
+                  </Piece>
+                  <div className="fa-plinth" data-material={PLINTHS[(z + i) % 3]}>
+                    <span>{art.name}</span>
+                  </div>
+                </li>
+              ))}
+            </Rail>
+          </article>
+        ),
+      )}
     </section>
   );
 }
@@ -180,7 +203,12 @@ export function CampaignRoom({ onOpen }: { onOpen: Open }) {
         <RoomHead room="signature" />
       </div>
       {CAMPAIGN_LOOKS.map((look, n) => (
-        <article key={look.lead.id} className="fa-act fa-look" data-look={n + 1} data-tone={LOOK_TONE[n]}>
+        <article
+          key={look.lead.id}
+          className="fa-act fa-look"
+          data-look={n + 1}
+          data-tone={LOOK_TONE[n]}
+        >
           <Backdrop src={LOOK_ART[n] ?? look1.url} />
           {n === 3 && <Bloom src={fgLily.url} at="look-corner" />}
           {(n === 2 || n === 4) && <PetalBurst count={5} />}
@@ -193,7 +221,13 @@ export function CampaignRoom({ onOpen }: { onOpen: Open }) {
               <p className="fa-look-line">{look.lead.message}</p>
             </header>
             {[look.lead, ...look.support].map((art, i) => (
-              <div key={art.id} className="fa-look-item" data-role={["lead", "a", "b"][i]} data-reveal style={order(i + 1)}>
+              <div
+                key={art.id}
+                className="fa-look-item"
+                data-role={["lead", "a", "b"][i]}
+                data-reveal
+                style={order(i + 1)}
+              >
                 <Piece art={art} onOpen={onOpen} className="fa-shot" />
                 <p className="fa-look-cap">
                   {i > 0 && <b>{art.name}</b>}
