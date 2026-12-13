@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import openingMobile from "@/assets/collection/archive-opening-m.webp.asset.json";
-import opening from "@/assets/collection/archive-opening.webp.asset.json";
 import { ARTWORKS, type Artwork } from "@/lib/floral-archive";
 
 import { ArtworkDialog } from "./ArtworkDialog";
-import { BotanicalRoom, CampaignRoom, CardRoom } from "./Rooms";
+import { CardGarden } from "./CardGarden";
+import { BotanicalRoom, CampaignRoom } from "./Rooms";
 
 const STOPS = [
-  { anchor: "the-archive", room: "archive", label: "THE ARCHIVE" },
   { anchor: "bloom-card", room: "card", label: "BLOOM CARD" },
   { anchor: "single-bloom", room: "single", label: "SINGLE BLOOM" },
   { anchor: "signature-bloom", room: "signature", label: "SIGNATURE BLOOM" },
@@ -19,10 +17,10 @@ function goTo(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
-/** THE FLORAL ARCHIVE: one continuous page, an opening and three exhibition rooms. */
+/** THE FLORAL ARCHIVE: one continuous page, three exhibition rooms. */
 export function FloralArchive() {
   const root = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState<string>("archive");
+  const [active, setActive] = useState<string>("card");
   const [index, setIndex] = useState<number | null>(null);
 
   const open = useCallback((art: Artwork) => setIndex(ARTWORKS.findIndex((a) => a.id === art.id)), []);
@@ -77,34 +75,13 @@ export function FloralArchive() {
               goTo(stop.anchor);
             }}
           >
-            <i aria-hidden="true">{String(i).padStart(2, "0")}</i>
+            <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
             <span>{stop.label}</span>
           </a>
         ))}
       </nav>
 
-      <section id="the-archive" className="fa-opening" data-room="archive" aria-labelledby="fa-title">
-        <picture className="fa-opening-art">
-          <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet={openingMobile.url} />
-          <img src={opening.url} alt="" fetchPriority="high" decoding="async" />
-        </picture>
-        <div className="fa-opening-text">
-          <p className="fa-brand">MADE TO BLOOM</p>
-          <h1 id="fa-title">
-            <span>THE</span> <span>FLORAL</span> <span>ARCHIVE</span>
-          </h1>
-          <p className="fa-count">
-            45 ARTWORKS <span aria-hidden="true">·</span> 3 EXHIBITION ROOMS
-          </p>
-          <p className="fa-quote">“Mỗi đóa hoa lưu giữ một cảm xúc. Hãy khám phá câu chuyện phía sau chúng.”</p>
-          <button type="button" className="fa-scroll" onClick={() => goTo("bloom-card")}>
-            SCROLL TO EXPLORE
-            <span aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-
-      <CardRoom onOpen={open} />
+      <CardGarden onOpen={open} />
       <BotanicalRoom onOpen={open} />
       <CampaignRoom onOpen={open} />
 
