@@ -6252,7 +6252,7 @@ li:hover > .fa-spot {
 /* Collection — the Bloom Card garden */
 .cg {
   position: relative;
-  height: 500svh;
+  height: 590svh;
   background: radial-gradient(120% 90% at 50% 45%, #5a1f2c 0%, #3a121b 55%, #1d090e 100%);
 }
 .cg-stage {
