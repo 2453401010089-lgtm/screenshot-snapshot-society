@@ -2,10 +2,10 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { CARD_ARTWORKS, type Artwork } from "@/lib/floral-archive";
 
-const files = import.meta.glob("@/assets/collection/cards/*.webp", { eager: true, import: "default" }) as Record<
-  string,
-  string
->;
+const files = import.meta.glob("@/assets/collection/cards/*.webp", {
+  eager: true,
+  import: "default",
+}) as Record<string, string>;
 /** Cut-out pictures 01–15, in the same order as the cards. */
 const CUTOUTS = Object.keys(files)
   .sort()
@@ -32,9 +32,24 @@ const FLOAT: readonly (readonly [number, number, number])[] = [
 
 /** Soft, out-of-focus cards far behind: left %, top %, width in vw. */
 const BACKDROP: readonly (readonly [number, number, number])[] = [
-  [3, 14, 8], [17, 42, 6], [30, 12, 7], [43, 30, 5], [57, 10, 6], [69, 40, 7], [83, 16, 6], [93, 46, 8],
-  [8, 76, 7], [24, 66, 5], [37, 84, 6], [50, 62, 7], [63, 80, 5], [76, 68, 6], [89, 82, 7], [49, 46, 4],
-  [13, 26, 4], [74, 14, 4],
+  [3, 14, 8],
+  [17, 42, 6],
+  [30, 12, 7],
+  [43, 30, 5],
+  [57, 10, 6],
+  [69, 40, 7],
+  [83, 16, 6],
+  [93, 46, 8],
+  [8, 76, 7],
+  [24, 66, 5],
+  [37, 84, 6],
+  [50, 62, 7],
+  [63, 80, 5],
+  [76, 68, 6],
+  [89, 82, 7],
+  [49, 46, 4],
+  [13, 26, 4],
+  [74, 14, 4],
 ];
 
 const P = 1000; // the perspective of the stage
@@ -59,7 +74,7 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const rect = section.getBoundingClientRect();
-      const target = reduce ? 1 : clamp(-rect.top / Math.max(1, rect.height - h));
+      const target = reduce ? 1 : clamp(-rect.top / Math.max(1, rect.height - 3.4 * h));
       shown = shown < 0 ? target : shown + (target - shown) * 0.14;
       const walk = clamp(shown / 0.6) * TRAVEL; // stands still once the cards start to line up
       const gather = smooth(clamp((shown - 0.6) / 0.15));
