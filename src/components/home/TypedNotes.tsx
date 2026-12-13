@@ -23,9 +23,9 @@ export function TypedNotes({ entered }: { entered: boolean }) {
     const { note, length, erasing } = state;
     const full = NOTES[note]?.length ?? 0;
     // The first note waits for the question above to be written.
-    let wait = erasing ? 35 : 80;
-    if (!erasing && note === 0 && length === 0) wait = 4200;
-    if (!erasing && length === full) wait = 2400;
+    let wait = erasing ? 22 : 48;
+    if (!erasing && note === 0 && length === 0) wait = 1200;
+    if (!erasing && length === full) wait = 1500;
     const timer = window.setTimeout(() => {
       if (!erasing && length === full) setState({ note, length, erasing: true });
       else if (erasing && length === 0)
