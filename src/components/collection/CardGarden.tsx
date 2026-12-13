@@ -38,7 +38,7 @@ const BACKDROP: readonly (readonly [number, number, number])[] = [
 ];
 
 const P = 1000; // the perspective of the stage
-const TRAVEL = 2700; // how far the camera walks into the garden
+const TRAVEL = 4400; // how far the camera walks into the garden
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -61,14 +61,15 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const rect = section.getBoundingClientRect();
       const target = reduce ? 1 : clamp(-rect.top / Math.max(1, rect.height - h));
       shown = shown < 0 ? target : shown + (target - shown) * 0.09;
-      const walk = clamp(shown / 0.56) * TRAVEL; // stands still once the cards start to line up
-      const gather = smooth(clamp((shown - 0.56) / 0.3));
+      const walk = clamp(shown / 0.72) * TRAVEL; // stands still once the cards start to line up
+      const gather = smooth(clamp((shown - 0.72) / 0.22));
 
       const narrow = w < 768;
       const cols = narrow ? 3 : 5;
       const rows = Math.ceil(items.length / cols);
       const top = narrow ? 180 : 170; // header, room guide and title
-      const cell = Math.min((w * (narrow ? 0.96 : 0.86)) / cols, (h - top - 16) / rows);
+      const pad = 56; // breathing room under the last row
+      const cell = Math.min((w * (narrow ? 0.96 : 0.86)) / cols, (h - top - pad) / rows);
       const float = narrow ? Math.min(w * 0.5, 240) : Math.min(w * 0.22, h * 0.4);
 
       items.forEach((item, i) => {
@@ -78,7 +79,7 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
         const depth = (P - fz) / P; // keeps far cards spread across the screen at first
         const sway = reduce ? 0 : Math.sin(now / 1500 + i * 1.7);
         const gx = ((i % cols) - (cols - 1) / 2) * cell;
-        const gy = (Math.floor(i / cols) - (rows - 1) / 2) * cell + top / 2;
+        const gy = (Math.floor(i / cols) - (rows - 1) / 2) * cell + (top - pad) / 2;
         const x = mix(fx * w * depth * (narrow ? 0.85 : 1), gx, gather);
         const y = mix(fy * h * depth + sway * 10, gy + sway * 3, gather);
         const passing = 1 - clamp((z - 150) / 250);

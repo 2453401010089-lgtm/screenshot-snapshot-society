@@ -6252,7 +6252,7 @@ li:hover > .fa-spot {
 /* Collection — the Bloom Card garden */
 .cg {
   position: relative;
-  height: 360svh;
+  height: 500svh;
   background: radial-gradient(120% 90% at 50% 45%, #5a1f2c 0%, #3a121b 55%, #1d090e 100%);
 }
 .cg-stage {
@@ -6280,6 +6280,7 @@ li:hover > .fa-spot {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
 .cg-item {
   position: absolute;
@@ -6293,6 +6294,11 @@ li:hover > .fa-spot {
   width: 100%;
   height: 100%;
   cursor: pointer;
+  pointer-events: auto;
+}
+.cg-item:hover,
+.cg-item:focus-within {
+  z-index: 2;
 }
 .cg-item img {
   width: 100%;
@@ -6305,12 +6311,20 @@ li:hover > .fa-spot {
 }
 .cg-item span {
   position: absolute;
-  inset-inline: 0;
-  bottom: -0.2rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.24em;
-  text-align: center;
-  color: #f2d9a8;
+  left: 50%;
+  bottom: -0.3rem;
+  translate: -50% 0;
+  z-index: 1;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: #fbf3e8;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: #5a1f2c;
+  pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
