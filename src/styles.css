@@ -796,7 +796,14 @@
   object-position: 70% 100%;
 }
 .gh-stage-layer[data-layer="6"]::after {
-  background: linear-gradient(
+  background:
+    linear-gradient(
+      95deg,
+      color-mix(in oklab, var(--gh-wine-deep) 68%, transparent) 0%,
+      color-mix(in oklab, var(--gh-wine-deep) 46%, transparent) 45%,
+      transparent 80%
+    ),
+    linear-gradient(
     0deg,
     color-mix(in oklab, var(--gh-wine-deep) 78%, transparent) 0%,
     color-mix(in oklab, var(--gh-wine-deep) 40%, transparent) 30%,
@@ -1939,7 +1946,8 @@ li[data-kind="note"] .gh-mail-stamp {
 .gh-six {
   min-height: 124svh;
   padding: 17svh 0 30svh;
-  color: var(--gh-wine-deep);
+  color: var(--gh-ivory);
+  text-shadow: 0 2px 18px color-mix(in oklab, var(--gh-wine-deep) 55%, transparent);
 }
 .gh-six-body {
   position: relative;
@@ -1966,6 +1974,9 @@ li[data-kind="note"] .gh-mail-stamp {
 .gh-six-end .gh-btn-line {
   color: var(--gh-ivory);
   background: color-mix(in oklab, var(--gh-wine-deep) 30%, transparent);
+}
+.gh-six .gh-six-title em {
+  color: var(--gh-gold);
 }
 .gh-six-end p {
   font-size: 0.98rem;
