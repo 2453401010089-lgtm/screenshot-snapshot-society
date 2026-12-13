@@ -54,27 +54,28 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const rect = section.getBoundingClientRect();
       const target = reduce ? 1 : clamp(-rect.top / Math.max(1, rect.height - h));
       shown = shown < 0 ? target : shown + (target - shown) * 0.09;
-      const walk = clamp(shown / 0.62) * TRAVEL;
+      const walk = clamp(shown / 0.56) * TRAVEL; // stands still once the cards start to line up
       const gather = smooth(clamp((shown - 0.56) / 0.3));
 
       const narrow = w < 768;
       const cols = narrow ? 3 : 5;
       const rows = Math.ceil(items.length / cols);
-      const top = narrow ? 150 : 140; // header and room guide
+      const top = narrow ? 180 : 170; // header, room guide and title
       const cell = Math.min((w * (narrow ? 0.96 : 0.86)) / cols, (h - top - 16) / rows);
       const float = narrow ? Math.min(w * 0.5, 240) : Math.min(w * 0.22, h * 0.4);
 
       items.forEach((item, i) => {
         const [fx, fy, fz] = FLOAT[i % FLOAT.length] ?? [0, 0, 0];
-        const z = fz + walk;
+        // A card that passes the camera comes back from far away, so the garden never empties.
+        const z = ((fz + walk + 2900) % 3100) - 2700;
         const depth = (P - fz) / P; // keeps far cards spread across the screen at first
         const sway = reduce ? 0 : Math.sin(now / 1500 + i * 1.7);
         const gx = ((i % cols) - (cols - 1) / 2) * cell;
         const gy = (Math.floor(i / cols) - (rows - 1) / 2) * cell + top / 2;
         const x = mix(fx * w * depth * (narrow ? 0.85 : 1), gx, gather);
         const y = mix(fy * h * depth + sway * 10, gy + sway * 3, gather);
-        const passing = 1 - clamp((z - 320) / 320);
-        const far = 0.3 + 0.7 * clamp((z + 2400) / 1900);
+        const passing = 1 - clamp((z - 150) / 250);
+        const far = clamp((z + 2700) / 600) * (0.55 + 0.45 * clamp((z + 2000) / 1500));
         const opacity = mix(passing * far, 1, gather);
         const size = mix(float, cell * 0.92, gather);
         item.style.width = `${size}px`;
@@ -104,6 +105,21 @@ export function CardGarden({ onOpen }: { onOpen: (art: Artwork) => void }) {
   return (
     <section ref={root} id="bloom-card" className="cg" data-room="card" aria-labelledby="cg-title">
       <div className="cg-stage">
+        <div className="cg-light" aria-hidden="true" />
+        <div className="cg-dust" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${(i * 61.8) % 100}%`,
+                top: `${(i * 37.3 + 9) % 100}%`,
+                width: 3 + (i % 4) * 2,
+                height: 3 + (i % 4) * 2,
+                animationDelay: `${-(i % 9) * 0.7}s`,
+              }}
+            />
+          ))}
+        </div>
         <h1 id="cg-title" className="cg-title">
           Bloom Card <span>· 15 lá thư</span>
         </h1>
