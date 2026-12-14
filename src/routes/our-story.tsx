@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { StoryBook } from "@/components/story/StoryBook";
+import { StoryCover } from "@/components/story/StoryCover";
 
 const DESCRIPTION =
   "Câu chuyện của MADE TO BLOOM: hoa sáp có hương thơm, thiệp hoa thủ công và nghệ thuật lưu giữ cảm xúc lâu hơn một khoảnh khắc.";
@@ -24,8 +25,9 @@ export const Route = createFileRoute("/our-story")({
 function OurStory() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader tone="dark" />
       <main>
+        <StoryCover />
         <StoryBook />
       </main>
       <SiteFooter />

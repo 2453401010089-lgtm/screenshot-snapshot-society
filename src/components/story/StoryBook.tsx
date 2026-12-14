@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import cover from "@/assets/story/story-cover.webp.asset.json";
 import details from "@/assets/story/story-details.webp.asset.json";
 import making from "@/assets/story/story-making.webp.asset.json";
 import petals from "@/assets/story/story-petals.webp.asset.json";
-import sketch from "@/assets/story/story-sketch.webp.asset.json";
 import stem from "@/assets/story/story-stem.webp.asset.json";
 import writing from "@/assets/story/story-writing.webp.asset.json";
 import { CARD_DESIGNS, FLOWERS, SIGNATURES } from "@/lib/catalog";
@@ -110,40 +108,6 @@ export function StoryBook() {
 
   return (
     <div className="os" ref={root}>
-      {/* Cover */}
-      <section className="os-cover" aria-labelledby="os-title">
-        <div className="os-mast">
-          <span>MADE TO BLOOM</span>
-          <span className="os-mast-mid">THE MAKING OF A FEELING</span>
-          <span>SAIGON</span>
-        </div>
-        <h1 id="os-title" className="os-title">
-          <span>OUR</span>
-          <span>STORY</span>
-        </h1>
-        <div className="os-cover-photo os-drift">
-          <Print src={cover.url} alt="Những bông hoa sáp, cánh hoa và dải ruy băng trên nền giấy" w={1100} h={1467} tape eager />
-          <p className="os-slip" data-os>
-            Có những cảm xúc xứng đáng được lưu giữ lâu hơn một khoảnh khắc.
-          </p>
-        </div>
-        <img
-          className="os-cover-sketch"
-          src={sketch.url}
-          alt="Bản phác thảo bút chì một bông hoa hồng"
-          width={1024}
-          height={1024}
-          decoding="async"
-        />
-        <div className="os-cover-text">
-          <p className="os-deck">A story about flowers, feelings and the art of keeping.</p>
-          <p className="os-body">
-            MADE TO BLOOM là một thương hiệu sáng tạo quà tặng hoa tại Sài Gòn, tập trung vào hoa sáp có hương thơm và
-            thiệp hoa thủ công.
-          </p>
-        </div>
-      </section>
-
       {/* Beyond the bloom */}
       <section className="os-bloom" aria-labelledby="os-bloom-title">
         <Print
