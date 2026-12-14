@@ -6432,12 +6432,12 @@ li:hover > .fa-spot {
 /* Collection — Single Bloom: the watering can and the first room */
 .pr {
   position: relative;
-  height: 720svh;
+  height: 820svh;
   background: #6c6b47;
 }
 .pr-anchor {
   position: absolute;
-  bottom: 300svh;
+  bottom: 400svh;
 }
 .pr-stage {
   position: sticky;
@@ -6649,7 +6649,7 @@ li:hover > .fa-spot {
   position: relative;
   z-index: 2;
   height: 600svh;
-  margin-top: calc(5rem - 300svh); /* starts on top of the green room, which is still held behind */
+  margin-top: calc(5rem - 400svh); /* starts on top of the green room, which is still held behind */
   pointer-events: none;
 }
 .rx-stage {
@@ -6876,4 +6876,11 @@ li:hover > .fa-spot {
   .rx-glow {
     animation: none;
   }
+}
+.rx-leaves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
