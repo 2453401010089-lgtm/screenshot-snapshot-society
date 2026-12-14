@@ -153,9 +153,9 @@ const PLINTHS = ["stone", "mica", "blush"] as const;
 export function BotanicalRoom({ onOpen }: { onOpen: Open }) {
   return (
     <section className="fa-room fa-r2" data-room="single" aria-label="Single Bloom">
-      {/* The first zone (bags) is the poured room above. */}
+      {/* The first two zones (bags, rectangular boxes) have their own rooms above. */}
       {BOTANICAL_ZONES.map((zone, z) =>
-        z === 0 ? null : (
+        z < 2 ? null : (
           <article key={zone.packaging} className="fa-act fa-zone" data-zone={z + 1}>
             <Backdrop src={ZONE_ART[zone.packaging]} />
             {z === 1 && <Bloom src={fgRoses.url} at="zone-corner" />}

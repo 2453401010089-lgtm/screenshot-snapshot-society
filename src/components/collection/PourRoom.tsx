@@ -262,7 +262,9 @@ export function PourRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const rect = section.getBoundingClientRect();
       const target = reduce
         ? 1
-        : clamp((window.innerHeight - h - rect.top) / Math.max(1, rect.height - h));
+        : clamp(
+            (window.innerHeight - h - rect.top) / Math.max(1, rect.height - h - window.innerHeight),
+          );
       shown = shown < 0 || reduce ? target : shown + (target - shown) * 0.12;
       if (Math.abs(shown - target) < 0.0004) shown = target;
       if (Math.abs(shown - last) > 0.0003) {
