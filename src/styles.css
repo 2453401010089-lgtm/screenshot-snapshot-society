@@ -6648,7 +6648,7 @@ li:hover > .fa-spot {
 .rx {
   position: relative;
   z-index: 2;
-  height: 600svh;
+  height: 800svh;
   margin-top: calc(5rem - 400svh); /* starts on top of the green room, which is still held behind */
   pointer-events: none;
 }
@@ -6883,4 +6883,156 @@ li:hover > .fa-spot {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* Collection — Single Bloom: round mica boxes */
+.ro {
+  position: relative;
+  z-index: 3;
+  height: 520svh;
+  margin-top: calc(5rem - 300svh); /* washes over the red room, which is still held behind */
+  pointer-events: none;
+}
+.ro-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  overflow: hidden;
+  visibility: hidden;
+}
+.ro-wash {
+  filter: blur(6px);
+  scale: 1.04;
+}
+.ro-wash,
+.ro-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ro-room {
+  opacity: var(--room, 0);
+  background: linear-gradient(90deg, #b29a7c 50%, #d8c6ae 50%);
+}
+.ro-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fw, 100vw);
+  aspect-ratio: 1672 / 941;
+  translate: var(--fx, 0) var(--fy, 0);
+}
+.ro-room .ro-frame::before {
+  content: "";
+  position: absolute;
+  inset: 78% -100vw 0;
+  background: linear-gradient(90deg, #c2ab90 25%, #cdb89d 50%, #c2ae93 75%);
+}
+.ro-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.ro-full {
+  opacity: var(--full, 0);
+}
+.ro-flower {
+  position: absolute;
+  opacity: 0;
+  filter: opacity(var(--loose, 1)) drop-shadow(0 8px 8px rgb(70 30 10 / 0.2));
+  will-change: transform;
+}
+/* as a cluster lands the pedestal behind it warms up and light crosses the box above */
+.ro-halo {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 236 180 / 0.9), transparent);
+  scale: 1.7;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+.ro-halo[data-on="true"] {
+  animation: ro-halo 1.6s ease-out;
+}
+@keyframes ro-halo {
+  30% {
+    opacity: 1;
+  }
+}
+.ro-glint {
+  position: absolute;
+  background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.85) 50%, transparent 60%) 130% 0 /
+    300% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  border-radius: 14%;
+  opacity: 0;
+}
+.ro-glint[data-on="true"] {
+  animation: ro-glint 1.1s ease-in-out;
+}
+@keyframes ro-glint {
+  from {
+    background-position: 100% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: 0% 0;
+    opacity: 1;
+  }
+}
+.ro-spot {
+  position: absolute;
+  cursor: pointer;
+  pointer-events: none;
+}
+.ro[data-in="true"] .ro-spot {
+  pointer-events: auto;
+}
+.ro[data-in="true"] .ro-stage {
+  pointer-events: auto;
+}
+.ro-caption {
+  position: absolute;
+  left: max(1.25rem, calc((100% - var(--fw, 100vw)) / 2 + var(--fw, 100vw) * 0.035));
+  top: 12%;
+  width: max(14rem, calc(var(--fw, 100vw) * 0.19));
+  color: #4a3021;
+}
+.ro-caption h3,
+.ro-caption p {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.9s ease,
+    translate 0.9s ease;
+}
+.ro-caption h3 {
+  font-family: var(--font-display);
+  font-size: max(2rem, calc(var(--fw, 100vw) * 0.034));
+  line-height: 1.15;
+}
+.ro-caption p {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+}
+.ro[data-in="true"] .ro-caption h3,
+.ro[data-in="true"] .ro-caption p {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (max-width: 767px) {
+  .ro-caption {
+    top: 1rem;
+    left: 1.25rem;
+    width: 80vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ro {
+    height: calc(100svh - 5rem);
+    margin-top: 0;
+  }
 }
