@@ -264,7 +264,7 @@ export function PourRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
         ? 1
         : clamp(
             (window.innerHeight - h - rect.top) /
-              Math.max(1, rect.height - h - window.innerHeight * 2),
+              Math.max(1, rect.height - h - window.innerHeight * 3),
           );
       shown = shown < 0 || reduce ? target : shown + (target - shown) * 0.12;
       if (Math.abs(shown - target) < 0.0004) shown = target;
