@@ -6432,12 +6432,12 @@ li:hover > .fa-spot {
 /* Collection — Single Bloom: the watering can and the first room */
 .pr {
   position: relative;
-  height: 620svh;
+  height: 720svh;
   background: #6c6b47;
 }
 .pr-anchor {
   position: absolute;
-  bottom: 200svh;
+  bottom: 300svh;
 }
 .pr-stage {
   position: sticky;
@@ -6648,8 +6648,8 @@ li:hover > .fa-spot {
 .rx {
   position: relative;
   z-index: 2;
-  height: 500svh;
-  margin-top: calc(5rem - 200svh); /* starts on top of the green room, which is still held behind */
+  height: 600svh;
+  margin-top: calc(5rem - 300svh); /* starts on top of the green room, which is still held behind */
   pointer-events: none;
 }
 .rx-stage {
@@ -6657,9 +6657,48 @@ li:hover > .fa-spot {
   top: 5rem;
   height: calc(100svh - 5rem);
   overflow: hidden;
+  pointer-events: none;
+}
+.rx-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
   background: linear-gradient(90deg, #47110a 50%, #58110a 50%);
-  clip-path: polygon(132% 0, 101% 0, 101% 100%, 104% 100%);
-  pointer-events: auto;
+}
+/* the room beyond the arch is dimmer until we step into it */
+.rx-shade {
+  position: absolute;
+  inset: 0;
+  background: #1c0502;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+/* the garden wall with the arch; its opening is cut out of the photograph */
+.rx-door {
+  position: absolute;
+  bottom: 0;
+  left: calc((100% - var(--dw, 100vw)) / 2);
+  width: var(--dw, 100vw);
+  aspect-ratio: 1672 / 941;
+  transform-origin: 50.2% 62%;
+  visibility: hidden;
+  will-change: transform;
+  filter: drop-shadow(-30px 0 40px rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+.rx-door::before {
+  content: "";
+  position: absolute;
+  inset: -100svh 0 auto;
+  height: calc(100svh + 2px);
+  background: #16290c;
+}
+.rx-door img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .rx-frame {
   position: absolute;
@@ -6668,7 +6707,6 @@ li:hover > .fa-spot {
   width: var(--fw, 100vw);
   aspect-ratio: 1672 / 941;
   translate: var(--fx, 0) var(--fy, 0);
-  scale: var(--zoom, 1);
   transform-origin: 50% 100%;
 }
 .rx-frame::before {
@@ -6689,7 +6727,10 @@ li:hover > .fa-spot {
   height: 100%;
 }
 .rx-photo {
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 var(--feather, 0%));
+  mask-composite: intersect;
 }
 /* scattered petals and contact shadows on the floor arrive once the boxes are down */
 .rx-floor {
@@ -6785,25 +6826,6 @@ li:hover > .fa-spot {
     background-position: -20% 0;
     opacity: 1;
   }
-}
-/* the warm edge of the sunbeam that carries one room into the next */
-.rx-beam {
-  position: absolute;
-  left: -8%;
-  top: -10%;
-  width: 16%;
-  height: 120%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 233 185 / 0.95) 50%,
-    rgb(255 188 104 / 0.4) 68%,
-    transparent
-  );
-  translate: var(--beam-x, 200vw) 0;
-  rotate: var(--beam-a, 15deg);
-  opacity: var(--beam, 0);
-  pointer-events: none;
 }
 .rx-caption {
   position: absolute;
