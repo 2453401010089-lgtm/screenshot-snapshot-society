@@ -5,6 +5,7 @@ import { ARTWORKS, type Artwork } from "@/lib/floral-archive";
 import { ArtworkDialog } from "./ArtworkDialog";
 import { CardGarden } from "./CardGarden";
 import { PourRoom } from "./PourRoom";
+import { RectRoom } from "./RectRoom";
 import { BotanicalRoom, CampaignRoom } from "./Rooms";
 
 const STOPS = [
@@ -89,6 +90,7 @@ export function FloralArchive() {
 
       <CardGarden onOpen={open} />
       <PourRoom onOpen={open} />
+      <RectRoom onOpen={open} />
       <BotanicalRoom onOpen={open} />
       <CampaignRoom onOpen={open} />
 
