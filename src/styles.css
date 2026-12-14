@@ -6939,11 +6939,19 @@ li:hover > .fa-spot {
 .ro-full {
   opacity: var(--full, 0);
 }
-.ro-flower {
+.ro-grow {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  filter: opacity(var(--loose, 1)) drop-shadow(0 8px 8px rgb(70 30 10 / 0.2));
-  will-change: transform;
+}
+.ro-bits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 /* as a cluster lands the pedestal behind it warms up and light crosses the box above */
 .ro-halo {
