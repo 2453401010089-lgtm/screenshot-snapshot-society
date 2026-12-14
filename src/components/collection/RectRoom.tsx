@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+import arch from "@/assets/collection/rect/arch.webp";
 import roomEmpty from "@/assets/collection/rect/empty.webp";
 import roomFull from "@/assets/collection/rect/full.webp";
 import type { FlowerId } from "@/lib/catalog";
@@ -114,16 +115,16 @@ const smooth = (v: number) => v * v * (3 - 2 * v);
 const span = (q: number, a: number, b: number) => smooth(clamp((q - a) / (b - a)));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** How much of the scroll the sunbeam takes to carry us from the green room into this one. */
-const WIPE = 0.3;
-const FIRST = 0.33;
-const EACH = 0.1;
+/** How much of the scroll it takes to walk from the green room through the arch into this one. */
+const WALK = 0.4;
+const FIRST = 0.44;
+const EACH = 0.085;
 const DONE = FIRST + EACH * CRATES.length + 0.06;
 
 const polygon = (points: Crate["outline"]) =>
   `polygon(${points.map(([x, y]) => `${(x / IW) * 100}% ${(y / IH) * 100}%`).join(",")})`;
 
-/** Rectangular mica boxes: a band of sun sweeps into the red room and the boxes are delivered. */
+/** Rectangular mica boxes: we walk through a garden arch into the red room, then the boxes arrive. */
 export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
   const root = useRef<HTMLElement | null>(null);
   const [inRoom, setInRoom] = useState(false);
@@ -135,12 +136,18 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
     const stage = section?.querySelector<HTMLElement>(".rx-stage");
     const crates = Array.from(section?.querySelectorAll<HTMLElement>(".rx-crate") ?? []);
     const dust = Array.from(section?.querySelectorAll<HTMLElement>(".rx-burst") ?? []);
-    if (!section || !stage) return;
+    const room = section?.querySelector<HTMLElement>(".rx-room");
+    const door = section?.querySelector<HTMLElement>(".rx-door");
+    const frameEl = section?.querySelector<HTMLElement>(".rx-frame");
+    // the green room behind drifts aside as the wall with the arch arrives
+    const before = section?.previousElementSibling?.querySelector<HTMLElement>(".pr-stage");
+    if (!section || !stage || !room || !door || !frameEl) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
     let h = 0;
     let frameH = 0;
+    let doorW = 0;
     let raf = 0;
     let shown = -1;
     let last = -1;
@@ -151,6 +158,8 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const narrow = w < 768;
       const frameW = narrow ? w * 1.75 : Math.min(w, (h * IW) / IH);
       frameH = (frameW * IH) / IW;
+      doorW = narrow ? w * 1.9 : Math.max(w, (h * IW) / IH);
+      section.style.setProperty("--dw", `${doorW}px`);
       section.style.setProperty("--fw", `${frameW}px`);
       section.style.setProperty("--fx", `${narrow ? w / 2 - frameW * 0.5 : (w - frameW) / 2}px`);
       section.style.setProperty(
@@ -161,21 +170,27 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
     };
 
     const place = (q: number) => {
-      // The slanted edge of the sunbeam travels from right to left.
-      const t = span(q, 0.01, WIPE);
-      const top = mix(132, -6, t);
-      const bottom = mix(104, -34, t);
-      stage.style.clipPath =
-        t >= 1 ? "none" : `polygon(${top}% 0, 101% 0, 101% 100%, ${bottom}% 100%)`;
-      // A bar of warm light rides along that edge.
-      section.style.setProperty("--beam-x", `${(((top + bottom) / 2) * w) / 100}px`);
-      section.style.setProperty("--beam-a", `${Math.atan((((top - bottom) / 100) * w) / h)}rad`);
-      section.style.setProperty(
-        "--beam",
-        String(t <= 0 || t >= 1 ? 0 : Math.min(1, Math.sin(t * Math.PI) * 2)),
-      );
-      // The camera settles back as we arrive.
-      section.style.setProperty("--zoom", String(mix(1.06, 1, t)));
+      // First the wall slides in from the right with the next room seen through its arch,
+      // then we step forward: the arch grows past us and the room beyond comes up to full size.
+      const t = clamp(q / WALK);
+      const slide = span(t, 0.02, 0.42);
+      const step = span(t, 0.4, 1);
+      const left = (w - doorW) / 2;
+      const offset = (1 - slide) * (w - left + 40);
+      const depth = mix(0.8, 1, step);
+      door.style.transform = `translateX(${offset}px) scale(${4.4 ** step})`;
+      door.style.visibility = t <= 0 || t >= 1 ? "hidden" : "visible";
+      door.style.opacity = String(1 - span(t, 0.93, 1));
+      room.style.visibility = t <= 0 ? "hidden" : "visible";
+      // the wall colour fills the whole doorway; only the furnishings sit further back
+      frameEl.style.scale = String(depth);
+      // never let the next room show to the left of the wall
+      const edge = t < 0.42 ? left + offset + 4 : 0;
+      room.style.clipPath = edge > 0 ? `inset(0 0 0 ${edge}px)` : "none";
+      section.style.setProperty("--feather", `${(1 - step) * 22}%`);
+      section.style.setProperty("--shade", String(0.55 * (1 - step)));
+      stage.style.pointerEvents = t >= 1 ? "auto" : "none";
+      if (before) before.style.translate = `${-slide * 24}% 0`;
 
       crates.forEach((el, i) => {
         const spec = CRATES[i];
@@ -222,6 +237,7 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", layout);
+      if (before) before.style.translate = "";
     };
   }, []);
 
@@ -248,101 +264,106 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
       aria-labelledby="rx-title"
     >
       <div className="rx-stage">
-        <div className="rx-frame">
-          <img className="rx-photo" src={roomEmpty} alt="Năm bục gỗ đen trước tường đỏ gạch" />
-          <img className="rx-photo rx-floor" src={roomFull} alt="" />
-          {CRATES.map((crate, i) => {
-            const s = area(i);
-            return (
-              <div
-                key={crate.flower}
-                className="rx-crate"
-                style={{ transformOrigin: `${s.cx}% ${s.cy}%` }}
-                aria-hidden="true"
-              >
-                <img
-                  className="rx-box"
-                  src={roomFull}
-                  alt=""
-                  data-lift={hover === i}
-                  style={{ clipPath: polygon(crate.outline) }}
+        <div className="rx-room">
+          <div className="rx-frame">
+            <img className="rx-photo" src={roomEmpty} alt="Năm bục gỗ đen trước tường đỏ gạch" />
+            <img className="rx-photo rx-floor" src={roomFull} alt="" />
+            {CRATES.map((crate, i) => {
+              const s = area(i);
+              return (
+                <div
+                  key={crate.flower}
+                  className="rx-crate"
+                  style={{ transformOrigin: `${s.cx}% ${s.cy}%` }}
+                  aria-hidden="true"
+                >
+                  <img
+                    className="rx-box"
+                    src={roomFull}
+                    alt=""
+                    data-lift={hover === i}
+                    style={{ clipPath: polygon(crate.outline) }}
+                  />
+                </div>
+              );
+            })}
+            {CRATES.map((crate, i) => {
+              const s = area(i);
+              return (
+                <span
+                  key={crate.flower}
+                  className="rx-burst"
+                  style={{ left: `${s.cx}%`, top: `${s.top + s.height}%` }}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 12 }, (_, n) => (
+                    <i key={n} style={{ "--a": `${n * 30}deg` } as CSSProperties} />
+                  ))}
+                </span>
+              );
+            })}
+            {CRATES.map((crate, i) => {
+              const art = artworks.find((a) => a.pick.flower === crate.flower);
+              const s = area(i);
+              if (!art) return null;
+              return (
+                <button
+                  key={crate.flower}
+                  type="button"
+                  className="rx-spot"
+                  aria-label={art.name}
+                  tabIndex={inRoom ? 0 : -1}
+                  style={{
+                    left: `${s.left}%`,
+                    top: `${s.top}%`,
+                    width: `${s.width}%`,
+                    height: `${s.height}%`,
+                  }}
+                  onPointerEnter={() => setHover(i)}
+                  onPointerLeave={() => setHover(null)}
+                  onFocus={() => setHover(i)}
+                  onBlur={() => setHover(null)}
+                  onClick={() => onOpen(art)}
                 />
-              </div>
-            );
-          })}
-          {CRATES.map((crate, i) => {
-            const s = area(i);
-            return (
-              <span
-                key={crate.flower}
-                className="rx-burst"
-                style={{ left: `${s.cx}%`, top: `${s.top + s.height}%` }}
-                aria-hidden="true"
-              >
-                {Array.from({ length: 12 }, (_, n) => (
-                  <i key={n} style={{ "--a": `${n * 30}deg` } as CSSProperties} />
-                ))}
-              </span>
-            );
-          })}
-          {CRATES.map((crate, i) => {
-            const art = artworks.find((a) => a.pick.flower === crate.flower);
-            const s = area(i);
-            if (!art) return null;
-            return (
-              <button
-                key={crate.flower}
-                type="button"
-                className="rx-spot"
-                aria-label={art.name}
-                tabIndex={inRoom ? 0 : -1}
+              );
+            })}
+            {hover !== null && picked && (
+              <p
+                className="pr-tag"
                 style={{
-                  left: `${s.left}%`,
-                  top: `${s.top}%`,
-                  width: `${s.width}%`,
-                  height: `${s.height}%`,
+                  left: `${area(hover).cx}%`,
+                  top: `${area(hover).top + area(hover).height}%`,
                 }}
-                onPointerEnter={() => setHover(i)}
-                onPointerLeave={() => setHover(null)}
-                onFocus={() => setHover(i)}
-                onBlur={() => setHover(null)}
-                onClick={() => onOpen(art)}
+              >
+                {picked.name}
+              </p>
+            )}
+            {/* candle and bulb light breathing gently */}
+            {[
+              [417, 225],
+              [490, 155],
+              [415, 775],
+              [1180, 860],
+              [859, 372],
+            ].map(([x = 0, y = 0]) => (
+              <b
+                key={x}
+                className="rx-glow"
+                style={{ left: `${(x / IW) * 100}%`, top: `${(y / IH) * 100}%` }}
+                aria-hidden="true"
               />
-            );
-          })}
-          {hover !== null && picked && (
-            <p
-              className="pr-tag"
-              style={{
-                left: `${area(hover).cx}%`,
-                top: `${area(hover).top + area(hover).height}%`,
-              }}
-            >
-              {picked.name}
-            </p>
-          )}
-          {/* candle and bulb light breathing gently */}
-          {[
-            [417, 225],
-            [490, 155],
-            [415, 775],
-            [1180, 860],
-            [859, 372],
-          ].map(([x = 0, y = 0]) => (
-            <b
-              key={x}
-              className="rx-glow"
-              style={{ left: `${(x / IW) * 100}%`, top: `${(y / IH) * 100}%` }}
-              aria-hidden="true"
-            />
-          ))}
-          <div className="rx-shine" aria-hidden="true" />
+            ))}
+            <div className="rx-shine" aria-hidden="true" />
+          </div>
+          <div className="rx-caption">
+            <h3 id="rx-title">Hộp mica chữ nhật</h3>
+            <p>Cả một khu vườn nhỏ gói trong hộp, có quai để xách đi tặng.</p>
+          </div>
+          <div className="rx-shade" />
         </div>
-        <div className="rx-caption">
-          <h3 id="rx-title">Hộp mica chữ nhật</h3>
-          <p>Cả một khu vườn nhỏ gói trong hộp, có quai để xách đi tặng.</p>
+        <div className="rx-door" aria-hidden="true">
+          <img src={arch} alt="" />
         </div>
-        <div className="rx-beam" aria-hidden="true" />
       </div>
     </section>
   );
