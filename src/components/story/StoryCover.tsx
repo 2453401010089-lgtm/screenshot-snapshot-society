@@ -53,6 +53,8 @@ export function StoryCover() {
       g.globalAlpha = 1;
       g.clearRect(0, 0, w, h);
       section.style.setProperty("--intro", String(1 - smooth(clamp(q / 0.14))));
+      // the garden sinks back into the wine colour, where the next chapter begins
+      section.style.setProperty("--dim", String(smooth(clamp((q - 0.84) / 0.16))));
       section.style.setProperty("--zoom", String(mix(1.14, 1, smooth(clamp(q / 0.9)))));
       if (t >= 1) return;
 
@@ -144,6 +146,7 @@ export function StoryCover() {
           alt="Thảm hoa sáp nhiều loài, nhiều sắc"
           fetchPriority="high"
         />
+        <div className="sc-shade" aria-hidden="true" />
         <canvas ref={canvasRef} className="sc-wall" aria-hidden="true" />
         <h1 id="os-title" className="sr-only">
           OUR STORY

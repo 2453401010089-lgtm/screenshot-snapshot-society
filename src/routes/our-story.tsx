@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
+import { BeyondBloom } from "@/components/story/BeyondBloom";
 import { StoryBook } from "@/components/story/StoryBook";
 import { StoryCover } from "@/components/story/StoryCover";
 
@@ -28,6 +29,7 @@ function OurStory() {
       <SiteHeader tone="dark" />
       <main>
         <StoryCover />
+        <BeyondBloom />
         <StoryBook />
       </main>
       <SiteFooter />
