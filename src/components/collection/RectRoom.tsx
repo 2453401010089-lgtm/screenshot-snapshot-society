@@ -290,7 +290,10 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
       const rect = section.getBoundingClientRect();
       const q = reduce
         ? 1
-        : clamp((window.innerHeight - h - rect.top) / Math.max(1, rect.height - h));
+        : clamp(
+            (window.innerHeight - h - rect.top) /
+              Math.max(1, rect.height - h - window.innerHeight * 2),
+          );
       const dt = Math.min(0.05, (time - (then || time)) / 1000);
       then = time;
       if (shown < 0) shown = rect.top > 0 ? 0 : q;
