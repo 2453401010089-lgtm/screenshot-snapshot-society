@@ -136,19 +136,21 @@ export function AboutOpening() {
   return (
     <section id="ab-brand" className="ab-open" ref={root} aria-labelledby="ab-title">
       <div className="ab-o-stage" data-hooked="0">
-        <div className="ab-o-photo" aria-hidden="true">
-          <img
-            src={meadow}
-            alt=""
-            width={2340}
-            height={1317}
-            fetchPriority="high"
-            decoding="async"
-          />
+        <div className="ab-o-clip" aria-hidden="true">
+          <div className="ab-o-photo" aria-hidden="true">
+            <img
+              src={meadow}
+              alt=""
+              width={2340}
+              height={1317}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+          <canvas className="ab-o-drift" aria-hidden="true" />
+          <div className="ab-o-sun" aria-hidden="true" />
+          <div className="ab-o-fade" aria-hidden="true" />
         </div>
-        <canvas className="ab-o-drift" aria-hidden="true" />
-        <div className="ab-o-sun" aria-hidden="true" />
-        <div className="ab-o-fade" aria-hidden="true" />
 
         <div className="ab-o-copy">
           <h1 id="ab-title" className="ab-o-title">
