@@ -244,16 +244,16 @@ function FoldFace({ m, i, tall }: { m: Map; i: number; tall: boolean }) {
 
 /** SHIPPING & DELIVERY: the gift is boxed, bagged and travels across a paper map to the door as you scroll. */
 const LEAF_COLORS = ["#4d5607", "#566a1c", "#6b7d2a", "#3f4d0a", "#7a8a35"];
-const WIND_LEAVES = Array.from({ length: 22 }, (_, i) => {
+const WIND_LEAVES = Array.from({ length: 11 }, (_, i) => {
   const r = (n: number) => {
     const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
     return x - Math.floor(x);
   };
   return {
     t: Math.round(6 + r(1) * 78),
-    s: Math.round(7 + r(2) * 9),
+    s: Math.round(62 + r(2) * 52),
     c: LEAF_COLORS[Math.floor(r(3) * LEAF_COLORS.length)],
-    d: Math.round(90 + r(4) * 70) / 10,
+    d: Math.round(110 + r(4) * 80) / 10,
     dl: -Math.round(r(5) * 150) / 10,
     dy: Math.round((r(6) - 0.4) * 140),
     r0: Math.round(r(7) * 360),

@@ -12060,15 +12060,27 @@ li:hover > .fa-spot {
   overflow: hidden;
 }
 .ab-sh-wind i {
+  --lf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 42'%3E%3Cpath d='M2 21C20 2 62 -2 98 21C62 44 20 40 2 21Z'/%3E%3C/svg%3E");
   position: absolute;
   left: 0;
   top: var(--t);
   width: var(--s);
-  height: calc(var(--s) * 0.5);
-  border-radius: 100% 0 100% 0;
-  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #000));
+  height: calc(var(--s) * 0.42);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 65%, #000));
+  -webkit-mask: var(--lf) center / 100% 100% no-repeat;
+  mask: var(--lf) center / 100% 100% no-repeat;
   opacity: 0;
+  filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.25));
   animation: ab-sh-wind var(--d) linear var(--dl) infinite;
+}
+.ab-sh-wind i::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 4%;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 240, 0.35);
 }
 @keyframes ab-sh-wind {
   0% {
@@ -12090,8 +12102,12 @@ li:hover > .fa-spot {
   }
 }
 @media (max-width: 899px) {
-  .ab-sh-wind i:nth-child(n + 13) {
+  .ab-sh-wind i:nth-child(n + 7) {
     display: none;
+  }
+  .ab-sh-wind i {
+    width: calc(var(--s) * 0.62);
+    height: calc(var(--s) * 0.26);
   }
 }
 @media (prefers-reduced-motion: reduce) {
