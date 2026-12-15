@@ -11246,42 +11246,68 @@ li:hover > .fa-spot {
 }
 .ab-tc-msg {
   position: absolute;
-  display: grid;
-  place-items: center;
+  margin: 0;
+  display: block;
   text-align: center;
-  line-height: 1.22;
-  overflow: hidden;
+  line-height: 1.3;
   overflow-wrap: anywhere;
-  animation: ab-tc-write 1.1s steps(18, end) both;
+  align-self: center;
+}
+.ab-tc-flow {
+  display: block;
+}
+.ab-tc-rest {
+  visibility: hidden;
+}
+.ab-tc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ab-tc-caret {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: -0.12em;
+  border-left: 0.07em solid currentColor;
+  margin-left: 0.04em;
+  opacity: 0;
+}
+.ab-tc-caret[data-on="1"] {
+  opacity: 1;
+  animation: ab-tc-caret 0.7s steps(1) infinite;
+}
+@keyframes ab-tc-caret {
+  50% {
+    opacity: 0;
+  }
 }
 .ab-tc-obj[data-k="card"] .ab-tc-msg {
   left: 31%;
   right: 17%;
-  top: 33%;
-  height: 25%;
-  font-size: calc(var(--cw) * 0.056 * var(--fs));
+  top: 30%;
+  height: 30%;
+  display: grid;
+  align-content: center;
+  font-size: calc(var(--cw) * 0.052 * var(--fs));
   color: oklch(0.3 0.09 14);
 }
 .ab-tc-obj[data-k="mica"] .ab-tc-msg {
-  left: 20%;
-  right: 20%;
-  top: 28%;
-  height: 22%;
-  font-size: calc(var(--bw) * 0.075 * var(--fs));
+  left: 18%;
+  right: 18%;
+  top: 24%;
+  height: 30%;
+  display: grid;
+  align-content: center;
+  font-size: calc(var(--bw) * 0.07 * var(--fs));
   color: #fff;
   background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(40 10 20 / 0.5), transparent 75%);
   text-shadow:
     0 0 3px rgb(40 10 20 / 0.95),
     0 1px 2px rgb(40 10 20 / 0.9),
     0 0 14px rgb(40 10 20 / 0.8);
-}
-@keyframes ab-tc-write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 .ab-tc-view-note {
   position: absolute;
@@ -11686,7 +11712,7 @@ li:hover > .fa-spot {
 }
 @media (prefers-reduced-motion: reduce) {
   .ab-tc::after,
-  .ab-tc-msg,
+  .ab-tc-caret,
   .ab-tc-qrs,
   .ab-tc-tag,
   .ab-tc-kind,
