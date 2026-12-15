@@ -7925,16 +7925,21 @@ li:hover > .fa-spot {
   container-type: size;
   background: linear-gradient(180deg, #7c313c 0%, #a8566a 30%, #e3a3ae 64%, #f3c9cc 100%);
 }
+/* the same sun as the stage below, so the two halves of it meet without a line */
 .tt-bridge-sun {
   position: absolute;
-  inset: 0;
+  top: calc(100% + (100svh - 5rem) * 0.06);
+  left: 14%;
+  width: 90vmin;
+  height: 90vmin;
+  translate: -50% -50%;
+  border-radius: 50%;
   background: radial-gradient(
-    60% 55% at 14% 100%,
-    rgb(255 244 214 / 0.8),
-    rgb(255 225 190 / 0.25) 55%,
+    closest-side,
+    rgb(255 244 214 / 0.95),
+    rgb(255 225 190 / 0.35) 55%,
     transparent
   );
-  opacity: calc(var(--b, 0) * 1.6 - 0.35);
 }
 .tt-bp {
   position: absolute;
@@ -7944,7 +7949,7 @@ li:hover > .fa-spot {
   height: auto;
   opacity: 0;
   will-change: transform, opacity;
-  filter: drop-shadow(0 6px 10px rgb(60 10 25 / 0.35));
+  filter: blur(var(--bl, 0px)) drop-shadow(0 6px 10px rgb(120 40 70 / 0.22));
   pointer-events: none;
 }
 .tt {
@@ -8024,6 +8029,9 @@ li:hover > .fa-spot {
   inset: 0;
   perspective: calc(var(--h) * 2.6);
   perspective-origin: 50% 24%;
+  /* stems that hang in from the top fade in instead of being cut by the section edge */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
 }
 .tt-world {
   position: absolute;
@@ -8452,7 +8460,8 @@ li:hover > .fa-spot {
   .tt-moments {
     top: 50%;
   }
-  .tt-glow {
+  .tt-glow,
+  .tt-bridge-sun {
     left: 20%;
   }
   .tt-title {
