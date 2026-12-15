@@ -249,6 +249,12 @@ function InformationStep() {
             className="field-bloom resize-none"
           />
           {errors.cardMessage && <p className="mt-2 text-xs text-destructive">{errors.cardMessage}</p>}
+          {selection.line !== "card" && (
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              Lời nhắn sẽ được viết trực tiếp lên hộp/túi. Nếu bạn muốn viết riêng ra một tấm thiệp nhỏ, hãy ghi
+              “viết ra thiệp riêng” vào ô Ghi chú đơn hàng bên dưới.
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             {MESSAGE_FONT_ORDER.map((fontId: MessageFontId) => (
               <button
