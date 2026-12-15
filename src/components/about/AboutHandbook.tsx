@@ -220,7 +220,9 @@ export function AboutHandbook() {
       <section id="ab-qr" className="ab-qr" aria-labelledby="ab-qr-h">
         <div className="ab-wrap">
           <header className="ab-head">
-            <Mark no="02">THE DIGITAL MEMORY INSTRUCTION BOARD</Mark>
+            <p className="ab-mark" data-ab>
+              {"\u00a0 THE DIGITAL MEMORY INSTRUCTION BOARD"}
+            </p>
             <h2 id="ab-qr-h" className="ab-h" data-ab>
               QR MEMORY <em>guide</em>
             </h2>
