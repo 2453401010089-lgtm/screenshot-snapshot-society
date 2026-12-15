@@ -54,7 +54,8 @@ export function AboutCare() {
   useEffect(() => {
     const el = track.current;
     const stage = el?.querySelector<HTMLElement>(".ab-cx-stage");
-    if (!el || !stage) return;
+    const section = el?.closest<HTMLElement>(".ab-care");
+    if (!el || !stage || !section) return;
     let raf = 0;
     let step = 0;
     const update = () => {
@@ -62,11 +63,12 @@ export function AboutCare() {
       const r = el.getBoundingClientRect();
       const span = el.offsetHeight - stage.offsetHeight;
       const p = clamp(-r.top / Math.max(1, span));
-      const s =
-        r.top > window.innerHeight * 0.7 ? 0 : p < 0.25 ? 1 : p < 0.5 ? 2 : p < 0.75 ? 3 : 4;
+      // step 0 = the room is still dark (the QR section's wine); the light comes on once the stage pins
+      const s = r.top > 90 ? 0 : p < 0.25 ? 1 : p < 0.5 ? 2 : p < 0.75 ? 3 : 4;
       if (s !== step) {
         step = s;
         stage.dataset["step"] = String(s);
+        section.dataset["step"] = String(s);
       }
     };
     const onScroll = () => {
@@ -83,7 +85,18 @@ export function AboutCare() {
   }, []);
 
   return (
-    <section id="ab-care" className="ab-care" aria-labelledby="ab-care-h">
+    <section id="ab-care" className="ab-care" data-step="0" aria-labelledby="ab-care-h">
+      <div className="ab-cx-skywrap" aria-hidden="true">
+        <div className="ab-cx-sky">
+          <i className="ab-cx-l ab-cx-l1" />
+          <i className="ab-cx-rays" />
+          <i className="ab-cx-l ab-cx-l2" />
+          <i className="ab-cx-streaks ab-cx-s1" />
+          <i className="ab-cx-streaks ab-cx-s2" />
+          <i className="ab-cx-l ab-cx-l3" />
+          <i className="ab-cx-l ab-cx-l4" />
+        </div>
+      </div>
       <div className="ab-wrap ab-cx-head">
         <header className="ab-head ab-head-center">
           <p className="ab-mark" data-ab>
