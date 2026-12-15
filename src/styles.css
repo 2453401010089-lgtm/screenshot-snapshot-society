@@ -7915,3 +7915,321 @@ li:hover > .fa-spot {
     height: calc(100svh - 5rem);
   }
 }
+
+/* Our Story — A touch of you: one card, three personal touches */
+.tt {
+  position: relative;
+  height: 460svh;
+  background: var(--burgundy);
+}
+.tt-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  overflow: hidden;
+  color: #fbeee0;
+  background:
+    radial-gradient(60% 70% at 70% 50%, rgb(120 40 60 / 0.55), transparent 70%), var(--burgundy);
+}
+.tt-glow {
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  width: 60vmin;
+  height: 60vmin;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 170 / 0.28), transparent);
+  opacity: 0.5;
+  transition: opacity 1.2s;
+}
+.tt[data-step="2"] .tt-glow,
+.tt[data-step="3"] .tt-glow {
+  opacity: 1;
+}
+.tt-copy {
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  z-index: 3;
+  width: min(33%, 30rem);
+  transform: translateY(-50%);
+}
+.tt-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, min(5.8vw, 11vh), 5.8rem);
+  font-weight: 700;
+  line-height: 1.02;
+  color: transparent;
+  background: linear-gradient(180deg, #fff6e2 18%, #f7d391 55%, #d9a35c 90%);
+  background-clip: text;
+  filter: drop-shadow(0 6px 14px rgb(20 0 6 / 0.6));
+}
+.tt-words {
+  position: relative;
+  min-height: 12rem;
+  margin-top: 1.6rem;
+}
+.tt-p {
+  position: absolute;
+  inset: 0 0 auto;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  line-height: 1.8;
+  opacity: 0;
+  translate: 0 14px;
+  filter: blur(6px);
+  transition:
+    opacity 0.5s,
+    translate 0.5s,
+    filter 0.5s;
+  text-shadow: 0 2px 18px rgb(30 2 10 / 0.8);
+}
+.tt-last {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+  line-height: 1.4;
+}
+.tt[data-step="0"] .tt-p[data-at="0"],
+.tt[data-step="1"] .tt-p[data-at="1"],
+.tt[data-step="2"] .tt-p[data-at="2"],
+.tt[data-step="3"] .tt-p[data-at="3"] {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+  transition-duration: 1s;
+  transition-delay: 0.45s;
+}
+
+/* the card, 573 x 681 in its own proportions */
+.tt-card {
+  --h: min(58svh, 36rem);
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  z-index: 2;
+  width: calc(var(--h) * 573 / 681);
+  height: var(--h);
+  translate: -50% -50%;
+  perspective: 1400px;
+  animation: tt-bob 6s ease-in-out infinite alternate;
+}
+@keyframes tt-bob {
+  to {
+    transform: translateY(-8px) rotate(0.8deg);
+  }
+}
+.tt-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.7s cubic-bezier(0.5, 0.05, 0.2, 1);
+}
+.tt[data-step="2"] .tt-flip,
+.tt[data-step="3"] .tt-flip {
+  transform: rotateY(180deg);
+}
+.tt-face {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  backface-visibility: hidden;
+}
+.tt-front img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 30px 28px rgb(10 0 4 / 0.55));
+}
+.tt-hand {
+  position: absolute;
+  top: 31%;
+  left: 21%;
+  width: 58%;
+  rotate: -2.5deg;
+  font-family: "Charm", "Dancing Script", cursive;
+  font-size: 6.2cqw;
+  line-height: 1.5;
+  color: #6b1d2e;
+  mix-blend-mode: multiply;
+}
+.tt-hand span {
+  display: block;
+  clip-path: inset(-20% 100% -20% 0);
+  transition: clip-path 0.3s;
+}
+.tt-sign {
+  margin-top: 0.6em;
+  text-align: right;
+  font-size: 0.8em;
+}
+.tt[data-step="1"] .tt-hand span,
+.tt[data-step="2"] .tt-hand span,
+.tt[data-step="3"] .tt-hand span {
+  clip-path: inset(-20% 0 -20% 0);
+  transition: clip-path 1.6s steps(24, end) 0.7s;
+}
+.tt[data-step="1"] .tt-hand span:nth-child(2),
+.tt[data-step="2"] .tt-hand span:nth-child(2),
+.tt[data-step="3"] .tt-hand span:nth-child(2) {
+  transition-delay: 2.3s;
+}
+.tt[data-step="1"] .tt-hand span:nth-child(3),
+.tt[data-step="2"] .tt-hand span:nth-child(3),
+.tt[data-step="3"] .tt-hand span:nth-child(3) {
+  transition-delay: 3.9s;
+}
+.tt-back {
+  transform: rotateY(180deg);
+}
+.tt-paper {
+  position: absolute;
+  top: 6.5%;
+  left: 8.4%;
+  width: 82.9%;
+  height: 90.8%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4cqw;
+  border-radius: 3px;
+  background: radial-gradient(120% 90% at 30% 20%, #fffaf0, #f1e2cd);
+  box-shadow: 0 30px 40px -10px rgb(10 0 4 / 0.6);
+  color: #5a1426;
+}
+.tt-qr {
+  display: block;
+  width: 38cqw;
+  height: 38cqw;
+  padding: 3cqw;
+  border: 1px solid rgb(90 20 38 / 0.25);
+  background: #fffdf8;
+  transition:
+    box-shadow 1s 1.5s,
+    scale 1s 1.5s;
+}
+.tt-qr .os-qr-code {
+  width: 100%;
+  height: 100%;
+  fill: #5a1426;
+}
+.tt[data-step="3"] .tt-qr {
+  box-shadow: 0 0 6cqw 1cqw rgb(255 200 130 / 0.9);
+  scale: 1.06;
+}
+.tt-scan {
+  font-size: 4cqw;
+  letter-spacing: 0.3em;
+}
+.tt-kinds {
+  display: flex;
+  gap: 2cqw;
+  font-size: 3.6cqw;
+  font-style: normal;
+}
+.tt-kinds i {
+  padding: 0.3em 0.9em;
+  border: 1px solid rgb(90 20 38 / 0.35);
+  border-radius: 99px;
+  font-style: normal;
+}
+
+/* memories fly out of the card and settle around it */
+.tt-moments {
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  --h: min(58svh, 36rem);
+  --kx: 0.88;
+  --ky: 1;
+  --sc: 1;
+}
+.tt-moment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--h) * var(--s) * 0.8 * var(--sc));
+  padding: 0.35rem 0.35rem 1.1rem;
+  background: #fffaf4;
+  box-shadow: 0 22px 36px -10px rgb(10 0 4 / 0.65);
+  translate: -50% -50%;
+  rotate: 0deg;
+  scale: 0.2;
+  opacity: 0;
+  transition:
+    translate 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
+    rotate 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
+    scale 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
+    opacity 0.5s calc(var(--i) * 140ms);
+}
+.tt-moment img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.tt[data-step="3"] .tt-moment {
+  translate: calc(-50% + var(--x) * var(--h) * var(--kx))
+    calc(-50% + var(--y) * var(--h) * var(--ky));
+  rotate: var(--r);
+  scale: 1;
+  opacity: 1;
+  transition-delay:
+    calc(0.6s + var(--i) * 160ms), calc(0.6s + var(--i) * 160ms), calc(0.6s + var(--i) * 160ms),
+    calc(0.6s + var(--i) * 160ms);
+}
+@media (max-aspect-ratio: 1/1) {
+  .tt-copy {
+    top: 1.5rem;
+    right: 1.25rem;
+    left: 1.25rem;
+    width: auto;
+    transform: none;
+  }
+  .tt-title {
+    font-size: 2.4rem;
+  }
+  .tt-title br {
+    display: none;
+  }
+  .tt-words {
+    min-height: 9rem;
+    margin-top: 0.6rem;
+  }
+  .tt-p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .tt-last {
+    font-size: 1.3rem;
+  }
+  .tt-card,
+  .tt-moments {
+    left: 50%;
+    top: 67%;
+  }
+  .tt-card,
+  .tt-moments {
+    --h: min(42svh, 23rem);
+  }
+  .tt-moments {
+    --kx: 0.62;
+    --ky: 0.9;
+    --sc: 0.78;
+  }
+  .tt-glow {
+    left: 50%;
+    top: 67%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt {
+    height: auto;
+  }
+  .tt-card {
+    animation: none;
+  }
+}
