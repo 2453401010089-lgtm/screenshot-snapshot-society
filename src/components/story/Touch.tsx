@@ -12,25 +12,29 @@ import rose from "@/assets/story/touch-fl-rose-r.webp";
 import sunflower from "@/assets/story/touch-fl-sunflower-r.webp";
 import tulip from "@/assets/story/touch-fl-tulip-r.webp";
 
-import petal0 from "@/assets/story/petal-0.webp";
-import petal1 from "@/assets/story/petal-1.webp";
-import petal2 from "@/assets/story/petal-2.webp";
-import leaf1 from "@/assets/story/leaf-01.webp";
-import leaf4 from "@/assets/story/leaf-04.webp";
+import lfA from "@/assets/story/touch-lf-a.webp";
+import lfB from "@/assets/story/touch-lf-b.webp";
+import lfC from "@/assets/story/touch-lf-c.webp";
 
 import { QrMotif } from "./StoryBook";
 
-// petals and leaves that drift across the bridge from the dark Keeping scene into morning:
-// [image, size (rem), start delay (0-0.4), height (% of bridge), spin direction]
+// fresh flowers and leaves drifting across the bridge from the dark Keeping scene into morning:
+// [image, size (rem), start delay (0-0.46), height (% of bridge), spin (deg), blur px]
 const DRIFT = [
-  [petal0, 3.4, 0, 18, 1],
-  [leaf1, 2.6, 0.06, 36, -1],
-  [petal1, 4.2, 0.1, 58, 1],
-  [petal2, 2.8, 0.16, 28, -1],
-  [leaf4, 3, 0.2, 72, 1],
-  [petal0, 2.4, 0.26, 46, -1],
-  [petal2, 3.8, 0.32, 20, 1],
-  [petal1, 2.2, 0.38, 64, -1],
+  [lfA, 3.6, 0, 16, 280, 0],
+  [rose, 4.2, 0.03, 52, 70, 1],
+  [lfB, 2.6, 0.06, 34, -300, 0],
+  [lily, 5, 0.09, 70, -60, 2],
+  [lfA, 2.2, 0.12, 82, 320, 3],
+  [tulip, 6.4, 0.15, 24, 50, 0],
+  [lfB, 3.4, 0.19, 60, -260, 1],
+  [hydrangea, 3.8, 0.23, 40, 40, 2],
+  [lfC, 2.4, 0.27, 12, 300, 0],
+  [rose, 2.6, 0.3, 78, -80, 3],
+  [lfA, 3, 0.34, 46, -320, 1],
+  [lily, 3.2, 0.37, 30, 60, 0],
+  [lfB, 2, 0.41, 68, 280, 2],
+  [tulip, 4.2, 0.44, 88, -50, 3],
 ] as const;
 
 // moments that fly out of the QR: [photo, x, y (in card heights from its centre), tilt, size, phone x, phone y]
@@ -94,12 +98,12 @@ export function Touch() {
         const b = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
         strip.style.setProperty("--b", b.toFixed(4));
         bits.forEach((el, i) => {
-          const [, , delay, y, dir] = DRIFT[i]!;
+          const [, , delay, y, spin] = DRIFT[i]!;
           const p = clamp((b - delay) / 0.55);
           const x = -12 + 124 * p;
           const wob = Math.sin(p * Math.PI * 2 + i) * 6;
           el.style.opacity = String(Math.sin(p * Math.PI) ** 0.6);
-          el.style.transform = `translate3d(${x}vw, calc(${y + wob}cqh), 0) rotate(${dir * p * 300}deg)`;
+          el.style.transform = `translate3d(${x}vw, calc(${y + wob}cqh), 0) rotate(${spin * p}deg)`;
         });
       }
       if (live.size) raf = requestAnimationFrame(tick);
@@ -121,13 +125,13 @@ export function Touch() {
     <>
       <div ref={bridge} className="tt-bridge" aria-hidden="true">
         <span className="tt-bridge-sun" />
-        {DRIFT.map(([src, size], i) => (
+        {DRIFT.map(([src, size, , , , blur], i) => (
           <img
             key={i}
             className="tt-bp"
             src={src}
             alt=""
-            style={{ "--w": `${size}rem` } as React.CSSProperties}
+            style={{ "--w": `${size * 1.7}rem`, "--bl": `${blur}px` } as React.CSSProperties}
           />
         ))}
       </div>
