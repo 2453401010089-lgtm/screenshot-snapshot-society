@@ -11333,17 +11333,17 @@ li:hover > .fa-spot {
 .ab-tc-prod {
   position: absolute;
   bottom: 0.2rem;
-  width: min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5));
+  width: min(19rem, 52%, calc((100svh - 5rem - 12rem) * 0.66));
   margin: 0;
   text-align: center;
   opacity: 0;
   z-index: 2;
 }
 .ab-tc-prod[data-p="box"] {
-  left: calc(51% - min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
+  left: calc(50% - min(19rem, 52%, calc((100svh - 5rem - 12rem) * 0.66)) / 2);
 }
 .ab-tc-prod[data-p="card"] {
-  left: calc(80% - min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
+  left: calc(50% - min(19rem, 52%, calc((100svh - 5rem - 12rem) * 0.66)) / 2);
 }
 .ab-tc-pimg {
   position: relative;
@@ -12235,6 +12235,9 @@ li:hover > .fa-spot {
 
 /* 05 — items stuck on the card by hand */
 .ab-tc-note {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  visibility: visible;
   position: absolute;
   left: -30%;
   bottom: 3%;
@@ -12243,7 +12246,7 @@ li:hover > .fa-spot {
   background: #fffaf0;
   box-shadow: 0 8px 16px oklch(0.3 0.05 14 / 0.25);
   transform-origin: 50% 0;
-  opacity: clamp(0, calc(var(--q0, 0) * 4), 1);
+  opacity: calc(clamp(0, calc(var(--q0, 0) * 4), 1) * (1 - var(--qf, 0)));
   translate: 0 calc((1 - var(--q0, 0)) * -60px);
   rotate: calc(-6deg - (1 - var(--q0, 0)) * 10deg);
   display: grid;
@@ -12328,4 +12331,27 @@ li:hover > .fa-spot {
 }
 .ab-tc-card {
   filter: brightness(1.05) drop-shadow(0 14px 22px oklch(0.3 0.06 14 / 0.22));
+}
+
+.ab-tc-ticks {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.ab-tc-ticks li {
+  font: 500 0.72rem var(--font-sans);
+  letter-spacing: 0.06em;
+  color: var(--burgundy);
+  background: #fffaf0;
+  border-radius: 99px;
+  padding: 0.28rem 0.7rem 0.28rem 0.55rem;
+  box-shadow: 0 2px 6px oklch(0.3 0.05 14 / 0.15);
+}
+.ab-tc-ticks li::before {
+  content: "✓ ";
+  font-weight: 700;
 }

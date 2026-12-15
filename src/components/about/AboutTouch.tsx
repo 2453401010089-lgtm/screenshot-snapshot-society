@@ -24,7 +24,7 @@ const CAPTIONS = [
   },
   {
     k: "DÙNG CHO MỌI SẢN PHẨM",
-    t: "Cất vào hộp Signature Bloom",
+    t: "Cho mọi hộp Signature Bloom",
     d: "Lời nhắn (viết lên thiệp hoặc lên mặt hộp mica) và QR Memory đều có thể chọn cho từng sản phẩm Signature Bloom.",
   },
   {
@@ -142,30 +142,25 @@ export function AboutTouch() {
       s.style.setProperty("--q2", q(0.47, 0.56).toFixed(3));
       s.style.setProperty("--q3", q(0.56, 0.66).toFixed(3));
 
-      // card: flips to its back, then makes room for the two products
+      // card: flips to its back, then leaves so each product gets the stage to itself
       const dr = desk.getBoundingClientRect();
-      const mv = q(0.68, 0.78);
-      const narrow = dr.width < 560;
-      const x = mix(dr.width / 2, dr.width * (narrow ? 0.19 : 0.2), mv);
-      const y = mix(
-        dr.height / 2 - (card.offsetWidth || 0) * 0.03,
-        dr.height * (narrow ? 0.5 : 0.52),
-        mv,
-      );
-      const sc = mix(1, narrow ? 0.5 : 0.6, mv);
+      const out = q(0.68, 0.77);
       const ry = 180 * q(0.34, 0.4);
-      card.style.left = `${x}px`;
-      card.style.top = `${y}px`;
-      card.style.scale = String(sc);
-      card.style.rotate = `${-3 * mv}deg`;
+      s.style.setProperty("--qf", q(0.34, 0.38).toFixed(3));
+      card.style.left = `${dr.width / 2 - out * dr.width * 0.1}px`;
+      card.style.top = `${dr.height / 2 - (card.offsetWidth || 0) * 0.03}px`;
+      card.style.scale = String(1 - 0.16 * out);
+      card.style.rotate = `${-4 * out}deg`;
+      card.style.opacity = String(1 - out);
       flip.style.transform = `rotateY(${ry}deg)`;
 
-      const show = q(0.7, 0.78);
-      const dim = q(0.84, 0.9);
-      boxEl.style.opacity = String(show * (1 - 0.55 * dim));
-      envEl.style.opacity = String(show);
-      boxEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 - 0.05 * dim})`;
-      envEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 + 0.06 * dim})`;
+      const inB = q(0.7, 0.79);
+      const outB = q(0.84, 0.9);
+      const inE = q(0.87, 0.95);
+      boxEl.style.opacity = String(inB * (1 - outB));
+      boxEl.style.transform = `translate(${(1 - inB) * 70 - outB * 90}px, ${(1 - inB) * 24}px)`;
+      envEl.style.opacity = String(inE);
+      envEl.style.transform = `translate(${(1 - inE) * 90}px, ${(1 - inE) * 24}px)`;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -196,12 +191,20 @@ export function AboutTouch() {
               <img src={box} alt="Hộp mica Signature Bloom" width={899} height={900} />
             </div>
             <figcaption>Signature Bloom</figcaption>
+            <ul className="ab-tc-ticks">
+              <li>Lời nhắn riêng</li>
+              <li>Mã QR kỷ niệm</li>
+            </ul>
           </figure>
           <figure className="ab-tc-prod" data-p="card">
             <div className="ab-tc-pimg">
               <img src={card} alt="Bloom Card" width={900} height={874} />
             </div>
             <figcaption>Bloom Card</figcaption>
+            <ul className="ab-tc-ticks">
+              <li>Lời nhắn riêng</li>
+              <li>Mã QR kỷ niệm</li>
+            </ul>
           </figure>
 
           <div className="ab-tc-card">
