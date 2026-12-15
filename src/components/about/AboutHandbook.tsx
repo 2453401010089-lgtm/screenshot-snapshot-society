@@ -362,7 +362,9 @@ export function AboutHandbook() {
       <section id="ab-ship" className="ab-ship" aria-labelledby="ab-ship-h">
         <div className="ab-wrap">
           <header className="ab-head">
-            <Mark no="04">THE JOURNEY OF A BLOOM</Mark>
+            <p className="ab-mark" data-ab>
+              {"\u00a0THE JOURNEY OF A BLOOM"}
+            </p>
             <h2 id="ab-ship-h" className="ab-h" data-ab>
               SHIPPING <em>&amp;</em> DELIVERY
             </h2>
