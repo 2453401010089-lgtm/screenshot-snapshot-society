@@ -4,6 +4,7 @@ import message from "@/assets/about/about-message.webp.asset.json";
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
 import { AboutCare } from "@/components/about/AboutCare";
 import { AboutOpening } from "@/components/about/AboutOpening";
+import { AboutPromise } from "@/components/about/AboutPromise";
 import { AboutShip } from "@/components/about/AboutShip";
 import { AboutQr } from "@/components/about/AboutQr";
 import {
@@ -11,59 +12,9 @@ import {
   MESSAGE_FONT_ORDER,
   PERSONAL_MESSAGE_MAX_LENGTH,
   QR_MEMORY_PRICE,
-  SIGNATURES,
   formatVND,
 } from "@/lib/catalog";
 import { STANDARD_SHIPPING_FEE } from "@/lib/delivery";
-
-const COVERED = [
-  "Sản phẩm bị vỡ, nứt bao bì mica hoặc hoa bị rơi, gãy trong quá trình vận chuyển.",
-  "Giao sai mẫu, sai kiểu bao bì hoặc sai nội dung lời nhắn so với đơn đã xác nhận.",
-  "Mã QR do cửa hàng tạo không dẫn đến đúng đường liên kết bạn đã gửi.",
-];
-const NOT_COVERED = [
-  "Hư hại do bảo quản không đúng hướng dẫn: nắng trực tiếp, nhiệt độ cao, tiếp xúc với nước.",
-  "Thay đổi ý thích sau khi đã nhận hàng.",
-  "Lời nhắn hoặc đường liên kết do khách hàng cung cấp sai.",
-  "Khác biệt nhỏ về sắc độ màu giữa ảnh và sản phẩm thực tế.",
-];
-const CLAIM_STEPS = [
-  "Liên hệ cửa hàng",
-  "Gửi ảnh và mã đơn hàng",
-  "Cửa hàng kiểm tra",
-  "Đổi mới hoặc khắc phục",
-];
-
-/** Circular stamp with running text. */
-function Seal({
-  id,
-  text,
-  center,
-  className = "",
-}: {
-  id: string;
-  text: string;
-  center: string;
-  className?: string;
-}) {
-  return (
-    <svg viewBox="0 0 200 200" className={`ab-seal ${className}`} aria-hidden="true">
-      <defs>
-        <path id={id} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
-      </defs>
-      <circle cx="100" cy="100" r="96" />
-      <circle cx="100" cy="100" r="58" />
-      <text className="ab-seal-ring">
-        <textPath href={`#${id}`} textLength="455">
-          {text}
-        </textPath>
-      </text>
-      <text x="100" y="108" textAnchor="middle" className="ab-seal-mid">
-        {center}
-      </text>
-    </svg>
-  );
-}
 
 export function AboutHandbook() {
   const root = useRef<HTMLDivElement | null>(null);
@@ -91,8 +42,6 @@ export function AboutHandbook() {
     return () => io.disconnect();
   }, []);
 
-  const sample = SIGNATURES["ivory-muse"].images.rect;
-
   return (
     <div className="ab" ref={root}>
       {/* 01 — The opening: a box of flowers, woken up by light while three phrases are read */}
@@ -106,82 +55,8 @@ export function AboutHandbook() {
       {/* 03 — The journey of a bloom */}
       <AboutShip />
 
-      {/* 05 — The promise of quality */}
-      <section id="ab-promise" className="ab-promise" aria-labelledby="ab-promise-h">
-        <div className="ab-wrap ab-promise-grid">
-          <div className="ab-promise-side">
-            <figure className="ab-promise-photo" data-ab>
-              <img
-                src={sample}
-                alt="Một mẫu SIGNATURE BLOOM trong hộp mica chữ nhật"
-                width={1046}
-                height={1400}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <Seal
-              id="ab-seal-promise"
-              text="THE PROMISE OF QUALITY · MADE TO BLOOM · "
-              center="MTB"
-              className="ab-promise-seal"
-            />
-          </div>
-          <article className="ab-cert" data-ab>
-            <header className="ab-head">
-              <p className="ab-mark" data-ab>
-                {"\u00a0THE PROMISE OF QUALITY"}
-              </p>
-              <h2 id="ab-promise-h" className="ab-h">
-                WARRANTY <em>&amp;</em> PRODUCT COMMITMENT
-              </h2>
-            </header>
-            <div className="ab-cert-cols">
-              <div>
-                <h3>
-                  <i aria-hidden="true">✓</i> COVERED
-                </h3>
-                <ul>
-                  {COVERED.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-              <div data-kind="no">
-                <h3>
-                  <i aria-hidden="true">✕</i> NOT COVERED
-                </h3>
-                <ul>
-                  {NOT_COVERED.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="ab-cert-terms">
-              <p className="ab-cert-time">
-                <strong>24</strong>
-                <span>
-                  giờ kể từ khi nhận hàng là thời hạn bạn cần thông báo cho cửa hàng khi phát hiện
-                  vấn đề.
-                </span>
-              </p>
-              <p className="ab-cert-cond">
-                <b>Điều kiện tiếp nhận.</b> Sản phẩm còn nguyên bao bì mica, chưa qua sử dụng hay tự
-                sửa chữa; có ảnh hoặc video chụp lúc nhận hàng và mã đơn hàng.
-              </p>
-            </div>
-            <ol className="ab-flow" aria-label="Quy trình tiếp nhận và xử lý">
-              {CLAIM_STEPS.map((s, i) => (
-                <li key={s}>
-                  <span>{i + 1}</span>
-                  {s}
-                </li>
-              ))}
-            </ol>
-          </article>
-        </div>
-      </section>
+      {/* 04 — Warranty & product commitment */}
+      <AboutPromise />
 
       {/* 06 — The art of personal touch */}
       <section id="ab-touch" className="ab-touch" aria-labelledby="ab-touch-h">
