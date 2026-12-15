@@ -7083,23 +7083,36 @@ li:hover > .fa-spot {
   object-fit: cover;
   object-position: 68% 82%;
 }
+/* the words sit on the open stretch of wall above the flowers */
 .ws-text {
   position: absolute;
-  left: 21%;
-  bottom: 9%;
-  width: min(25%, 25rem);
-  min-height: 12rem;
+  top: 5%;
+  left: 27%;
+  width: min(46%, 44rem);
+  height: 26%;
+  text-align: center;
+}
+/* a soft pool of light (or of dusk) so the leaf shadows never fight the letters */
+.ws-text::before {
+  content: "";
+  position: absolute;
+  inset: -35% -12%;
+  background: radial-gradient(closest-side, rgb(250 240 226 / 0.88), rgb(250 240 226 / 0.55) 55%, transparent);
+  transition: opacity 0.6s;
+}
+.ws[data-night] .ws-text::before {
+  opacity: 0;
 }
 .ws-line,
 .ws-end {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0 0 auto;
 }
 .ws-line {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.9vw, 2.7rem);
-  line-height: 1.4;
-  text-shadow: 0 0 22px rgb(245 232 214 / 0.85);
+  font-size: clamp(1.8rem, 3.1vw, 3rem);
+  line-height: 1.35;
+  text-wrap: balance;
 }
 .ws-line span {
   display: inline-block;
@@ -7107,24 +7120,21 @@ li:hover > .fa-spot {
   opacity: 0;
 }
 .ws[data-night] .ws-line {
-  text-shadow: 0 2px 20px rgb(10 8 24 / 0.8);
+  text-shadow: 0 2px 20px rgb(10 8 24 / 0.9);
 }
 .ws-end {
   opacity: 0;
-  pointer-events: none;
-  text-shadow: 0 0 20px rgb(245 232 214 / 0.95);
 }
 .ws-end .ws-brand {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  font-size: clamp(2.2rem, 4.2vw, 4rem);
   line-height: 1.2;
 }
 .ws-end p + p {
-  margin: 0.8rem 0 1.4rem;
-  line-height: 1.7;
-}
-.ws-end a {
-  text-shadow: none;
+  margin-top: 0.6rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.6;
 }
 /* a phone: words above, picture below */
 .ws[data-narrow] .ws-frame {
@@ -7132,13 +7142,13 @@ li:hover > .fa-spot {
   mask-image: linear-gradient(to bottom, transparent, #000 22%);
 }
 .ws[data-narrow] .ws-text {
-  inset: 2rem 1.5rem auto;
+  top: 2rem;
+  right: 1.5rem;
+  left: 1.5rem;
   width: auto;
-  text-align: center;
 }
-.ws[data-narrow] .ws-line,
-.ws[data-narrow] .ws-end {
-  inset: 0 0 auto;
+.ws[data-narrow] .ws-text::before {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .ws {

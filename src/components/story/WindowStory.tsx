@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import dayPhoto from "@/assets/story/room-day.webp";
@@ -177,7 +176,6 @@ export function WindowStory() {
       const last = span(p, END, END + 0.07);
       end.style.opacity = String(last);
       end.style.translate = `0 ${(1 - last) * 24}px`;
-      end.style.pointerEvents = last > 0.6 ? "auto" : "none";
       section.toggleAttribute("data-night", night * (1 - span(dawn, 0.1, 0.45)) > 0.5);
     };
 
@@ -260,9 +258,6 @@ export function WindowStory() {
           <div className="ws-end">
             <p className="ws-brand">Made to Bloom</p>
             <p>Hoa sáp thơm, giữ một cảm xúc ở lại lâu hơn.</p>
-            <Link to="/collection" className="btn-bloom">
-              XEM BỘ SƯU TẬP
-            </Link>
           </div>
         </div>
       </div>
