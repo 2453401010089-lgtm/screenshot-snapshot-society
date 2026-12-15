@@ -10367,16 +10367,17 @@ li:hover > .fa-spot {
 
 /* the order slip (step 1) */
 .ab-sh-slip rect {
-  fill: #fffdf8;
-  stroke: color-mix(in oklab, var(--burgundy) 45%, transparent);
-  stroke-width: 1;
+  fill: var(--burgundy);
+  stroke: #f2c9d2;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 6px 8px rgb(74 20 36 / 0.35));
 }
 .ab-sh-slip text,
 .ab-sh-near .ab-sh-slip text {
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 500;
-  fill: var(--burgundy-deep);
+  fill: #fff6ea;
   stroke: none;
   paint-order: normal;
 }
@@ -10385,7 +10386,7 @@ li:hover > .fa-spot {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.24em;
-  fill: var(--burgundy);
+  fill: #f2c9d2;
 }
 .ab-sh-slip,
 .ab-sh-box {
@@ -10393,6 +10394,32 @@ li:hover > .fa-spot {
 }
 .ab-sh-stage:not([data-step="1"]) .ab-sh-slip {
   opacity: 0;
+}
+/* the list builds up one line at a time once the map is open */
+.ab-sh-stage[data-intro="1"] .ab-sh-slip text:nth-of-type(n + 2) {
+  opacity: 0;
+}
+.ab-sh-stage[data-step="1"]:not([data-intro="1"]) .ab-sh-slip text:nth-of-type(n + 2) {
+  animation: ab-sh-line 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.ab-sh-stage[data-step="1"]:not([data-intro="1"]) .ab-sh-slip text:nth-of-type(2) {
+  animation-delay: 0.5s;
+}
+.ab-sh-stage[data-step="1"]:not([data-intro="1"]) .ab-sh-slip text:nth-of-type(3) {
+  animation-delay: 1.2s;
+}
+.ab-sh-stage[data-step="1"]:not([data-intro="1"]) .ab-sh-slip text:nth-of-type(4) {
+  animation-delay: 1.9s;
+}
+@keyframes ab-sh-line {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .ab-sh-stage:is([data-step="3"], [data-step="4"]) .ab-sh-box {
   opacity: 0;
