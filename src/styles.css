@@ -7532,12 +7532,12 @@ li:hover > .fa-spot {
 .tw-print--1 {
   z-index: 2;
   transform: translate(205px, -175px) scale(0.56) rotate(5deg);
-  filter: brightness(0.82);
+  filter: brightness(0.94);
 }
 .tw-print--2 {
   z-index: 1;
   transform: translate(-195px, -185px) scale(0.56) rotate(-6deg);
-  filter: brightness(0.82);
+  filter: brightness(0.94);
 }
 .tw-print--1 figcaption,
 .tw-print--2 figcaption {

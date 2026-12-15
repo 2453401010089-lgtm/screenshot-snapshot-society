@@ -77,7 +77,7 @@ function ring(prints: HTMLElement[], turn: number) {
     const y = -105 + Math.cos(angle) * 145;
     print.style.transform = `translate(${x}px, ${y}px) scale(${0.56 + 0.48 * near}) rotate(${Math.sin(angle) * 6}deg)`;
     print.style.zIndex = String(Math.round(near * 100));
-    print.style.filter = `brightness(${0.82 + 0.18 * near})`;
+    print.style.filter = `brightness(${0.98 + 0.12 * near})`;
     const name = print.querySelector("figcaption");
     if (name) name.style.opacity = String(clamp((near - 0.8) * 5));
   });
