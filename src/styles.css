@@ -2104,30 +2104,64 @@
     color-mix(in oklab, var(--gh-wine-deep) 40%, transparent)
   );
 }
+.gh-five-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.gh-five-head .gh-title {
+  font-size: clamp(2.7rem, 4.6vw, 4.6rem);
+}
+.gh-five-head {
+  position: sticky;
+  top: 16svh;
+}
+.gh-five-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2.2rem;
+  max-width: 30rem;
+}
+.gh-five-tags li {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in oklab, var(--gh-ivory) 38%, transparent);
+  border-radius: 999px;
+  opacity: 0.85;
+}
 .gh-letters {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 3.5rem 1.5rem;
-  margin-top: clamp(4rem, 8vw, 7rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.2rem clamp(1rem, 2.4vw, 2.2rem);
+  padding-bottom: 6rem;
+}
+.gh-letters li:nth-child(even) {
+  position: relative;
+  top: 6rem;
+}
+.gh-letters li:nth-child(4n + 2) {
+  margin-left: -1.2rem;
+}
+.gh-letters li:nth-child(4n + 3) {
+  margin-right: -1.2rem;
 }
 .gh-letters li[data-kind="postcard"] {
-  grid-column: 1 / 6;
-  --ar: 3 / 2;
+  --ar: 4 / 3;
 }
 .gh-letters li[data-kind="envelope"] {
-  grid-column: 8 / 11;
-  margin-top: 5rem;
-  --ar: 4 / 5;
+  --ar: 5 / 4;
 }
-.gh-letters li[data-kind="sheet"] {
-  grid-column: 2 / 5;
-  margin-top: -1.5rem;
+.gh-letters li[data-kind="sheet"],
+.gh-letters li[data-kind="kraft"],
+.gh-letters li[data-kind="parchment"] {
   --ar: 4 / 5;
 }
 .gh-letters li[data-kind="note"] {
-  grid-column: 6 / 11;
-  margin-top: 2.5rem;
-  --ar: 3 / 2;
+  --ar: 1 / 1;
 }
 .gh-mail {
   display: block;
@@ -2187,7 +2221,7 @@
   max-width: 12em;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
   line-height: 1.15;
 }
 .gh-mail-open {
@@ -2209,8 +2243,8 @@
 }
 .gh-mail-body {
   font-family: "Dancing Script", cursive;
-  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
-  line-height: 1.42;
+  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+  line-height: 1.4;
 }
 .gh-mail-sign {
   margin-top: 1rem;
@@ -2291,6 +2325,48 @@ li[data-kind="sheet"] .gh-mail-stamp {
   border: 0;
   width: auto;
   height: auto;
+}
+li[data-kind="kraft"] .gh-mail-front,
+li[data-kind="kraft"] .gh-mail-back {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      oklch(0.5 0.05 60 / 0.05) 0 2px,
+      transparent 2px 7px
+    ),
+    oklch(0.74 0.07 68);
+}
+li[data-kind="kraft"] .gh-mail-front::before {
+  content: "";
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: oklch(0.42 0.06 55 / 0.55);
+}
+li[data-kind="kraft"] .gh-mail-stamp {
+  border-color: var(--gh-wine-deep);
+  color: var(--gh-wine-deep);
+}
+li[data-kind="parchment"] .gh-mail-front,
+li[data-kind="parchment"] .gh-mail-back {
+  border-radius: 0.6rem 2rem 0.5rem 1.6rem;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, oklch(0.6 0.09 70 / 0.3)),
+    oklch(0.9 0.05 85);
+}
+li[data-kind="parchment"] .gh-mail-stamp {
+  border: 0;
+  border-radius: 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  color: var(--gh-ivory);
+  background: var(--gh-wine);
+  box-shadow: 0 5px 10px -4px oklch(0.1 0.02 30 / 0.6);
+}
+li[data-kind="parchment"] .gh-mail-stamp svg {
+  width: 1.3rem;
 }
 li[data-kind="note"] .gh-mail-front {
   background:
@@ -2667,21 +2743,32 @@ li[data-kind="note"] .gh-mail-stamp {
   .gh-five {
     padding: 26svh 0 30svh;
   }
+  .gh-five-layout {
+    display: block;
+  }
+  .gh-five-head {
+    position: static;
+  }
+  .gh-five-tags {
+    display: none;
+  }
   .gh-letters {
     display: flex;
     flex-direction: column;
     gap: 2.2rem;
+    margin-top: 3rem;
+    padding-bottom: 0;
   }
   .gh-letters li {
-    width: 88%;
-    margin-top: 0 !important;
-    --ar: 4 / 3 !important;
+    width: 84%;
+    top: 0 !important;
+    margin: 0 !important;
   }
   .gh-letters li:nth-child(even) {
     align-self: flex-end;
   }
   .gh-mail-body {
-    font-size: 1.22rem;
+    font-size: 1.18rem;
   }
   .gh-six {
     min-height: 112svh;
