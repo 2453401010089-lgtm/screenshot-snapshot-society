@@ -8132,26 +8132,27 @@ li:hover > .fa-spot {
 .tt[data-step="3"] .tt-hand span:nth-child(4) {
   transition-delay: 4.6s;
 }
+.tt-back > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px rgb(40 8 20 / 0.35));
+}
 .tt-paper {
   position: absolute;
-  top: 6.5%;
-  left: 8.4%;
-  width: 82.9%;
-  height: 90.8%;
+  top: 33%;
+  left: 24%;
+  width: 46%;
   display: grid;
-  place-content: center;
   justify-items: center;
-  gap: 4cqw;
-  border-radius: 3px;
-  background: radial-gradient(120% 90% at 30% 20%, #fffaf0, #f1e2cd);
-  box-shadow: 0 1px 3px rgb(40 8 20 / 0.4);
+  gap: 2.6cqw;
   color: #5a1426;
 }
 .tt-qr {
   display: block;
-  width: 38cqw;
-  height: 38cqw;
-  padding: 3cqw;
+  width: 29cqw;
+  height: 29cqw;
+  padding: 2.4cqw;
   border: 1px solid rgb(90 20 38 / 0.25);
   background: #fffdf8;
   transition:
@@ -8168,19 +8169,8 @@ li:hover > .fa-spot {
   scale: 1.06;
 }
 .tt-scan {
-  font-size: 4cqw;
-  letter-spacing: 0.3em;
-}
-.tt-kinds {
-  display: flex;
-  gap: 2cqw;
-  font-size: 3.6cqw;
-}
-.tt-kinds i {
-  padding: 0.3em 0.9em;
-  border: 1px solid rgb(90 20 38 / 0.35);
-  border-radius: 99px;
-  font-style: normal;
+  font-size: 3.4cqw;
+  letter-spacing: 0.28em;
 }
 
 /* decorative flowers: each one turns with the world but keeps facing the camera */

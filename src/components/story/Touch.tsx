@@ -123,16 +123,12 @@ export function Touch() {
                 </p>
               </div>
               <div className="tt-face tt-back">
+                <img src={card} alt="" />
                 <div className="tt-paper">
                   <span className="tt-qr">
                     <QrMotif />
                   </span>
                   <span className="tt-scan">QR MEMORY</span>
-                  <span className="tt-kinds">
-                    <i>ảnh</i>
-                    <i>âm thanh</i>
-                    <i>liên kết</i>
-                  </span>
                 </div>
               </div>
             </div>
