@@ -8961,11 +8961,28 @@ li:hover > .fa-spot {
   transform: scale(calc(1 + var(--p) * 0.2));
   will-change: transform;
 }
-.ab-o-photo img {
+.ab-o-photo img,
+.ab-o-gl {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 30%;
+}
+.ab-o-gl {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.ab-o-gl[data-live] {
+  opacity: 1;
+}
+.ab-o-drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .ab-o-sun {
   position: absolute;
@@ -9000,10 +9017,10 @@ li:hover > .fa-spot {
   z-index: -1;
   inset: -3rem -4rem -3rem -4rem;
   background: radial-gradient(
-    ellipse 62% 58% at 50% 48%,
-    rgb(250 241 234 / 0.82),
-    rgb(250 241 234 / 0.5) 55%,
-    transparent 80%
+    ellipse 70% 64% at 50% 52%,
+    rgb(250 241 234 / 0.88),
+    rgb(250 241 234 / 0.78) 48%,
+    transparent 76%
   );
   filter: blur(6px);
 }
@@ -9143,7 +9160,8 @@ li:hover > .fa-spot {
   .ab-o-photo {
     transform-origin: 66% 6%;
   }
-  .ab-o-photo img {
+  .ab-o-photo img,
+  .ab-o-gl {
     object-position: 62% 70%;
   }
   .ab-o-copy {
