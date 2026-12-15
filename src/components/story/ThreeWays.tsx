@@ -65,6 +65,24 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const MOVES = [0.08, 0.3, 0.52, 0.76];
 const TRAVEL = 0.09;
 
+/**
+ * The three gifts of a gathering ride one slow ring. turn 0, 1, 2 brings each forward
+ * in order; along the ring they pass at the sides and never cut through each other.
+ */
+function ring(prints: HTMLElement[], turn: number) {
+  prints.forEach((print, i) => {
+    const angle = ((i - turn) * Math.PI * 2) / 3;
+    const near = (Math.cos(angle) + 0.5) / 1.5; // 1 in front, 0 at the back
+    const x = Math.sin(angle) * 231;
+    const y = -105 + Math.cos(angle) * 145;
+    print.style.transform = `translate(${x}px, ${y}px) scale(${0.56 + 0.48 * near}) rotate(${Math.sin(angle) * 6}deg)`;
+    print.style.zIndex = String(Math.round(near * 100));
+    print.style.filter = `brightness(${0.82 + 0.18 * near})`;
+    const name = print.querySelector("figcaption");
+    if (name) name.style.opacity = String(clamp((near - 0.8) * 5));
+  });
+}
+
 /** Words arrive one after another; CSS does the timing once the block is switched on. */
 function Words({ text, from = 0 }: { text: string; from?: number }) {
   return (
@@ -93,6 +111,8 @@ export function ThreeWays() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stacks = Array.from(stage.querySelectorAll<HTMLElement>(".tw-stack"));
     const texts = Array.from(stage.querySelectorAll<HTMLElement>(".tw-text"));
+    const prints = stacks.map((el) => Array.from(el.querySelectorAll<HTMLElement>(".tw-print")));
+    const waited = stacks.map(() => 0); // seconds each gathering has had the stage
 
     const images = Object.values(BITS).map((src) => {
       const image = new Image();
@@ -305,7 +325,13 @@ export function ThreeWays() {
         const float = Math.sin(t * 0.8 + i * 2) * 4;
         el.style.opacity = String(alpha);
         el.style.transform = `translate3d(${mix(a.x, b.x, u)}px, ${mix(a.y, b.y, u) + float}px, 0) scale(${mix(a.s, b.s, u)}) rotate(${mix(a.r, b.r, u)}deg) translate(-50%, -50%)`;
-        el.toggleAttribute("data-live", Math.abs(at - (i + 1)) < 0.2);
+        const live = Math.abs(at - (i + 1)) < 0.2;
+        el.toggleAttribute("data-live", live);
+        // the first gift stands a while, then the ring turns twice, unhurried
+        if (live && open > 0.85) waited[i]! += dt;
+        else if (alpha === 0) waited[i] = 0;
+        const seen = waited[i]!;
+        ring(prints[i]!, smooth(clamp((seen - 2.4) / 1.8)) + smooth(clamp((seen - 6.4) / 1.8)));
       });
       const now = Math.round(at);
       const settled = Math.abs(at - now) < 0.3;
