@@ -22,6 +22,8 @@ export interface ShowroomOptions {
   products: ProductSpec[];
   hdr: string;
   petal: string;
+  /** cut-out dressing for the hall (plants, vases, frames, arch), keyed by file name */
+  decor: Record<string, string>;
   low: boolean;
   reduce: boolean;
   /** scroll position of the tour, 0 → 1 */
@@ -394,7 +396,7 @@ export async function createShowroom(o: ShowroomOptions): Promise<Showroom> {
     const yaw = Math.atan2(-side * n.x, -side * n.z);
     return { wp, yaw };
   };
-  for (let d = 7; d < L - 3; d += 5) {
+  for (const d of STATION_DIST.flatMap((sd) => [sd - 3, sd + 3])) {
     for (const side of [1, -1]) {
       const { wp, yaw } = wallAt(d, side);
       const pil = new THREE.Mesh(new THREE.BoxGeometry(0.6, HALL_H, 0.34), trimMat);
@@ -597,6 +599,302 @@ export async function createShowroom(o: ShowroomOptions): Promise<Showroom> {
     });
   };
   placeAll();
+
+  // ---- dressing the hall: runner, curtains, pendant lights, benches, plants, vases, framed art ----
+  const dImgs: Record<string, HTMLImageElement> = {};
+  await Promise.all(
+    Object.entries(o.decor).map(async ([k, u]) => {
+      try {
+        dImgs[k] = await loadImg(u);
+      } catch {
+        /* a missing piece of decor is never worth losing the room for */
+      }
+    }),
+  );
+  const pointAt = (d: number, side: number, lat: number) => {
+    const t = tan(d);
+    return at(d)
+      .clone()
+      .addScaledVector(new THREE.Vector3(-t.z, 0, t.x), side * lat);
+  };
+  const decorMat = (k: string, tint = 0xeae2d6) => {
+    const tex = new THREE.Texture(dImgs[k]!);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return new THREE.MeshBasicMaterial({
+      map: tex,
+      color: tint,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    });
+  };
+  const softShadow = new THREE.MeshBasicMaterial({
+    map: shadowTex,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+  });
+
+  // a runner of rug down the middle of the hall, so the eye is led along it
+  const rugTex = canvasTex(512, 256, (g) => {
+    g.fillStyle = "#ecd5c6";
+    g.fillRect(0, 0, 512, 256);
+    g.fillStyle = "#d3a094";
+    g.fillRect(0, 0, 512, 22);
+    g.fillRect(0, 234, 512, 22);
+    g.strokeStyle = "#fbf0e2";
+    g.lineWidth = 3;
+    g.strokeRect(-4, 34, 520, 188);
+    g.lineWidth = 1.5;
+    g.strokeRect(-4, 44, 520, 168);
+    g.strokeStyle = "rgba(190,130,120,0.8)";
+    for (let i = 5; i > 0; i--) {
+      const r = 14 + i * 20;
+      g.beginPath();
+      g.moveTo(256, 128 - r * 0.9);
+      g.lineTo(256 + r * 1.1, 128);
+      g.lineTo(256, 128 + r * 0.9);
+      g.lineTo(256 - r * 1.1, 128);
+      g.closePath();
+      g.lineWidth = i % 2 ? 2.5 : 1.2;
+      g.stroke();
+    }
+    g.fillStyle = "#d3a094";
+    for (const x of [0, 512]) {
+      g.beginPath();
+      g.arc(x, 128, 30, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "rgba(255,255,255,0.35)";
+    for (let i = 0; i < 40; i++) g.fillRect(((i * 97) % 512) | 0, ((i * 53) % 256) | 0, 2, 2);
+  });
+  rugTex.wrapS = THREE.RepeatWrapping;
+  const rug = new THREE.Mesh(
+    ribbon(path, L, STEPS, -1.35, 0.012, 1.35, 0.012, 2.7),
+    new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1, envMapIntensity: 0.4 }),
+  );
+  hall.add(rug);
+
+  // stone benches against the walls
+  for (const [d, side] of [
+    [14.5, 1],
+    [24.5, -1],
+    [34.5, 1],
+    [44.5, -1],
+  ] as const) {
+    const c = pointAt(d, side, HALL_W - 0.75);
+    const t = tan(d);
+    const bench = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 0.5), stoneMat);
+    base.position.y = 0.2;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.09, 0.62), stoneTop);
+    seat.position.y = 0.445;
+    bench.add(base, seat);
+    bench.position.set(c.x, 0, c.z);
+    bench.rotation.y = Math.atan2(-t.z, t.x);
+    scene.add(bench);
+  }
+
+  // plants and flowers in vases, standing on the floor or on a slim stone pedestal
+  const stands: THREE.Mesh[] = [];
+  const addStand = (k: string, d: number, side: number, lat: number, h: number, ped = 0) => {
+    const im = dImgs[k];
+    if (!im) return;
+    const w = h * (im.width / im.height);
+    const base = pointAt(d, side, lat);
+    const mesh = new THREE.Mesh(geo, decorMat(k));
+    mesh.scale.set(w, h, 1);
+    mesh.position.set(base.x, ped + h / 2 - 0.02, base.z);
+    mesh.renderOrder = 1;
+    scene.add(mesh);
+    stands.push(mesh);
+    const sh = new THREE.Mesh(geo, softShadow);
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.set(base.x, 0.007, base.z);
+    const sw = Math.min(w, ped ? 0.9 : 1.5) * 1.5;
+    sh.scale.set(sw, sw, 1);
+    scene.add(sh);
+    if (ped) {
+      const pr = 0.3;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.15, ped, 40), stoneMat);
+      col.position.set(base.x, ped / 2, base.z);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(pr + 0.05, pr + 0.05, 0.04, 40),
+        stoneTop,
+      );
+      top.position.set(base.x, ped + 0.0, base.z);
+      scene.add(col, top);
+    }
+  };
+  const E = L; // the far end of the hall
+  const standList: [string, number, number, number, number, number?][] = [
+    ["plant-monstera", 6, 1, 4.0, 1.9],
+    ["plant-bamboo", 7.5, -1, 4.1, 2.6],
+    ["vase-pampas", 10.5, 1, 4.1, 1.5],
+    ["vase-chrys", 10, -1, 4.2, 1.35, 0.8],
+    ["plant-bird", 16.5, 1, 4.1, 2.7],
+    ["vase-peony", 17, -1, 4.2, 1.5, 0.8],
+    ["pots", 19.5, -1, 4.2, 0.95],
+    ["plant-fan", 27, -1, 4.1, 1.9],
+    ["vase-rose", 27, 1, 4.2, 1.6, 0.8],
+    ["pots", 29.5, 1, 4.2, 0.9],
+    ["plant-monstera", 37, -1, 4.0, 1.8],
+    ["vase-tulip", 37, 1, 4.2, 1.35, 0.8],
+    ["vase-ranun", 47, -1, 4.2, 1.35, 0.8],
+    ["vase-camellia", 47.5, 1, 4.1, 1.5, 0.8],
+    ["plant-bamboo", E - 18, 1, 4.1, 2.6],
+    ["plant-bird", E - 17.5, -1, 4.2, 2.8],
+    ["vase-pampas", E - 14, 1, 4.1, 1.5],
+    ["vase-chrys", E - 14, -1, 4.2, 1.35, 0.8],
+    ["plant-monstera", E - 10, -1, 4.0, 1.9],
+    ["vase-peony", E - 10, 1, 4.2, 1.5, 0.8],
+    ["pots", E - 7, 1, 4.2, 0.95],
+    ["plant-fan", E - 7, -1, 4.1, 1.9],
+  ];
+  standList.forEach(([k, d, side, lat, h, ped]) => addStand(k, d, side, lat, h, ped ?? 0));
+
+  // framed paintings on the walls, each with a brass picture light
+  const addFrame = (k: string, d: number, side: number, h: number, y = 2.5) => {
+    const im = dImgs[k];
+    if (!im) return;
+    const w = h * (im.width / im.height);
+    const { wp, yaw } = wallAt(d, side);
+    const inward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const place = (m: THREE.Object3D, off: number, yy: number) => {
+      m.position.set(wp.x + inward.x * off, yy, wp.z + inward.z * off);
+      m.rotation.y = yaw;
+      scene.add(m);
+    };
+    const sh = new THREE.Mesh(geo, softShadow);
+    sh.scale.set(w * 1.35, h * 1.3, 1);
+    place(sh, 0.03, y - 0.08);
+    const art = new THREE.Mesh(geo, decorMat(k, 0xe0d7ca));
+    art.scale.set(w, h, 1);
+    art.renderOrder = 1;
+    place(art, 0.06, y);
+    const lamp = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.min(0.7, w * 0.5), 0.05, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0xc9a45c, metalness: 0.85, roughness: 0.3 }),
+    );
+    place(lamp, 0.14, y + h / 2 + 0.16);
+    const glow = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({
+        map: haloTex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0.4,
+        toneMapped: false,
+        fog: false,
+      }),
+    );
+    glow.scale.set(w * 1.7, h * 1.2, 1);
+    glow.renderOrder = 1;
+    place(glow, 0.08, y + h * 0.1);
+  };
+  addFrame("frame-carved", 12, 1, 2.2, 2.55);
+  addFrame("frame-oval", 22, -1, 1.5);
+  addFrame("frame-rect", 32, 1, 2.0);
+  addFrame("frame-small", 42, -1, 1.7);
+  addFrame("frame-carved", 52, 1, 2.2, 2.55);
+  addFrame("frame-rect", E - 21, -1, 1.8);
+  addFrame("frame-oval", E - 21, 1, 1.4);
+
+  // the floral arch that frames the door of light at the end
+  if (dImgs["arch"]) {
+    const im = dImgs["arch"]!;
+    const ah = 4.3;
+    const aw = ah * (im.width / im.height);
+    const am = new THREE.Mesh(geo, decorMat("arch", 0xf2ebe0));
+    am.scale.set(aw, ah, 1);
+    am.position.set(endP.x - endT.x * 1.0, ah / 2, endP.z - endT.z * 1.0);
+    am.rotation.y = endYaw;
+    am.renderOrder = 1;
+    scene.add(am);
+    const ash = new THREE.Mesh(geo, softShadow);
+    ash.rotation.x = -Math.PI / 2;
+    ash.position.set(am.position.x, 0.007, am.position.z);
+    ash.scale.set(aw * 0.95, 1.6, 1);
+    scene.add(ash);
+  }
+
+  // voile curtains either side of every arch, drifting a little
+  const curtainTex = canvasTex(256, 64, (g) => {
+    g.fillStyle = "#f6ecdd";
+    g.fillRect(0, 0, 256, 64);
+    for (let i = 0; i < 16; i++) {
+      const gr = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0);
+      gr.addColorStop(0, "rgba(255,255,255,0.0)");
+      gr.addColorStop(0.5, `rgba(205,180,150,${0.18 + (i % 3) * 0.05})`);
+      gr.addColorStop(1, "rgba(255,255,255,0.0)");
+      g.fillStyle = gr;
+      g.fillRect(i * 16, 0, 16, 64);
+    }
+  });
+  const curtainMat = new THREE.MeshBasicMaterial({
+    map: curtainTex,
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+    color: 0xf1e4d2,
+  });
+  const CW = 0.95;
+  const CH = 4.7;
+  const curtains: { geo: THREE.PlaneGeometry; orig: Float32Array; ph: number }[] = [];
+  STATION_DIST.forEach((d, j) => {
+    for (const k of [-1, 1]) {
+      const { wp, yaw } = wallAt(d + k * 2.35, sideOf(j));
+      const inward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const cg = new THREE.PlaneGeometry(CW, CH, 10, 12);
+      const orig = new Float32Array(cg.attributes["position"]!.array);
+      const m = new THREE.Mesh(cg, curtainMat);
+      m.position.set(wp.x + inward.x * 0.32, CH / 2 + 0.05, wp.z + inward.z * 0.32);
+      m.rotation.y = yaw;
+      m.renderOrder = 1;
+      scene.add(m);
+      curtains.push({ geo: cg, orig, ph: j * 1.7 + k });
+    }
+  });
+
+  // pendant lamps hung from the ceiling in loose clusters
+  const pendants: { g: THREE.Group; ph: number }[] = [];
+  const glowSprite = new THREE.SpriteMaterial({
+    map: haloTex,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0.55,
+    fog: false,
+  });
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3dc, toneMapped: false, fog: false });
+  const cordMat = new THREE.MeshBasicMaterial({ color: 0xb69d7c });
+  [8, 17, 27, 37, 47, E - 20, E - 12].forEach((d, ci) => {
+    [
+      [-1.7, 3.9, 0.21],
+      [0.1, 3.25, 0.29],
+      [1.7, 4.2, 0.17],
+    ].forEach(([lat, y, r], k) => {
+      const c = pointAt(d + k * 0.7 - 0.7, 1, lat!);
+      const g = new THREE.Group();
+      g.position.set(c.x, HALL_H, c.z);
+      const len = HALL_H - y!;
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, len, 6), cordMat);
+      cord.position.y = -len / 2;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(r!, 28, 18), bulbMat);
+      bulb.position.y = -len;
+      const halo = new THREE.Sprite(glowSprite);
+      halo.scale.set(r! * 9, r! * 9, 1);
+      halo.position.y = -len;
+      g.add(cord, bulb, halo);
+      scene.add(g);
+      pendants.push({ g, ph: ci * 1.3 + k });
+    });
+  });
 
   // ---- dust in the light and a few petals falling ----
   const nDust = low ? 90 : 260;
@@ -876,6 +1174,24 @@ export async function createShowroom(o: ShowroomOptions): Promise<Showroom> {
       p.halo.position.z -= Math.cos(yaw) * 0.08;
       p.shadow.rotation.z = 0;
     });
+    stands.forEach((m) => {
+      m.rotation.y = Math.atan2(cx - m.position.x, cz - m.position.z);
+    });
+    for (const c of curtains) {
+      const pa2 = c.geo.attributes["position"] as THREE.BufferAttribute;
+      for (let i = 0; i < pa2.count; i++) {
+        const x = c.orig[i * 3]!;
+        const y = c.orig[i * 3 + 1]!;
+        const free = (CH / 2 - y) / CH; // 0 at the rod, 1 at the floor
+        const fold = Math.sin(x * 13 + c.ph) * 0.035 * (0.35 + free);
+        const drift = o.reduce
+          ? 0
+          : Math.sin(t * 0.7 + x * 4 + c.ph + y * 0.6) * 0.05 * free * free;
+        pa2.setZ(i, fold + drift);
+      }
+      pa2.needsUpdate = true;
+    }
+    if (!o.reduce) for (const p of pendants) p.g.rotation.z = Math.sin(t * 0.45 + p.ph) * 0.012;
     spots.forEach((sp, j) => {
       const w = 1 - smooth(Math.abs(s - (j + 1)) / 1.3);
       sp.intensity = 30 + 80 * w;

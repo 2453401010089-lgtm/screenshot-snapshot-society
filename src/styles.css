@@ -12544,12 +12544,20 @@ li:hover > .fa-spot {
 .sr-end {
   position: absolute;
   left: 50%;
-  bottom: 15cqh;
+  bottom: 14cqh;
   z-index: 6;
   translate: -50% 0;
   display: grid;
   justify-items: center;
   gap: 1.8cqh;
+  padding: 2.4cqh 3.2cqw;
+  border-radius: 1.6rem;
+  background: rgba(255, 248, 240, 0.74);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow:
+    0 18px 50px -18px rgba(63, 26, 38, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
   text-align: center;
   opacity: 0;
   visibility: hidden;

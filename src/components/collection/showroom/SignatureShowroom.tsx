@@ -12,6 +12,15 @@ const urls = (g: Record<string, unknown>) =>
   Object.entries(g)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, v]) => v as string);
+const DECOR: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("@/assets/collection/showroom/decor/*.webp", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+  ).map(([k, v]) => [k.split("/").pop()!.replace(".webp", ""), v as string]),
+);
 const BAGS = urls(
   import.meta.glob("@/assets/collection/showroom/bag*.webp", {
     eager: true,
@@ -142,6 +151,7 @@ export function SignatureShowroom({ fallback }: { fallback: ReactNode }) {
           products: SPECS,
           hdr,
           petal,
+          decor: DECOR,
           low,
           reduce,
           getScroll: readScroll,
