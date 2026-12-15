@@ -208,20 +208,20 @@ export function ThreeWays() {
       const narrow = w / h < 1;
       const tall = Math.min(h * 0.74, w * (narrow ? 0.68 : 0.46)); // height of a gift
       const unit = tall / 600;
-      if (k === 0) {
-        return {
-          x: w * (0.5 + (i - 1) * (narrow ? 0.33 : 0.27)),
-          y: h * (i === 1 ? 0.8 : 0.83),
-          s: unit * (narrow ? 0.36 : 0.46),
-          r: (i - 1) * 5,
-        };
-      }
-      if (k === 4) {
+      if (k === 0 || k === 4) {
+        // all three together: sized to fit whole in the room left under the words
+        const words = texts[k]!;
+        const from = words.offsetTop + words.offsetHeight;
+        // a gathering reaches 360 units above its centre and 385 below, 660 across
+        const s = Math.max(
+          0,
+          Math.min((h - from - 40) / 745, (w * (narrow ? 0.34 : 0.27)) / 660, unit * 0.62),
+        );
         return {
           x: w * (0.5 + (i - 1) * (narrow ? 0.32 : 0.3)),
-          y: h * (narrow ? 0.66 : 0.7),
-          s: Math.min(unit * 0.55, (w * (narrow ? 0.22 : 0.19)) / 480),
-          r: (i - 1) * 2,
+          y: (from + h) / 2 - 12 * s,
+          s,
+          r: (i - 1) * (k === 0 ? 3 : 2),
         };
       }
       const away = i - (k - 1);
