@@ -1284,7 +1284,6 @@
   letter-spacing: 0;
   color: var(--gh-wine);
 }
-.gh-four .gh-title em,
 .gh-five .gh-title em {
   color: var(--gh-gold);
 }
@@ -1867,8 +1866,7 @@
   overflow: hidden;
   box-shadow: var(--gh-shadow);
 }
-.gh-letter-photo img,
-.gh-give-figure img {
+.gh-letter-photo img {
   display: block;
   width: 100%;
   height: calc(100% + 96px);
@@ -2069,109 +2067,6 @@
   width: min(26vw, 340px);
   height: auto;
   pointer-events: none;
-}
-
-/* 04 — THE ART OF GIVING */
-.gh-four {
-  padding: 24svh 0 22svh;
-  color: var(--gh-ivory);
-}
-.gh-four-head {
-  width: fit-content;
-  margin-left: auto;
-  margin-right: clamp(0rem, 6vw, 6rem);
-}
-.gh-give {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 1.5rem;
-  align-items: center;
-  margin-top: clamp(7rem, 15vw, 13rem);
-}
-.gh-give-figure {
-  overflow: hidden;
-  box-shadow: var(--gh-shadow);
-}
-.gh-give-word {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(3rem, 10.5vw, 10rem);
-  line-height: 0.95;
-  white-space: nowrap;
-  color: color-mix(in oklab, var(--gh-ivory) 10%, transparent);
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--gh-ivory) 88%, transparent);
-}
-.gh-give-text {
-  display: flex;
-  gap: 1rem;
-  max-width: 22rem;
-  font-size: 0.98rem;
-  line-height: 1.9;
-}
-.gh-give-text span {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: 1.3rem;
-  line-height: 1.35;
-  color: var(--gh-gold);
-}
-.gh-give[data-v="1"] .gh-give-figure {
-  grid-area: 1 / 8 / 3 / 13;
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px 0 0;
-}
-.gh-give[data-v="1"] .gh-give-word {
-  grid-area: 1 / 1 / 2 / 10;
-  align-self: end;
-}
-.gh-give[data-v="1"] .gh-give-text {
-  grid-area: 2 / 2 / 3 / 7;
-  align-self: start;
-  margin-top: 1.5rem;
-}
-.gh-give[data-v="2"] .gh-give-figure {
-  grid-area: 1 / 1 / 3 / 6;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.gh-give[data-v="2"] .gh-give-word {
-  grid-area: 1 / 4 / 2 / 13;
-  align-self: end;
-  text-align: right;
-}
-.gh-give[data-v="2"] .gh-give-text {
-  grid-area: 2 / 8 / 3 / 12;
-  align-self: start;
-  margin-top: 1.5rem;
-}
-.gh-give[data-v="3"] .gh-give-figure {
-  grid-area: 2 / 4 / 3 / 13;
-  aspect-ratio: 16 / 9;
-}
-.gh-give[data-v="3"] .gh-give-word {
-  grid-area: 1 / 1 / 2 / 11;
-  margin-bottom: -0.36em;
-}
-.gh-give[data-v="3"] .gh-give-text {
-  grid-area: 2 / 1 / 3 / 4;
-  align-self: end;
-}
-.gh-give[data-v="4"] .gh-give-figure {
-  grid-area: 1 / 2 / 3 / 7;
-  aspect-ratio: 4 / 5;
-  rotate: -2deg;
-}
-.gh-give[data-v="4"] .gh-give-word {
-  grid-area: 1 / 6 / 2 / 13;
-  align-self: end;
-}
-.gh-give[data-v="4"] .gh-give-text {
-  grid-area: 2 / 8 / 3 / 12;
-  align-self: start;
-  margin-top: 1.5rem;
 }
 
 /* 05 — LETTERS FROM THE GARDEN: a writing desk that dissolves in and out of the garden */
@@ -2460,103 +2355,6 @@ li[data-kind="note"] .gh-mail-stamp {
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.8rem;
-}
-
-/* Chapter progress */
-.gh-progress {
-  position: fixed;
-  top: 50%;
-  right: 1.25rem;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  translate: 0 -50%;
-  color: var(--gh-ivory);
-  transition:
-    color 0.9s ease,
-    opacity 0.6s ease;
-}
-.gh-progress[data-tone="dark"] {
-  color: var(--gh-ink);
-}
-.gh-progress[data-hidden="true"] {
-  opacity: 0;
-  pointer-events: none;
-}
-.gh-progress button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  height: 2rem;
-  font-size: 0.6rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  color: inherit;
-  cursor: pointer;
-}
-.gh-progress-no {
-  opacity: 0.55;
-  transition: opacity 0.5s ease;
-}
-.gh-progress-mark {
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-}
-.gh-progress-mark svg {
-  width: 0.36rem;
-  height: 0.36rem;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.5;
-  transition:
-    width 0.6s var(--ease-bloom),
-    height 0.6s var(--ease-bloom),
-    opacity 0.6s ease,
-    rotate 0.9s var(--ease-bloom),
-    background 0.4s ease;
-}
-.gh-progress-mark svg path,
-.gh-progress-mark svg circle {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.gh-progress button[aria-current="step"] .gh-progress-no,
-.gh-progress button:hover .gh-progress-no {
-  opacity: 1;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  rotate: 72deg;
-  opacity: 1;
-  background: transparent;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg path {
-  opacity: 0.92;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg circle {
-  opacity: 1;
-}
-.gh-progress-name {
-  padding: 0.4rem 0.7rem;
-  white-space: nowrap;
-  color: var(--gh-ivory);
-  background: var(--gh-wine-deep);
-  opacity: 0;
-  translate: 8px 0;
-  pointer-events: none;
-  transition:
-    opacity 0.4s ease,
-    translate 0.5s var(--ease-bloom);
-}
-.gh-progress button:hover .gh-progress-name,
-.gh-progress button:focus-visible .gh-progress-name {
-  opacity: 1;
-  translate: 0 0;
 }
 
 /* BLOOM MATCHER */
@@ -2866,43 +2664,6 @@ li[data-kind="note"] .gh-mail-stamp {
     width: 40vw;
     bottom: -12svh;
   }
-  .gh-four {
-    padding: 18svh 0 16svh;
-  }
-  .gh-four-head {
-    margin-inline: 0;
-  }
-  .gh-give {
-    display: block;
-    margin-top: 6rem;
-  }
-  .gh-give .gh-give-figure {
-    width: 76%;
-  }
-  .gh-give[data-v="1"] .gh-give-figure,
-  .gh-give[data-v="3"] .gh-give-figure {
-    margin-left: auto;
-  }
-  .gh-give[data-v="3"] .gh-give-figure {
-    width: 92%;
-    aspect-ratio: 5 / 4;
-  }
-  .gh-give .gh-give-word {
-    margin: -0.55em 0 0;
-    font-size: 14vw;
-    text-align: left;
-  }
-  .gh-give[data-v="2"] .gh-give-word,
-  .gh-give[data-v="4"] .gh-give-word {
-    text-align: right;
-  }
-  .gh-give .gh-give-text {
-    margin-top: 1.2rem;
-  }
-  .gh-give[data-v="2"] .gh-give-text,
-  .gh-give[data-v="4"] .gh-give-text {
-    margin-left: auto;
-  }
   .gh-five {
     padding: 26svh 0 30svh;
   }
@@ -2935,17 +2696,6 @@ li[data-kind="note"] .gh-mail-stamp {
   .gh-six-bloom,
   .gh-six-end {
     margin-left: 0;
-  }
-  .gh-progress {
-    right: 0.1rem;
-  }
-  .gh-progress button {
-    width: 1.5rem;
-    height: 1.75rem;
-  }
-  .gh-progress-no,
-  .gh-progress-name {
-    display: none;
   }
   .gh-matcher {
     right: 16px;

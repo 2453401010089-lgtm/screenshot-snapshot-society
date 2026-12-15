@@ -41,8 +41,8 @@ export function LettersChapter() {
 
   return (
     <section
-      id={CHAPTERS[4].id}
-      data-chapter="5"
+      id={CHAPTERS[3].id}
+      data-chapter="4"
       data-par
       className="gh-ch gh-five"
       aria-labelledby="gh-five-title"
@@ -52,7 +52,7 @@ export function LettersChapter() {
       </div>
       <div className="gh-wrap">
         <header className="gh-five-head">
-          <ChapterLabel index={4} />
+          <ChapterLabel index={3} />
           <h2 id="gh-five-title" className="gh-title" data-reveal="lines">
             <span className="gh-line">
               <span>LETTERS FROM</span>
