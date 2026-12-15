@@ -320,6 +320,11 @@ export function RectRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
         last = -1;
         then = 0;
         raf = requestAnimationFrame(tick);
+      } else if (before) {
+        // The loop stops here, perhaps in the middle of the drift (a fast scroll or a jump).
+        // Leave the green room exactly where it belongs: untouched if we are still ahead of this
+        // room, fully aside if we have walked past it.
+        before.style.translate = section.getBoundingClientRect().top > 0 ? "" : "-24% 0";
       }
     });
     layout();
