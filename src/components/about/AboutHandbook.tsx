@@ -2,11 +2,11 @@ import { Brush, Droplets, Feather, SunMedium, Thermometer, Wind } from "lucide-r
 import { useEffect, useRef, type ReactNode } from "react";
 
 import care from "@/assets/about/about-care.webp.asset.json";
-import cover from "@/assets/about/about-cover.webp.asset.json";
 import message from "@/assets/about/about-message.webp.asset.json";
 import packing from "@/assets/about/about-packing.webp.asset.json";
 import plate from "@/assets/about/about-plate.webp.asset.json";
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
+import { AboutOpening } from "@/components/about/AboutOpening";
 import making from "@/assets/story/story-making.webp.asset.json";
 import {
   MESSAGE_FONTS,
@@ -40,8 +40,14 @@ const CONTENTS = [
 const QR_STEPS = [
   { t: "Tìm mã QR", d: "Mã QR được đính kèm trên sản phẩm, in trên một thẻ nhỏ." },
   { t: "Mở camera", d: "Mở camera điện thoại hoặc một ứng dụng quét mã QR bất kỳ." },
-  { t: "Quét và nhấn liên kết", d: "Đưa mã vào giữa khung hình, rồi nhấn vào đường liên kết hiển thị." },
-  { t: "Xem lại kỷ niệm", d: "Nội dung kỷ niệm mà người tặng đã gửi trước đó sẽ mở ra trên điện thoại." },
+  {
+    t: "Quét và nhấn liên kết",
+    d: "Đưa mã vào giữa khung hình, rồi nhấn vào đường liên kết hiển thị.",
+  },
+  {
+    t: "Xem lại kỷ niệm",
+    d: "Nội dung kỷ niệm mà người tặng đã gửi trước đó sẽ mở ra trên điện thoại.",
+  },
 ];
 
 const QR_HELP = [
@@ -60,17 +66,46 @@ const QR_HELP = [
 ];
 
 const KEEP = [
-  { icon: SunMedium, t: "Tránh nắng trực tiếp", d: "Không đặt hoa dưới ánh nắng trực tiếp.", side: "l" },
-  { icon: Thermometer, t: "Tránh nhiệt độ cao", d: "Không để hoa trong môi trường có nhiệt độ cao.", side: "l" },
-  { icon: Droplets, t: "Không tiếp xúc với nước", d: "Không để hoa tiếp xúc trực tiếp với nước.", side: "r" },
-  { icon: Wind, t: "Khô ráo, thoáng mát", d: "Bảo quản sản phẩm ở nơi khô ráo, thoáng mát.", side: "r" },
+  {
+    icon: SunMedium,
+    t: "Tránh nắng trực tiếp",
+    d: "Không đặt hoa dưới ánh nắng trực tiếp.",
+    side: "l",
+  },
+  {
+    icon: Thermometer,
+    t: "Tránh nhiệt độ cao",
+    d: "Không để hoa trong môi trường có nhiệt độ cao.",
+    side: "l",
+  },
+  {
+    icon: Droplets,
+    t: "Không tiếp xúc với nước",
+    d: "Không để hoa tiếp xúc trực tiếp với nước.",
+    side: "r",
+  },
+  {
+    icon: Wind,
+    t: "Khô ráo, thoáng mát",
+    d: "Bảo quản sản phẩm ở nơi khô ráo, thoáng mát.",
+    side: "r",
+  },
 ] as const;
 
 const JOURNEY = [
   { t: "Chuẩn bị đơn hàng", d: "Cửa hàng xác nhận mẫu, lời nhắn và thời gian giao bạn đã chọn." },
-  { t: "Đóng gói", d: "Sản phẩm được đặt trong đúng bao bì mica của mẫu và kiểm tra lại trước khi rời tiệm." },
-  { t: "Vận chuyển", d: "Món quà được mang đi từ cửa hàng tại Tân Định, giữ thẳng đứng suốt quãng đường." },
-  { t: "Giao đến người nhận", d: "Trao tận tay tại địa chỉ nhận trong khung giờ đã được xác nhận." },
+  {
+    t: "Đóng gói",
+    d: "Sản phẩm được đặt trong đúng bao bì mica của mẫu và kiểm tra lại trước khi rời tiệm.",
+  },
+  {
+    t: "Vận chuyển",
+    d: "Món quà được mang đi từ cửa hàng tại Tân Định, giữ thẳng đứng suốt quãng đường.",
+  },
+  {
+    t: "Giao đến người nhận",
+    d: "Trao tận tay tại địa chỉ nhận trong khung giờ đã được xác nhận.",
+  },
 ];
 
 const COVERED = [
@@ -84,7 +119,12 @@ const NOT_COVERED = [
   "Lời nhắn hoặc đường liên kết do khách hàng cung cấp sai.",
   "Khác biệt nhỏ về sắc độ màu giữa ảnh và sản phẩm thực tế.",
 ];
-const CLAIM_STEPS = ["Liên hệ cửa hàng", "Gửi ảnh và mã đơn hàng", "Cửa hàng kiểm tra", "Đổi mới hoặc khắc phục"];
+const CLAIM_STEPS = [
+  "Liên hệ cửa hàng",
+  "Gửi ảnh và mã đơn hàng",
+  "Cửa hàng kiểm tra",
+  "Đổi mới hoặc khắc phục",
+];
 
 function Mark({ no, children }: { no: string; children: ReactNode }) {
   return (
@@ -99,8 +139,10 @@ function Mark({ no, children }: { no: string; children: ReactNode }) {
 function QrMotif({ className }: { className?: string }) {
   const cells: ReactNode[] = [];
   const size = 13;
-  const finder = (x: number, y: number) => (x < 3 && y < 3) || (x > size - 4 && y < 3) || (x < 3 && y > size - 4);
-  const moat = (x: number, y: number) => (x < 4 && y < 4) || (x > size - 5 && y < 4) || (x < 4 && y > size - 5);
+  const finder = (x: number, y: number) =>
+    (x < 3 && y < 3) || (x > size - 4 && y < 3) || (x < 3 && y > size - 4);
+  const moat = (x: number, y: number) =>
+    (x < 4 && y < 4) || (x > size - 5 && y < 4) || (x < 4 && y > size - 5);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const on = finder(x, y) || (!moat(x, y) && (x * 7 + y * 13 + x * y) % 3 === 0);
@@ -108,14 +150,29 @@ function QrMotif({ className }: { className?: string }) {
     }
   }
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className={className} shapeRendering="crispEdges">
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      aria-hidden="true"
+      className={className}
+      shapeRendering="crispEdges"
+    >
       {cells}
     </svg>
   );
 }
 
 /** Circular stamp with running text. */
-function Seal({ id, text, center, className = "" }: { id: string; text: string; center: string; className?: string }) {
+function Seal({
+  id,
+  text,
+  center,
+  className = "",
+}: {
+  id: string;
+  text: string;
+  center: string;
+  className?: string;
+}) {
   return (
     <svg viewBox="0 0 200 200" className={`ab-seal ${className}`} aria-hidden="true">
       <defs>
@@ -167,54 +224,9 @@ export function AboutHandbook() {
 
   return (
     <div className="ab" ref={root}>
-      {/* 01 — The brand identity cover */}
-      <section id="ab-brand" className="ab-cover" aria-labelledby="ab-title">
-        <div className="ab-cover-panel" aria-hidden="true" />
-        <img className="ab-cover-plate" src={plate.url} alt="" width={1000} height={1333} decoding="async" />
-        <div className="ab-cover-grid">
-          <p className="ab-cover-tag">
-            <span>BRAND HANDBOOK</span>
-            <span>SCENTED WAX FLOWERS</span>
-          </p>
-          <h1 id="ab-title" className="ab-title">
-            <span className="ab-title-about">ABOUT</span>
-            <span>MADE</span>
-            <span className="ab-title-to">TO</span>
-            <span>BLOOM</span>
-          </h1>
-          <figure className="ab-cover-photo" data-ab>
-            <img
-              src={cover.url}
-              alt="Những bông hoa sáp màu hồng phấn, burgundy và ngà trên nền giấy"
-              width={1000}
-              height={1333}
-              fetchPriority="high"
-              decoding="async"
-            />
-            <figcaption>
-              <span>Fig. 01</span> hoa sáp có hương thơm
-            </figcaption>
-            <Seal id="ab-seal-cover" text="BLOOM YOUR FEELINGS · BLOOM YOUR FEELINGS · " center="MTB" className="ab-cover-seal" />
-          </figure>
-          <div className="ab-cover-text">
-            <p className="ab-slogan">Bloom your feelings</p>
-            <p className="ab-lead">
-              MADE TO BLOOM là thương hiệu quà tặng hoa mang tính nghệ thuật, tập trung vào hoa sáp có hương thơm và
-              những món quà được thiết kế từ hoa.
-            </p>
-            <ul className="ab-values">
-              <li>
-                <span>a.</span>Đề cao cảm xúc của người tặng và người nhận.
-              </li>
-              <li>
-                <span>b.</span>Mỗi món quà đều có thể mang dấu ấn cá nhân.
-              </li>
-              <li>
-                <span>c.</span>Được làm ra để lưu giữ kỷ niệm lâu dài.
-              </li>
-            </ul>
-          </div>
-        </div>
+      {/* 01 — The opening: a box of flowers, woken up by light while three phrases are read */}
+      <AboutOpening />
+      <div className="ab-contents-band">
         <nav className="ab-contents" aria-label="CONTENTS">
           <p>CONTENTS</p>
           <ol>
@@ -228,7 +240,7 @@ export function AboutHandbook() {
             ))}
           </ol>
         </nav>
-      </section>
+      </div>
 
       {/* 02 — The digital memory instruction board */}
       <section id="ab-qr" className="ab-qr" aria-labelledby="ab-qr-h">
@@ -241,9 +253,20 @@ export function AboutHandbook() {
           </header>
           <div className="ab-qr-board">
             <div className="ab-qr-stage" data-ab>
-              <div className="ab-phone" role="img" aria-label="Điện thoại đang quét mã QR gắn trên món quà">
+              <div
+                className="ab-phone"
+                role="img"
+                aria-label="Điện thoại đang quét mã QR gắn trên món quà"
+              >
                 <div className="ab-phone-screen">
-                  <img src={qrtag.url} alt="" width={1000} height={1250} loading="lazy" decoding="async" />
+                  <img
+                    src={qrtag.url}
+                    alt=""
+                    width={1000}
+                    height={1250}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="ab-scan" aria-hidden="true">
                     <i />
                   </span>
@@ -288,8 +311,8 @@ export function AboutHandbook() {
               ))}
             </div>
             <p className="ab-help-contact" data-ab>
-              Vẫn gặp sự cố? Hãy liên hệ để được hỗ trợ: <a href="tel:0909123456">0909 123 456</a> hoặc{" "}
-              <a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a>.
+              Vẫn gặp sự cố? Hãy liên hệ để được hỗ trợ: <a href="tel:0909123456">0909 123 456</a>{" "}
+              hoặc <a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a>.
             </p>
           </div>
         </div>
@@ -297,7 +320,15 @@ export function AboutHandbook() {
 
       {/* 03 — Botanical care chart */}
       <section id="ab-care" className="ab-care" aria-labelledby="ab-care-h">
-        <img className="ab-care-plate" src={plate.url} alt="" width={1000} height={1333} loading="lazy" decoding="async" />
+        <img
+          className="ab-care-plate"
+          src={plate.url}
+          alt=""
+          width={1000}
+          height={1333}
+          loading="lazy"
+          decoding="async"
+        />
         <div className="ab-wrap">
           <header className="ab-head ab-head-center">
             <Mark no="03">BOTANICAL CARE CHART</Mark>
@@ -310,7 +341,14 @@ export function AboutHandbook() {
               STORAGE
             </p>
             <figure className="ab-specimen" data-ab>
-              <img src={care.url} alt="Cận cảnh một bông hoa hồng sáp màu hồng phấn" width={900} height={900} loading="lazy" decoding="async" />
+              <img
+                src={care.url}
+                alt="Cận cảnh một bông hoa hồng sáp màu hồng phấn"
+                width={900}
+                height={900}
+                loading="lazy"
+                decoding="async"
+              />
               <figcaption>
                 <span>Fig. 03</span> cánh hoa sáp, phóng to
               </figcaption>
@@ -353,14 +391,33 @@ export function AboutHandbook() {
           </header>
           <div className="ab-ship-photos">
             <figure className="ab-ship-photo ab-ship-photo-a" data-ab>
-              <img src={making.url} alt="Đôi tay đang sắp đặt hoa trên bàn làm việc" width={1100} height={734} loading="lazy" decoding="async" />
+              <img
+                src={making.url}
+                alt="Đôi tay đang sắp đặt hoa trên bàn làm việc"
+                width={1100}
+                height={734}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
             <figure className="ab-ship-photo ab-ship-photo-b" data-ab>
-              <img src={packing.url} alt="Đôi tay đặt hộp mica tròn vào hộp giấy lót giấy lụa" width={1300} height={867} loading="lazy" decoding="async" />
+              <img
+                src={packing.url}
+                alt="Đôi tay đặt hộp mica tròn vào hộp giấy lót giấy lụa"
+                width={1300}
+                height={867}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
           </div>
           <div className="ab-route">
-            <svg className="ab-route-line" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+            <svg
+              className="ab-route-line"
+              viewBox="0 0 1200 160"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
               <path d="M0,110 C150,10 250,150 400,80 S650,20 800,90 1050,150 1200,50" />
             </svg>
             <ol>
@@ -385,16 +442,16 @@ export function AboutHandbook() {
               <dt>DELIVERY TIME</dt>
               <dd>
                 <strong>{hours}</strong>
-                Giao mỗi ngày theo ngày và giờ bạn chọn. Đơn giao trong ngày cần đặt trước ít nhất {MIN_LEAD_TIME_HOURS} giờ;
-                thời gian giao sẽ được cửa hàng xác nhận lại.
+                Giao mỗi ngày theo ngày và giờ bạn chọn. Đơn giao trong ngày cần đặt trước ít nhất{" "}
+                {MIN_LEAD_TIME_HOURS} giờ; thời gian giao sẽ được cửa hàng xác nhận lại.
               </dd>
             </div>
             <div data-ab>
               <dt>SHIPPING FEE</dt>
               <dd>
                 <strong>0đ · {fee}</strong>
-                Miễn phí trong bán kính {FREE_SHIPPING_RADIUS_KM} km tính từ cửa hàng; ngoài {FREE_SHIPPING_RADIUS_KM} km là {fee} cho
-                mỗi đơn hàng.
+                Miễn phí trong bán kính {FREE_SHIPPING_RADIUS_KM} km tính từ cửa hàng; ngoài{" "}
+                {FREE_SHIPPING_RADIUS_KM} km là {fee} cho mỗi đơn hàng.
               </dd>
             </div>
           </dl>
@@ -403,15 +460,17 @@ export function AboutHandbook() {
             <div>
               <p>
                 <b>Quy cách đóng gói.</b> Mỗi sản phẩm được giao trong chính bao bì mica của mẫu —{" "}
-                {PACKAGING_ORDER.map((p) => PACKAGING[p].label.toLowerCase()).join(", ")} — để hoa được che chắn và giữ nguyên dáng.
+                {PACKAGING_ORDER.map((p) => PACKAGING[p].label.toLowerCase()).join(", ")} — để hoa
+                được che chắn và giữ nguyên dáng.
               </p>
               <p>
-                <b>Khi đơn hàng đến chậm.</b> Nếu quá khung giờ đã xác nhận mà bạn chưa nhận được hàng, hãy liên hệ cửa hàng để
-                được cập nhật tình trạng đơn.
+                <b>Khi đơn hàng đến chậm.</b> Nếu quá khung giờ đã xác nhận mà bạn chưa nhận được
+                hàng, hãy liên hệ cửa hàng để được cập nhật tình trạng đơn.
               </p>
               <p>
-                <b>Khi sản phẩm gặp vấn đề.</b> Hãy chụp ảnh sản phẩm ngay lúc nhận và gửi cho cửa hàng; cách xử lý được nêu ở
-                phần <a href="#ab-promise">WARRANTY &amp; PRODUCT COMMITMENT</a>.
+                <b>Khi sản phẩm gặp vấn đề.</b> Hãy chụp ảnh sản phẩm ngay lúc nhận và gửi cho cửa
+                hàng; cách xử lý được nêu ở phần{" "}
+                <a href="#ab-promise">WARRANTY &amp; PRODUCT COMMITMENT</a>.
               </p>
             </div>
           </aside>
@@ -423,9 +482,21 @@ export function AboutHandbook() {
         <div className="ab-wrap ab-promise-grid">
           <div className="ab-promise-side">
             <figure className="ab-promise-photo" data-ab>
-              <img src={sample} alt="Một mẫu SIGNATURE BLOOM trong hộp mica chữ nhật" width={1046} height={1400} loading="lazy" decoding="async" />
+              <img
+                src={sample}
+                alt="Một mẫu SIGNATURE BLOOM trong hộp mica chữ nhật"
+                width={1046}
+                height={1400}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
-            <Seal id="ab-seal-promise" text="THE PROMISE OF QUALITY · MADE TO BLOOM · " center="MTB" className="ab-promise-seal" />
+            <Seal
+              id="ab-seal-promise"
+              text="THE PROMISE OF QUALITY · MADE TO BLOOM · "
+              center="MTB"
+              className="ab-promise-seal"
+            />
           </div>
           <article className="ab-cert" data-ab>
             <header className="ab-head">
@@ -460,12 +531,13 @@ export function AboutHandbook() {
               <p className="ab-cert-time">
                 <strong>24</strong>
                 <span>
-                  giờ kể từ khi nhận hàng là thời hạn bạn cần thông báo cho cửa hàng khi phát hiện vấn đề.
+                  giờ kể từ khi nhận hàng là thời hạn bạn cần thông báo cho cửa hàng khi phát hiện
+                  vấn đề.
                 </span>
               </p>
               <p className="ab-cert-cond">
-                <b>Điều kiện tiếp nhận.</b> Sản phẩm còn nguyên bao bì mica, chưa qua sử dụng hay tự sửa chữa; có ảnh hoặc video
-                chụp lúc nhận hàng và mã đơn hàng.
+                <b>Điều kiện tiếp nhận.</b> Sản phẩm còn nguyên bao bì mica, chưa qua sử dụng hay tự
+                sửa chữa; có ảnh hoặc video chụp lúc nhận hàng và mã đơn hàng.
               </p>
             </div>
             <ol className="ab-flow" aria-label="Quy trình tiếp nhận và xử lý">
@@ -492,13 +564,20 @@ export function AboutHandbook() {
           <div className="ab-duo">
             <article className="ab-svc ab-svc-msg">
               <figure className="ab-svc-photo" data-ab>
-                <img src={message.url} alt="Bàn tay viết lời nhắn bằng bút trắng lên hộp mica" width={1000} height={1250} loading="lazy" decoding="async" />
+                <img
+                  src={message.url}
+                  alt="Bàn tay viết lời nhắn bằng bút trắng lên hộp mica"
+                  width={1000}
+                  height={1250}
+                  loading="lazy"
+                  decoding="async"
+                />
               </figure>
               <div className="ab-svc-text" data-ab>
                 <h3>PERSONAL MESSAGE</h3>
                 <p>
-                  Bạn gửi lời nhắn riêng, cửa hàng sẽ viết lên sản phẩm bằng bút màu trắng. Bạn có thể chọn kiểu chữ phù hợp
-                  với cảm xúc muốn gửi.
+                  Bạn gửi lời nhắn riêng, cửa hàng sẽ viết lên sản phẩm bằng bút màu trắng. Bạn có
+                  thể chọn kiểu chữ phù hợp với cảm xúc muốn gửi.
                 </p>
                 <ul className="ab-limits">
                   <li>
@@ -515,26 +594,40 @@ export function AboutHandbook() {
               <div className="ab-hands" data-ab aria-label="Ba kiểu chữ viết tay">
                 {MESSAGE_FONT_ORDER.map((id) => (
                   <p key={id}>
-                    <span style={{ fontFamily: MESSAGE_FONTS[id].cssFamily }}>{MESSAGE_FONTS[id].sample}</span>
+                    <span style={{ fontFamily: MESSAGE_FONTS[id].cssFamily }}>
+                      {MESSAGE_FONTS[id].sample}
+                    </span>
                     <small>{MESSAGE_FONTS[id].label}</small>
                   </p>
                 ))}
               </div>
             </article>
 
-            <svg className="ab-thread" viewBox="0 0 200 600" preserveAspectRatio="none" aria-hidden="true">
+            <svg
+              className="ab-thread"
+              viewBox="0 0 200 600"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
               <path d="M100,0 C20,120 180,220 100,320 S40,500 100,600" />
             </svg>
 
             <article className="ab-svc ab-svc-qr">
               <figure className="ab-svc-photo" data-ab>
-                <img src={qrtag.url} alt="Thẻ mã QR buộc ruy băng trên túi mica có quai" width={1000} height={1250} loading="lazy" decoding="async" />
+                <img
+                  src={qrtag.url}
+                  alt="Thẻ mã QR buộc ruy băng trên túi mica có quai"
+                  width={1000}
+                  height={1250}
+                  loading="lazy"
+                  decoding="async"
+                />
               </figure>
               <div className="ab-svc-text" data-ab>
                 <h3>QR MEMORY</h3>
                 <p>
-                  Bạn cung cấp đường liên kết đến video, hình ảnh, album, bài hát hoặc một nội dung kỷ niệm. Cửa hàng tạo mã QR và
-                  đính kèm vào sản phẩm.
+                  Bạn cung cấp đường liên kết đến video, hình ảnh, album, bài hát hoặc một nội dung
+                  kỷ niệm. Cửa hàng tạo mã QR và đính kèm vào sản phẩm.
                 </p>
                 <ul className="ab-limits">
                   <li>
