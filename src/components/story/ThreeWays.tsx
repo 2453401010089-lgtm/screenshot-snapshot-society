@@ -331,7 +331,7 @@ export function ThreeWays() {
         if (live && open > 0.85) waited[i]! += dt;
         else if (alpha === 0) waited[i] = 0;
         const seen = waited[i]!;
-        ring(prints[i]!, smooth(clamp((seen - 2.4) / 1.8)) + smooth(clamp((seen - 6.4) / 1.8)));
+        ring(prints[i]!, smooth(clamp((seen - 1.3) / 1.4)) + smooth(clamp((seen - 3.6) / 1.4)));
       });
       const now = Math.round(at);
       const settled = Math.abs(at - now) < 0.3;
