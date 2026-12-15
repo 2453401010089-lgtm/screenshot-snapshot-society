@@ -11869,15 +11869,53 @@ li:hover > .fa-spot {
   background-color: #f1e0c9;
   background-image: var(--ab-grain);
 }
-.ab-sh-stage::before {
-  content: "";
+.ab-sh {
+  position: relative;
+}
+.ab-sh-bgwrap {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+.ab-sh-bg {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   background: var(--wall) 50% 50% / cover;
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.ab-sh-bgtop,
+.ab-sh-bgbot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+/* from the pink of Flower Care into the sunlit wall */
+.ab-sh-bgtop {
+  top: 0;
+  height: min(46svh, 26rem);
+  background: linear-gradient(
+    180deg,
+    #f4d3dc,
+    rgb(244 211 220 / 0.85) 18%,
+    rgb(241 224 201 / 0.5) 62%,
+    rgb(241 224 201 / 0)
+  );
+}
+/* and down into the wine of the next section */
+.ab-sh-bgbot {
+  bottom: 0;
+  height: 16rem;
+  background: linear-gradient(180deg, rgb(74 20 36 / 0), var(--burgundy-deep));
+}
+.ab-sh-head,
+.ab-sh-track,
+.ab-sh-foot {
+  position: relative;
+  z-index: 1;
+}
+.ab-sh-foot.ab-wrap {
+  padding-bottom: 9rem;
 }
 .ab-sh-mapbox {
   z-index: 1;

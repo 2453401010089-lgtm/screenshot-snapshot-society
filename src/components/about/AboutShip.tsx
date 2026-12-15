@@ -389,6 +389,11 @@ export function AboutShip() {
       aria-labelledby="ab-ship-h"
       style={{ "--wall": `url(${wall})` } as React.CSSProperties}
     >
+      <div className="ab-sh-bgwrap" aria-hidden="true">
+        <div className="ab-sh-bg" />
+        <i className="ab-sh-bgtop" />
+        <i className="ab-sh-bgbot" />
+      </div>
       <div className="ab-wrap ab-sh-head">
         <header className="ab-head">
           <p className="ab-mark" data-ab>
