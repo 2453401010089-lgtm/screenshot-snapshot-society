@@ -119,6 +119,30 @@ function InformationStep() {
     }
   };
 
+  // bring the first field with a problem into view: the form is long and errors can sit off-screen
+  const showFirstError = (keys: string[]) => {
+    const ids: Record<string, string> = { deliveryDate: "delivery-date-label" };
+    const order = [
+      "fullName",
+      "phone",
+      "email",
+      "address",
+      "deliveryDate",
+      "deliveryTime",
+      "cardMessage",
+      "qrLink",
+      "note",
+    ];
+    const first = order.find((k) => keys.includes(k));
+    if (!first) return;
+    window.setTimeout(() => {
+      const el = document.getElementById(ids[first] ?? first);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    }, 30);
+  };
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -131,17 +155,19 @@ function InformationStep() {
         if (k && !next[k]) next[k] = issue.message;
       }
       setErrors(next);
+      showFirstError(Object.keys(next));
       return;
     }
 
     if (parsed.data.deliveryLat === null || parsed.data.deliveryLng === null || !quote) {
       setErrors({ address: "Vui lòng chọn địa chỉ từ danh sách gợi ý trong khu vực TP. Hồ Chí Minh." });
       setSubmitError("Chưa xác định được tọa độ giao hàng. Vui lòng chọn một địa chỉ từ danh sách gợi ý.");
+      showFirstError(["address"]);
       return;
     }
 
     const schedule = validateDeliverySchedule(parsed.data.deliveryDate, parsed.data.deliveryTime);
-    if (!schedule.ok) { setErrors({ [schedule.field]: schedule.message }); return; }
+    if (!schedule.ok) { setErrors({ [schedule.field]: schedule.message }); showFirstError([schedule.field]); return; }
     setSubmitting(true);
     try {
       const result = await placeOrder({
@@ -232,7 +258,7 @@ function InformationStep() {
         <div className="mt-8">
           <div className="flex items-baseline justify-between">
             <label htmlFor="cardMessage" className="eyebrow block text-[0.62rem] text-muted-foreground">
-              PERSONAL MESSAGE — Lời nhắn viết bút trắng (miễn phí, không bắt buộc)
+              LỜI NHẮN (miễn phí, không bắt buộc)
             </label>
             <span className="text-xs text-muted-foreground">
               {customer.cardMessage.length}/{PERSONAL_MESSAGE_MAX_LENGTH}
