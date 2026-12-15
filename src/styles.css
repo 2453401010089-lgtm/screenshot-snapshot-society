@@ -13194,3 +13194,13 @@ li:hover > .fa-spot {
     animation: none;
   }
 }
+
+/* Closing chapter: a richer burgundy so the primary button reads on the sunset photo */
+.gh-six-actions .gh-btn:not(.gh-btn-line) {
+  background: oklch(0.36 0.12 14);
+  border-color: color-mix(in oklab, var(--gh-ivory) 45%, transparent);
+  box-shadow: 0 14px 30px -14px oklch(0.15 0.06 14 / 0.8);
+}
+.gh-six-actions .gh-btn:not(.gh-btn-line):hover {
+  background: oklch(0.3 0.1 14);
+}
