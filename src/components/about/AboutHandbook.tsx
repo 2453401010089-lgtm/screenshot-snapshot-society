@@ -7,6 +7,7 @@ import packing from "@/assets/about/about-packing.webp.asset.json";
 import plate from "@/assets/about/about-plate.webp.asset.json";
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
 import { AboutOpening } from "@/components/about/AboutOpening";
+import { AboutQr } from "@/components/about/AboutQr";
 import making from "@/assets/story/story-making.webp.asset.json";
 import {
   MESSAGE_FONTS,
@@ -26,34 +27,6 @@ import {
   STANDARD_SHIPPING_FEE,
   STORE_ADDRESS,
 } from "@/lib/delivery";
-
-const QR_STEPS = [
-  { t: "Tìm mã QR", d: "Mã QR được đính kèm trên sản phẩm, in trên một thẻ nhỏ." },
-  { t: "Mở camera", d: "Mở camera điện thoại hoặc một ứng dụng quét mã QR bất kỳ." },
-  {
-    t: "Quét và nhấn liên kết",
-    d: "Đưa mã vào giữa khung hình, rồi nhấn vào đường liên kết hiển thị.",
-  },
-  {
-    t: "Xem lại kỷ niệm",
-    d: "Nội dung kỷ niệm mà người tặng đã gửi trước đó sẽ mở ra trên điện thoại.",
-  },
-];
-
-const QR_HELP = [
-  {
-    t: "Mã QR không quét được",
-    d: "Lau nhẹ bề mặt thẻ, đưa sản phẩm ra nơi đủ sáng và giữ điện thoại cách mã khoảng một gang tay. Nếu vẫn chưa được, hãy thử một ứng dụng quét mã khác.",
-  },
-  {
-    t: "Đường liên kết không mở được",
-    d: "Kiểm tra kết nối mạng, sau đó thử mở lại đường liên kết bằng một trình duyệt khác trên điện thoại.",
-  },
-  {
-    t: "Nội dung không hiển thị",
-    d: "Nội dung có thể đã được người gửi đổi quyền xem hoặc gỡ xuống. Hãy nhắn người tặng kiểm tra lại quyền chia sẻ của đường liên kết.",
-  },
-];
 
 const KEEP = [
   {
@@ -125,32 +98,6 @@ function Mark({ no, children }: { no: string; children: ReactNode }) {
   );
 }
 
-/** Decorative stand-in for a QR code; it encodes nothing and is hidden from assistive technology. */
-function QrMotif({ className }: { className?: string }) {
-  const cells: ReactNode[] = [];
-  const size = 13;
-  const finder = (x: number, y: number) =>
-    (x < 3 && y < 3) || (x > size - 4 && y < 3) || (x < 3 && y > size - 4);
-  const moat = (x: number, y: number) =>
-    (x < 4 && y < 4) || (x > size - 5 && y < 4) || (x < 4 && y > size - 5);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const on = finder(x, y) || (!moat(x, y) && (x * 7 + y * 13 + x * y) % 3 === 0);
-      if (on) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />);
-    }
-  }
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      aria-hidden="true"
-      className={className}
-      shapeRendering="crispEdges"
-    >
-      {cells}
-    </svg>
-  );
-}
-
 /** Circular stamp with running text. */
 function Seal({
   id,
@@ -216,81 +163,8 @@ export function AboutHandbook() {
     <div className="ab" ref={root}>
       {/* 01 — The opening: a box of flowers, woken up by light while three phrases are read */}
       <AboutOpening />
-      {/* 02 — The digital memory instruction board */}
-      <section id="ab-qr" className="ab-qr" aria-labelledby="ab-qr-h">
-        <div className="ab-wrap">
-          <header className="ab-head">
-            <Mark no="02">THE DIGITAL MEMORY INSTRUCTION BOARD</Mark>
-            <h2 id="ab-qr-h" className="ab-h" data-ab>
-              QR MEMORY <em>guide</em>
-            </h2>
-          </header>
-          <div className="ab-qr-board">
-            <div className="ab-qr-stage" data-ab>
-              <div
-                className="ab-phone"
-                role="img"
-                aria-label="Điện thoại đang quét mã QR gắn trên món quà"
-              >
-                <div className="ab-phone-screen">
-                  <img
-                    src={qrtag.url}
-                    alt=""
-                    width={1000}
-                    height={1250}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="ab-scan" aria-hidden="true">
-                    <i />
-                  </span>
-                  <span className="ab-phone-link" aria-hidden="true">
-                    Mở liên kết kỷ niệm
-                  </span>
-                </div>
-              </div>
-              <div className="ab-qr-chip" aria-hidden="true">
-                <QrMotif className="ab-qr-code" />
-                <span>QR MEMORY</span>
-              </div>
-              <span className="ab-qr-note ab-qr-note-a" aria-hidden="true">
-                thẻ QR trên sản phẩm
-              </span>
-              <span className="ab-qr-note ab-qr-note-b" aria-hidden="true">
-                khung quét của camera
-              </span>
-            </div>
-            <ol className="ab-steps">
-              {QR_STEPS.map((s, i) => (
-                <li key={s.t} data-ab style={{ transitionDelay: `${i * 90}ms` }}>
-                  <span className="ab-step-no">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3>{s.t}</h3>
-                    <p>{s.d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="ab-help" id="ab-support">
-            <h3 className="ab-help-h" data-ab>
-              TROUBLESHOOTING
-            </h3>
-            <div className="ab-help-grid">
-              {QR_HELP.map((h) => (
-                <div key={h.t} className="ab-help-item" data-ab>
-                  <h4>{h.t}</h4>
-                  <p>{h.d}</p>
-                </div>
-              ))}
-            </div>
-            <p className="ab-help-contact" data-ab>
-              Vẫn gặp sự cố? Hãy liên hệ để được hỗ trợ: <a href="tel:0909123456">0909 123 456</a>{" "}
-              hoặc <a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a>.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* 01 — The digital memory instruction board */}
+      <AboutQr />
 
       {/* 03 — Botanical care chart */}
       <section id="ab-care" className="ab-care" aria-labelledby="ab-care-h">
