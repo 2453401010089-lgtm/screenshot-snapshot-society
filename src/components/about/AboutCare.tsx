@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 
 import box from "@/assets/about/care-box.webp";
+import brush from "@/assets/about/care-brush.webp";
 import card from "@/assets/about/care-card.webp";
+import towel from "@/assets/about/care-towel.webp";
 
 const STEPS = [
   {
@@ -31,12 +33,17 @@ const DROPS = Array.from({ length: 16 }, (_, i) => ({
   delay: ((i * 0.37) % 2.2).toFixed(2),
   dur: (0.8 + ((i * 13) % 7) / 10).toFixed(2),
 }));
-const DUST = Array.from({ length: 14 }, (_, i) => ({
-  left: 12 + ((i * 29) % 76),
-  top: 22 + ((i * 17) % 58),
-  size: 3 + (i % 4),
-  delay: ((i * 0.21) % 1.6).toFixed(2),
-}));
+// dust specks sitting on the box; each lifts off when the brush reaches it (delay follows its x position)
+const DUST = Array.from({ length: 46 }, (_, i) => {
+  const left = 8 + ((i * 29 + (i % 3) * 7) % 84);
+  return {
+    left,
+    top: 14 + ((i * 17 + (i % 5) * 11) % 68),
+    size: 3 + (i % 5),
+    lift: (2.3 + (left / 100) * 3.6 + (i % 4) * 0.05).toFixed(2),
+    dx: ((i % 7) - 3) * 0.7,
+  };
+});
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -55,7 +62,8 @@ export function AboutCare() {
       const r = el.getBoundingClientRect();
       const span = el.offsetHeight - stage.offsetHeight;
       const p = clamp(-r.top / Math.max(1, span));
-      const s = p < 0.25 ? 1 : p < 0.5 ? 2 : p < 0.75 ? 3 : 4;
+      const s =
+        r.top > window.innerHeight * 0.7 ? 0 : p < 0.25 ? 1 : p < 0.5 ? 2 : p < 0.75 ? 3 : 4;
       if (s !== step) {
         step = s;
         stage.dataset["step"] = String(s);
@@ -88,7 +96,7 @@ export function AboutCare() {
       </div>
 
       <div className="ab-cx" ref={track}>
-        <div className="ab-cx-stage" data-step="1">
+        <div className="ab-cx-stage" data-step="0">
           <div className="ab-cx-textcol">
             {STEPS.map((s, i) => (
               <article key={s.t} className="ab-cx-step" data-n={i + 1}>
@@ -112,29 +120,40 @@ export function AboutCare() {
           <div className="ab-cx-objcol" aria-hidden="true">
             <div className="ab-cx-obj">
               <span className="ab-cx-sun" />
-              <div className="ab-cx-box">
+              <div className="ab-cx-box" style={{ "--m": `url(${box})` } as React.CSSProperties}>
                 <img className="ab-cx-base" src={box} alt="" />
                 <img className="ab-cx-faded" src={box} alt="" />
-                <span
-                  className="ab-cx-shine"
-                  style={{ maskImage: `url(${box})`, WebkitMaskImage: `url(${box})` }}
-                />
+                <span className="ab-cx-wet" />
+                <span className="ab-cx-dirt" />
                 {DUST.map((d, i) => (
                   <b
                     key={i}
                     className="ab-cx-dust"
-                    style={{
-                      left: `${d.left}%`,
-                      top: `${d.top}%`,
-                      width: d.size,
-                      height: d.size,
-                      animationDelay: `${d.delay}s`,
-                    }}
+                    style={
+                      {
+                        left: `${d.left}%`,
+                        top: `${d.top}%`,
+                        width: d.size,
+                        height: d.size,
+                        "--lift": `${d.lift}s`,
+                        "--dx": `${d.dx}rem`,
+                      } as React.CSSProperties
+                    }
                   />
                 ))}
               </div>
               <div className="ab-cx-card">
                 <img src={card} alt="" />
+              </div>
+              <div className="ab-cx-tool ab-cx-towel">
+                <div>
+                  <img src={towel} alt="" />
+                </div>
+              </div>
+              <div className="ab-cx-tool ab-cx-brush">
+                <div>
+                  <img src={brush} alt="" />
+                </div>
               </div>
               <div className="ab-cx-rain">
                 {DROPS.map((d, i) => (
