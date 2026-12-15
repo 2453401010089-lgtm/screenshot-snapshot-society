@@ -77,7 +77,7 @@ function ring(prints: HTMLElement[], turn: number) {
     const y = -105 + Math.cos(angle) * 145;
     print.style.transform = `translate(${x}px, ${y}px) scale(${0.56 + 0.48 * near}) rotate(${Math.sin(angle) * 6}deg)`;
     print.style.zIndex = String(Math.round(near * 100));
-    print.style.filter = `brightness(${0.82 + 0.18 * near})`;
+    print.style.filter = `brightness(${0.98 + 0.12 * near})`;
     const name = print.querySelector("figcaption");
     if (name) name.style.opacity = String(clamp((near - 0.8) * 5));
   });
@@ -248,8 +248,7 @@ export function ThreeWays() {
       const away = i - (k - 1);
       const x = w * (narrow ? 0.5 : 0.7);
       const y = h * (narrow ? 0.73 : 0.52);
-      // framed prints are taller than the cards, so they stand a little smaller and higher
-      const at = i === 0 ? { x, y, s: unit, r: 0 } : { x, y: y - h * 0.015, s: unit * 0.89, r: 0 };
+      const at = { x, y, s: unit, r: 0 };
       // the ones not being talked about wait out of sight, just below or above
       return away === 0 ? { ...at, o: 1 } : { ...at, y: at.y - Math.sign(away) * h * 0.09, o: 0 };
     };
