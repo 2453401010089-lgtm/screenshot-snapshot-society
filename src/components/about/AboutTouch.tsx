@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import box from "@/assets/about/care-box.webp";
 import paper from "@/assets/about/touch-card.webp";
@@ -75,6 +75,60 @@ export function AboutTouch() {
   const [kind, setKind] = useState<Kind>("video");
 
   const shown = text.trim() ? text : SAMPLE;
+  const [typed, setTyped] = useState(0);
+  const typing = useRef(false);
+  const latest = useRef(shown);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  latest.current = shown;
+  useEffect(() => {
+    const el = viewRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // re-type the message each time the place or the hand-writing changes
+  useEffect(() => {
+    if (!seen) {
+      setTyped(0);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(latest.current.length);
+      return;
+    }
+    typing.current = true;
+    let n = 0;
+    setTyped(0);
+    const id = window.setInterval(() => {
+      n += 1;
+      setTyped(n);
+      if (n >= latest.current.length) {
+        typing.current = false;
+        window.clearInterval(id);
+      }
+    }, 55);
+    return () => {
+      typing.current = false;
+      window.clearInterval(id);
+    };
+  }, [seen, target, font]);
+
+  // while you type, the card follows you letter by letter
+  useEffect(() => {
+    if (!typing.current) setTyped(shown.length);
+  }, [shown]);
+
   const fs = shown.length <= 36 ? 1 : shown.length <= 62 ? 0.82 : 0.68;
   const linkBad = qr && link.trim() !== "" && !/^https?:\/\/\S+$/i.test(link.trim());
   const family = MESSAGE_FONTS[font].cssFamily;
@@ -86,7 +140,12 @@ export function AboutTouch() {
       className="ab-tc-msg"
       style={{ fontFamily: family, "--fs": fs } as React.CSSProperties}
     >
-      {shown}
+      <span className="ab-tc-flow" aria-hidden="true">
+        {shown.slice(0, typed)}
+        <i className="ab-tc-caret" data-on={typed < shown.length ? "1" : ""} />
+        <span className="ab-tc-rest">{shown.slice(typed)}</span>
+      </span>
+      <span className="ab-tc-sr">{shown}</span>
     </p>
   );
 
@@ -108,7 +167,12 @@ export function AboutTouch() {
 
         <div className="ab-tc-lab">
           <div className="ab-tc-viewwrap">
-            <div className="ab-tc-view" data-mode={target} aria-label="Xem trước sản phẩm">
+            <div
+              className="ab-tc-view"
+              data-mode={target}
+              ref={viewRef}
+              aria-label="Xem trước sản phẩm"
+            >
               <div className="ab-tc-obj" data-k="card">
                 <img src={paper} alt="" aria-hidden="true" className="ab-tc-paper" />
                 {target === "card" && writing}
