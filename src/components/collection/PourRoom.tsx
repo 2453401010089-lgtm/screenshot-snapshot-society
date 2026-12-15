@@ -92,6 +92,9 @@ export function PourRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
 
     /** Move everything to where this point of the scroll says it should be. */
     const place = (q: number) => {
+      // The next room only pushes this one aside once this room is finished; if a fast scroll left it
+      // pushed while we are back at the start, put it straight.
+      if (q < 0.5 && stage.style.translate) stage.style.translate = "";
       const restTop = narrow ? Math.max(0, h - frameH - h * 0.08) : h - frameH;
       const frameTop = mix(restTop + h * 0.42, restTop, span(q, 0, 0.16));
       const frameLeft = narrow ? w / 2 - frameW * 0.507 : (w - frameW) / 2;
