@@ -60,6 +60,7 @@ export function Touch() {
     <section ref={root} className="tt" data-step="0" aria-labelledby="tt-title">
       <div className="tt-stage">
         <span className="tt-glow" aria-hidden="true" />
+        <span className="tt-floor" aria-hidden="true" />
         <div className="tt-copy">
           <h2 id="tt-title" className="tt-title">
             A TOUCH <br />
@@ -106,6 +107,9 @@ export function Touch() {
         </div>
 
         <div className="tt-card" aria-label="Tấm thiệp viết tay có mã QR ở mặt sau">
+          <span className="tt-contact" aria-hidden="true" />
+          <img className="tt-cast tt-cast--front" src={card} alt="" aria-hidden="true" />
+          <span className="tt-cast tt-cast--back" aria-hidden="true" />
           <div className="tt-flip">
             <div className="tt-face tt-front">
               <img src={card} alt="" />
