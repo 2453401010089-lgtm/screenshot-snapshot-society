@@ -244,17 +244,17 @@ function FoldFace({ m, i, tall }: { m: Map; i: number; tall: boolean }) {
 
 /** SHIPPING & DELIVERY: the gift is boxed, bagged and travels across a paper map to the door as you scroll. */
 const LEAF_COLORS = ["#4d5607", "#566a1c", "#6b7d2a", "#3f4d0a", "#7a8a35"];
-const WIND_LEAVES = Array.from({ length: 22 }, (_, i) => {
+const WIND_LEAVES = Array.from({ length: 11 }, (_, i) => {
   const r = (n: number) => {
     const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
     return x - Math.floor(x);
   };
   return {
     t: Math.round(6 + r(1) * 78),
-    s: Math.round(7 + r(2) * 9),
+    s: Math.round(62 + r(2) * 52),
     c: LEAF_COLORS[Math.floor(r(3) * LEAF_COLORS.length)],
-    d: Math.round(90 + r(4) * 70) / 10,
-    dl: -Math.round(r(5) * 150) / 10,
+    of: Math.round(r(4) * 45) / 100,
+    w: Math.round(45 + r(5) * 25) / 100,
     dy: Math.round((r(6) - 0.4) * 140),
     r0: Math.round(r(7) * 360),
     r1: Math.round(r(8) * 720 - 180),
@@ -263,6 +263,7 @@ const WIND_LEAVES = Array.from({ length: 22 }, (_, i) => {
 
 export function AboutShip() {
   const track = useRef<HTMLDivElement | null>(null);
+  const windRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const progRef = useRef<SVGPathElement | null>(null);
   const bagRef = useRef<SVGGElement | null>(null);
@@ -270,6 +271,42 @@ export function AboutShip() {
   const foldRef = useRef<HTMLDivElement | null>(null);
   const [tall, setTall] = useState(false);
   const m = tall ? TALL : WIDE;
+
+  useEffect(() => {
+    const box = windRef.current;
+    if (!box) return;
+    const leaves = Array.from(box.children) as HTMLElement[];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const sec = box.parentElement as HTMLElement;
+      const top = sec.getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, (vh * 1.05 - top) / (vh * 1.35)));
+      const vw = window.innerWidth;
+      leaves.forEach((el, i) => {
+        const l = WIND_LEAVES[i];
+        if (!l) return;
+        const k = Math.min(1, Math.max(0, (p - l.of) / l.w));
+        const x = -0.06 * vw + 1.12 * vw * k;
+        const y = l.dy * Math.sin(k * Math.PI) - l.dy * 0.3 * k;
+        const rot = l.r0 + (l.r1 - l.r0) * k;
+        el.style.opacity = String(Math.min(1, k * 8, (1 - k) * 8) * 0.95);
+        el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 899px)");
@@ -412,7 +449,7 @@ export function AboutShip() {
         <i className="ab-sh-bgtop" />
         <i className="ab-sh-bgbot" />
       </div>
-      <div className="ab-sh-wind" aria-hidden="true">
+      <div className="ab-sh-wind" aria-hidden="true" ref={windRef}>
         {WIND_LEAVES.map((l, i) => (
           <i
             key={i}
@@ -421,8 +458,8 @@ export function AboutShip() {
                 "--t": `${l.t}%`,
                 "--s": `${l.s}px`,
                 "--c": l.c,
-                "--d": `${l.d}s`,
-                "--dl": `${l.dl}s`,
+                "--of": l.of,
+                "--w": l.w,
                 "--dy": `${l.dy}px`,
                 "--r0": `${l.r0}deg`,
                 "--r1": `${l.r1}deg`,
