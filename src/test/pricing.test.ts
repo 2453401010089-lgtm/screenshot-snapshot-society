@@ -10,15 +10,15 @@ describe("MADE TO BLOOM pricing", () => {
     expect(formatVND(s.total)).toBe("239.000 VNĐ");
   });
 
-  it("prices SINGLE BLOOM by packaging (299k / 399k / 499k)", () => {
-    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "bag", qrMemory: false }).total).toBe(299000);
-    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "round", qrMemory: false }).total).toBe(399000);
-    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "rect", qrMemory: false }).total).toBe(499000);
+  it("prices SINGLE BLOOM by packaging (369k / 589k / 719k)", () => {
+    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "bag", qrMemory: false }).total).toBe(369000);
+    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "round", qrMemory: false }).total).toBe(589000);
+    expect(computeOrder({ ...DEFAULT_SELECTION, line: "single", packaging: "rect", qrMemory: false }).total).toBe(719000);
   });
 
-  it("prices SIGNATURE BLOOM by packaging (459k / 699k / 799k) and adds 35.000 VNĐ for QR Memory", () => {
-    expect(computeOrder({ ...DEFAULT_SELECTION, line: "signature", packaging: "bag", qrMemory: false }).total).toBe(459000);
-    expect(computeOrder({ ...DEFAULT_SELECTION, line: "signature", packaging: "round", qrMemory: false }).total).toBe(699000);
+  it("prices SIGNATURE BLOOM by packaging (419k / 659k / 799k) and adds 35.000 VNĐ for QR Memory", () => {
+    expect(computeOrder({ ...DEFAULT_SELECTION, line: "signature", packaging: "bag", qrMemory: false }).total).toBe(419000);
+    expect(computeOrder({ ...DEFAULT_SELECTION, line: "signature", packaging: "round", qrMemory: false }).total).toBe(659000);
     expect(computeOrder({ ...DEFAULT_SELECTION, line: "signature", packaging: "rect", qrMemory: true }).total).toBe(834000);
   });
 

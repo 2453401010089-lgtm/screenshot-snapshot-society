@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Mail, MapPin, Phone } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -29,8 +29,8 @@ export function SiteFooter() {
             <p className="eyebrow text-dusty">CONTACT</p>
             <ul className="mt-6 space-y-4 text-sm text-ivory/80">
               <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-pistachio" />49 Đinh Tiên Hoàng, Tân Định, TP. Hồ Chí Minh</li>
-              <li className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-pistachio" /><a href="tel:0909123456">0909 123 456</a></li>
-              <li className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-pistachio" /><a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a></li>
+              <li className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-pistachio" /><a href="tel:0889618590">0889 618 590</a></li>
+              <li className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-pistachio" /><a href="mailto:madetobloom.official@gmail.com">madetobloom.official@gmail.com</a></li>
             </ul>
           </div>
 
@@ -38,18 +38,8 @@ export function SiteFooter() {
             <p className="eyebrow text-dusty">FOLLOW</p>
             <ul className="mt-6 space-y-3 text-sm text-ivory/80">
               <li>
-                <a href="https://www.instagram.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 link-underline">
-                  <Instagram className="h-4 w-4 text-pistachio" /> Instagram
-                </a>
-              </li>
-              <li>
-                <a href="https://www.facebook.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 link-underline">
+                <a href="https://www.facebook.com/share/1CutNuTzNT/?mibextid=wwXIfr" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 link-underline">
                   <Facebook className="h-4 w-4 text-pistachio" /> Facebook
-                </a>
-              </li>
-              <li>
-                <a href="https://www.tiktok.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 link-underline">
-                  <span className="inline-block h-4 w-4 text-center text-[10px] font-semibold leading-4 text-pistachio">♪</span> TikTok
                 </a>
               </li>
             </ul>
