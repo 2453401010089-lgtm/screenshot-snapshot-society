@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
+import { Keeping } from "@/components/story/Keeping";
 import { StoryBook } from "@/components/story/StoryBook";
 import { ThreeWays } from "@/components/story/ThreeWays";
 import { WindowStory } from "@/components/story/WindowStory";
@@ -30,6 +31,7 @@ function OurStory() {
       <main>
         <WindowStory />
         <ThreeWays />
+        <Keeping />
         <StoryBook />
       </main>
       <SiteFooter />

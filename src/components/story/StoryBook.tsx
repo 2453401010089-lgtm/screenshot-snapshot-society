@@ -1,17 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import details from "@/assets/story/story-details.webp.asset.json";
 import stem from "@/assets/story/story-stem.webp.asset.json";
 import writing from "@/assets/story/story-writing.webp.asset.json";
-import { CARD_DESIGNS, SIGNATURES } from "@/lib/catalog";
-
-/** Product photographs come from the shared catalog so the story can never show something the shop does not sell. */
-const PHOTO = {
-  keepCard: CARD_DESIGNS["velvet-letter"].image,
-  keepRound: SIGNATURES["ivory-muse"].images.round,
-  keepRect: SIGNATURES["velvet-hour"].images.rect,
-};
 
 /** A photograph mounted on the page like a print: full image, never cropped. */
 function Print({
@@ -108,77 +99,6 @@ export function StoryBook() {
 
   return (
     <div className="os" ref={root}>
-      {/* The art of keeping */}
-      <section className="os-keep os-leaf" aria-labelledby="os-keep-title">
-        <div className="os-keep-inner">
-          <h2 id="os-keep-title" className="os-keep-title" data-os>
-            <em>The art of</em>
-            KEEPING
-          </h2>
-          <p className="os-lead os-keep-lead" data-os>
-            Tại MADE TO BLOOM, chúng mình tin rằng cách một món quà được trình bày cũng góp phần tạo
-            nên cảm xúc của người nhận. Vì vậy, mỗi sáng tạo đều được chăm chút từ hình thức bên
-            trong đến cách bao bọc bên ngoài.
-          </p>
-
-          <div className="os-cluster os-keep-cards">
-            <Print
-              className="os-cluster-main"
-              src={PHOTO.keepCard}
-              alt="Thiệp hoa BLOOM CARD sắc hồng"
-              w={1120}
-              h={1400}
-              tape
-            />
-            <Print
-              className="os-cluster-side"
-              src={details.url}
-              alt="Ruy băng, thẻ giấy, giấy viết và bút trên nền giấy"
-              w={1100}
-              h={733}
-            />
-          </div>
-          <p className="os-body os-keep-p1" data-os>
-            Với BLOOM CARD, cảm hứng nằm ở việc kết hợp vẻ đẹp của hoa và nghệ thuật thiệp viết tay.
-            Một tấm thiệp không chỉ truyền tải lời nhắn, mà còn trở thành một món quà nhỏ có thể
-            được lưu giữ như kỷ niệm.
-          </p>
-
-          <p className="os-body os-keep-p2" data-os>
-            Với những thiết kế hoa đặt trong hộp mica, chúng mình hướng đến cảm giác như đang sở hữu
-            một tác phẩm hoa thu nhỏ. Chất liệu trong suốt giúp tôn lên vẻ đẹp của từng cánh hoa,
-            đồng thời biến món quà thành một vật phẩm có thể trưng bày trong không gian riêng.
-          </p>
-          <div className="os-cluster os-keep-mica">
-            <Print
-              className="os-cluster-main"
-              src={PHOTO.keepRound}
-              alt="Thiết kế hoa trong hộp mica tròn"
-              w={1050}
-              h={1400}
-            />
-            <Print
-              className="os-cluster-side"
-              src={PHOTO.keepRect}
-              alt="Thiết kế hoa trong hộp mica chữ nhật"
-              w={1254}
-              h={1254}
-              tape
-            />
-          </div>
-
-          <div className="os-keep-end" data-os>
-            <p className="os-body">
-              Dù là một tấm thiệp hoa hay một hộp hoa được sắp đặt tỉ mỉ, điều MADE TO BLOOM muốn
-              gửi gắm vẫn giống nhau: mỗi món quà đều xứng đáng có một cách lưu giữ riêng.
-            </p>
-            <blockquote className="os-quote">
-              Some gifts are meant to be opened. <span>Some are meant to be kept.</span>
-            </blockquote>
-          </div>
-        </div>
-      </section>
-
       {/* Every gift has a personal touch */}
       <section className="os-touch os-leaf" aria-labelledby="os-touch-title">
         <div className="os-touch-inner">
