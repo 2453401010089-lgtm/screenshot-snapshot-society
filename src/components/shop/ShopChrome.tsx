@@ -73,7 +73,7 @@ export function ShopFooter() {
   return (
     <footer className="border-t border-border">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-8 text-xs text-muted-foreground md:flex-row md:justify-between md:px-10">
-        <p>Cần hỗ trợ? Gọi 0909 123 456 hoặc email hello@madetobloom.vn</p>
+        <p>Cần hỗ trợ? Gọi 0889 618 590 hoặc email madetobloom.official@gmail.com</p>
         <p className="eyebrow text-[0.6rem] text-olive">BLOOM YOUR FEELINGS</p>
       </div>
     </footer>

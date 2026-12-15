@@ -221,8 +221,8 @@ export function AboutQr() {
             ))}
           </div>
           <p className="ab-help-contact" data-ab>
-            Vẫn gặp sự cố? Hãy liên hệ để được hỗ trợ: <a href="tel:0909123456">0909 123 456</a>{" "}
-            hoặc <a href="mailto:hello@madetobloom.vn">hello@madetobloom.vn</a>.
+            Vẫn gặp sự cố? Hãy liên hệ để được hỗ trợ: <a href="tel:0889618590">0889 618 590</a>{" "}
+            hoặc <a href="mailto:madetobloom.official@gmail.com">madetobloom.official@gmail.com</a>.
           </p>
         </div>
       </div>

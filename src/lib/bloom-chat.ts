@@ -1,4 +1,14 @@
-import { CARD_PRICE, PERSONAL_MESSAGE_MAX_LENGTH, QR_MEMORY_PRICE, formatVND } from "./catalog";
+import {
+  CARD_PRICE,
+  PACKAGING_PRICES,
+  PERSONAL_MESSAGE_MAX_LENGTH,
+  QR_MEMORY_PRICE,
+  formatVND,
+} from "./catalog";
+
+const vnd = (n: number) => formatVND(n).replace(" VNĐ", "đ");
+const SG = PACKAGING_PRICES.single;
+const SIG = PACKAGING_PRICES.signature;
 
 /** Free, local product guidance; never invent order details or unconfirmed policies. */
 export function answerBloomQuestion(question: string): string {
@@ -20,9 +30,9 @@ export function answerBloomQuestion(question: string): string {
   if (/card|thiep/.test(q))
     return `BLOOM CARD có 15 mẫu thiệp hoa thiết kế sẵn, giá ${formatVND(CARD_PRICE)}. Đây là sản phẩm độc lập; màu giấy đi cùng thiết kế, không chọn tách riêng và không tự phối hoa.`;
   if (/single|mot bong|loai hoa/.test(q))
-    return "SINGLE BLOOM có 15 mẫu: hoa ly, hồng, tulip, hướng dương và cẩm tú cầu, mỗi loài có 3 kiểu bao bì. Túi mica có quai: 299.000đ; hộp mica tròn: 399.000đ; hộp mica chữ nhật: 499.000đ. Bạn mua mẫu hoàn chỉnh, không phối thêm hoa.";
+    return `SINGLE BLOOM có 15 mẫu: hoa ly, hồng, tulip, hướng dương và cẩm tú cầu, mỗi loài có 3 kiểu bao bì. Túi mica có quai: ${vnd(SG.bag)}; hộp mica tròn: ${vnd(SG.round)}; hộp mica chữ nhật: ${vnd(SG.rect)}. Bạn mua mẫu hoàn chỉnh, không phối thêm hoa.`;
   if (/signature|phoi|bo hoa/.test(q))
-    return "SIGNATURE BLOOM có 15 mẫu phối sẵn. Túi mica có quai: 459.000đ; hộp mica tròn: 699.000đ; hộp mica chữ nhật: 799.000đ. Thiết kế khác nhau theo từng bao bì; không tự phối hoa lúc đặt hàng.";
+    return `SIGNATURE BLOOM có 15 mẫu phối sẵn. Túi mica có quai: ${vnd(SIG.bag)}; hộp mica tròn: ${vnd(SIG.round)}; hộp mica chữ nhật: ${vnd(SIG.rect)}. Thiết kế khác nhau theo từng bao bì; không tự phối hoa lúc đặt hàng.`;
   if (/tinh yeu|to tinh|lang man/.test(q))
     return "Bạn có thể tham khảo SINGLE BLOOM hoa hồng, hoặc BLOOM CARD BLUSH NOTE cho một lời gửi dịu dàng. Đây là gợi ý từ các mẫu có sẵn, không phải thiết kế riêng; xem ảnh tại COLLECTION trước khi chọn nhé.";
   if (/sinh nhat|chuc mung|thanh tuu/.test(q))
@@ -30,6 +40,6 @@ export function answerBloomQuestion(question: string): string {
   if (/cam on|tri an|biet on/.test(q))
     return "Bạn có thể tham khảo SINGLE BLOOM hoa cẩm tú cầu, biểu trưng cho lời cảm ơn chân thành, hoặc BLOOM CARD GREEN SERENADE với sắc trắng và xanh dịu mát.";
   if (/gia|san pham|45|tu van|chon hoa/.test(q))
-    return "MADE TO BLOOM có 45 mẫu hoàn chỉnh: 15 BLOOM CARD từ 239.000đ, 15 SINGLE BLOOM từ 299.000đ, 15 SIGNATURE BLOOM từ 459.000đ. Bạn có thể hỏi về từng dòng, ngân sách hoặc dịp tặng; không có tùy chọn tự phối hoa khi mua.";
+    return `MADE TO BLOOM có 45 mẫu hoàn chỉnh: 15 BLOOM CARD từ ${vnd(CARD_PRICE)}, 15 SINGLE BLOOM từ ${vnd(SG.bag)}, 15 SIGNATURE BLOOM từ ${vnd(SIG.bag)}. Bạn có thể hỏi về từng dòng, ngân sách hoặc dịp tặng; không có tùy chọn tự phối hoa khi mua.`;
   return "Mình là trợ lý tự động, có thể giải đáp về 45 mẫu hoa, giá, lời nhắn, QR MEMORY, giao hàng và bảo quản. Với yêu cầu ngoài các thông tin này, mình chưa có câu trả lời đã xác minh. Bạn muốn tìm hiểu mục nào?";
 }

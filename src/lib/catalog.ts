@@ -88,8 +88,8 @@ export const PACKAGING: Record<PackagingId, { label: string; note: string }> = {
 };
 
 export const PACKAGING_PRICES: Record<"single" | "signature", Record<PackagingId, number>> = {
-  single: { bag: 299000, round: 399000, rect: 499000 },
-  signature: { bag: 459000, round: 699000, rect: 799000 },
+  single: { bag: 369000, round: 589000, rect: 719000 },
+  signature: { bag: 419000, round: 659000, rect: 799000 },
 };
 
 export const PACKAGING_ORDER: PackagingId[] = ["bag", "round", "rect"];
