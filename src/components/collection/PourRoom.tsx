@@ -310,6 +310,7 @@ export function PourRoom({ onOpen }: { onOpen: (art: Artwork) => void }) {
     >
       <span id="single-bloom" className="pr-anchor" />
       <div className="pr-stage">
+        <img className="pr-bg" src={roomEmpty} alt="" aria-hidden="true" />
         <div className="pr-frame">
           <img className="pr-photo" src={roomEmpty} alt="Bốn bục đá trước tường xanh" />
           <img className="pr-photo pr-grown" src={roomBag} alt="" />
