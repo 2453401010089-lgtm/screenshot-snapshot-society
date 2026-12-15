@@ -176,6 +176,7 @@ export function WindowStory() {
       const last = span(p, END, END + 0.07);
       end.style.opacity = String(last);
       end.style.translate = `0 ${(1 - last) * 24}px`;
+      section.toggleAttribute("data-end", last > 0);
       section.toggleAttribute("data-night", night * (1 - span(dawn, 0.1, 0.45)) > 0.5);
     };
 
@@ -255,10 +256,10 @@ export function WindowStory() {
               ))}
             </p>
           ))}
-          <div className="ws-end">
-            <p className="ws-brand">Made to Bloom</p>
-            <p>Hoa sáp thơm, giữ một cảm xúc ở lại lâu hơn.</p>
-          </div>
+        </div>
+        <div className="ws-end">
+          <p className="ws-brand">Made to Bloom</p>
+          <p>Hoa sáp thơm, giữ một cảm xúc ở lại lâu hơn.</p>
         </div>
       </div>
     </section>

@@ -7155,3 +7155,45 @@ li:hover > .fa-spot {
     height: calc(100svh - 5rem);
   }
 }
+
+/* the last words stand level with the gifts, lit from behind */
+.ws .ws-end {
+  position: absolute;
+  inset: auto auto 17% 10%;
+  width: min(38%, 36rem);
+  text-align: center;
+  text-shadow:
+    0 0 10px rgb(255 248 232 / 0.95),
+    0 0 28px rgb(255 236 196 / 0.9);
+}
+.ws-end::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -70% -18%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 220 / 0.92),
+    rgb(255 236 198 / 0.55) 55%,
+    transparent
+  );
+}
+.ws .ws-end .ws-brand {
+  font-size: clamp(2.6rem, 5.2vw, 5rem);
+}
+.ws .ws-end p + p {
+  font-size: clamp(1.15rem, 1.65vw, 1.55rem);
+}
+.ws[data-end] .ws-text::before {
+  opacity: 0;
+}
+.ws[data-narrow] .ws-end {
+  inset: 2rem 1.5rem auto;
+  width: auto;
+}
+.ws[data-narrow] .ws-end::before {
+  display: none;
+}
+.ws[data-narrow] .ws-end .ws-brand {
+  font-size: 2.6rem;
+}
