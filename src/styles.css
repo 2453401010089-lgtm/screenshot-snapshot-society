@@ -10348,7 +10348,7 @@ li:hover > .fa-spot {
   fill: var(--burgundy);
 }
 .ab-sh-fee text,
-.ab-sh-near .ab-sh-fee text {
+.ab-sh-stage .ab-sh-fee text {
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 500;
@@ -10373,7 +10373,7 @@ li:hover > .fa-spot {
   filter: drop-shadow(0 6px 8px rgb(74 20 36 / 0.35));
 }
 .ab-sh-slip text,
-.ab-sh-near .ab-sh-slip text {
+.ab-sh-stage .ab-sh-slip text {
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 500;
@@ -10382,7 +10382,7 @@ li:hover > .fa-spot {
   paint-order: normal;
 }
 .ab-sh-slip .ab-sh-slip-h,
-.ab-sh-near .ab-sh-slip .ab-sh-slip-h {
+.ab-sh-stage .ab-sh-slip .ab-sh-slip-h {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.24em;
