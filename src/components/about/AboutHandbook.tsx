@@ -1,46 +1,20 @@
 import { useEffect, useRef } from "react";
 
 import message from "@/assets/about/about-message.webp.asset.json";
-import packing from "@/assets/about/about-packing.webp.asset.json";
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
 import { AboutCare } from "@/components/about/AboutCare";
 import { AboutOpening } from "@/components/about/AboutOpening";
+import { AboutShip } from "@/components/about/AboutShip";
 import { AboutQr } from "@/components/about/AboutQr";
-import making from "@/assets/story/story-making.webp.asset.json";
 import {
   MESSAGE_FONTS,
   MESSAGE_FONT_ORDER,
-  PACKAGING,
-  PACKAGING_ORDER,
   PERSONAL_MESSAGE_MAX_LENGTH,
   QR_MEMORY_PRICE,
   SIGNATURES,
   formatVND,
 } from "@/lib/catalog";
-import {
-  DELIVERY_END_HOUR,
-  DELIVERY_START_HOUR,
-  FREE_SHIPPING_RADIUS_KM,
-  MIN_LEAD_TIME_HOURS,
-  STANDARD_SHIPPING_FEE,
-  STORE_ADDRESS,
-} from "@/lib/delivery";
-
-const JOURNEY = [
-  { t: "Chuẩn bị đơn hàng", d: "Cửa hàng xác nhận mẫu, lời nhắn và thời gian giao bạn đã chọn." },
-  {
-    t: "Đóng gói",
-    d: "Sản phẩm được đặt trong đúng bao bì mica của mẫu và kiểm tra lại trước khi rời tiệm.",
-  },
-  {
-    t: "Vận chuyển",
-    d: "Món quà được mang đi từ cửa hàng tại Tân Định, giữ thẳng đứng suốt quãng đường.",
-  },
-  {
-    t: "Giao đến người nhận",
-    d: "Trao tận tay tại địa chỉ nhận trong khung giờ đã được xác nhận.",
-  },
-];
+import { STANDARD_SHIPPING_FEE } from "@/lib/delivery";
 
 const COVERED = [
   "Sản phẩm bị vỡ, nứt bao bì mica hoặc hoa bị rơi, gãy trong quá trình vận chuyển.",
@@ -117,8 +91,6 @@ export function AboutHandbook() {
     return () => io.disconnect();
   }, []);
 
-  const fee = formatVND(STANDARD_SHIPPING_FEE);
-  const hours = `${String(DELIVERY_START_HOUR).padStart(2, "0")}:00 – ${DELIVERY_END_HOUR}:00`;
   const sample = SIGNATURES["ivory-muse"].images.rect;
 
   return (
@@ -131,104 +103,8 @@ export function AboutHandbook() {
       {/* 02 — Botanical care chart */}
       <AboutCare />
 
-      {/* 04 — The journey of a bloom */}
-      <section id="ab-ship" className="ab-ship" aria-labelledby="ab-ship-h">
-        <div className="ab-wrap">
-          <header className="ab-head">
-            <p className="ab-mark" data-ab>
-              {"\u00a0THE JOURNEY OF A BLOOM"}
-            </p>
-            <h2 id="ab-ship-h" className="ab-h" data-ab>
-              SHIPPING <em>&amp;</em> DELIVERY
-            </h2>
-          </header>
-          <div className="ab-ship-photos">
-            <figure className="ab-ship-photo ab-ship-photo-a" data-ab>
-              <img
-                src={making.url}
-                alt="Đôi tay đang sắp đặt hoa trên bàn làm việc"
-                width={1100}
-                height={734}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure className="ab-ship-photo ab-ship-photo-b" data-ab>
-              <img
-                src={packing.url}
-                alt="Đôi tay đặt hộp mica tròn vào hộp giấy lót giấy lụa"
-                width={1300}
-                height={867}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          </div>
-          <div className="ab-route">
-            <svg
-              className="ab-route-line"
-              viewBox="0 0 1200 160"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M0,110 C150,10 250,150 400,80 S650,20 800,90 1050,150 1200,50" />
-            </svg>
-            <ol>
-              {JOURNEY.map((j, i) => (
-                <li key={j.t} data-ab style={{ transitionDelay: `${i * 110}ms` }}>
-                  <span className="ab-stop">{i + 1}</span>
-                  <h3>{j.t}</h3>
-                  <p>{j.d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <dl className="ab-facts">
-            <div data-ab>
-              <dt>DELIVERY AREA</dt>
-              <dd>
-                <strong>TP. Hồ Chí Minh</strong>
-                Hiện chỉ nhận giao đến địa chỉ tại TP. Hồ Chí Minh, xuất phát từ {STORE_ADDRESS}.
-              </dd>
-            </div>
-            <div data-ab>
-              <dt>DELIVERY TIME</dt>
-              <dd>
-                <strong>{hours}</strong>
-                Giao mỗi ngày theo ngày và giờ bạn chọn. Đơn giao trong ngày cần đặt trước ít nhất{" "}
-                {MIN_LEAD_TIME_HOURS} giờ; thời gian giao sẽ được cửa hàng xác nhận lại.
-              </dd>
-            </div>
-            <div data-ab>
-              <dt>SHIPPING FEE</dt>
-              <dd>
-                <strong>0đ · {fee}</strong>
-                Miễn phí trong bán kính {FREE_SHIPPING_RADIUS_KM} km tính từ cửa hàng; ngoài{" "}
-                {FREE_SHIPPING_RADIUS_KM} km là {fee} cho mỗi đơn hàng.
-              </dd>
-            </div>
-          </dl>
-          <aside className="ab-transit" data-ab>
-            <h3>IN TRANSIT</h3>
-            <div>
-              <p>
-                <b>Quy cách đóng gói.</b> Mỗi sản phẩm được giao trong chính bao bì mica của mẫu —{" "}
-                {PACKAGING_ORDER.map((p) => PACKAGING[p].label.toLowerCase()).join(", ")} — để hoa
-                được che chắn và giữ nguyên dáng.
-              </p>
-              <p>
-                <b>Khi đơn hàng đến chậm.</b> Nếu quá khung giờ đã xác nhận mà bạn chưa nhận được
-                hàng, hãy liên hệ cửa hàng để được cập nhật tình trạng đơn.
-              </p>
-              <p>
-                <b>Khi sản phẩm gặp vấn đề.</b> Hãy chụp ảnh sản phẩm ngay lúc nhận và gửi cho cửa
-                hàng; cách xử lý được nêu ở phần{" "}
-                <a href="#ab-promise">WARRANTY &amp; PRODUCT COMMITMENT</a>.
-              </p>
-            </div>
-          </aside>
-        </div>
-      </section>
+      {/* 03 — The journey of a bloom */}
+      <AboutShip />
 
       {/* 05 — The promise of quality */}
       <section id="ab-promise" className="ab-promise" aria-labelledby="ab-promise-h">

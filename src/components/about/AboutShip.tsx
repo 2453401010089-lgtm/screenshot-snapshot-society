@@ -1,0 +1,345 @@
+import { useEffect, useRef, useState } from "react";
+
+import bag from "@/assets/about/ship-bag.webp";
+import box from "@/assets/about/care-box.webp";
+import { PACKAGING, PACKAGING_ORDER, formatVND } from "@/lib/catalog";
+import { FREE_SHIPPING_RADIUS_KM, STANDARD_SHIPPING_FEE } from "@/lib/delivery";
+
+const STEPS = [
+  {
+    t: "Chuẩn bị đơn hàng",
+    d: "Cửa hàng xác nhận mẫu, lời nhắn và thời gian giao bạn đã chọn.",
+  },
+  {
+    t: "Đóng gói",
+    d: "Sản phẩm được kiểm tra, cố định và bảo vệ để hạn chế trầy xước, nứt vỡ hay xô lệch bố cục hoa, rồi đựng trong túi giấy MADE TO BLOOM. Bloom Card có bao bì bảo vệ riêng, tránh gập và ẩm.",
+  },
+  {
+    t: "Vận chuyển",
+    d: "Món quà được mang đi từ cửa hàng tại Tân Định đến địa chỉ của người nhận.",
+  },
+  {
+    t: "Giao đến người nhận",
+    d: "Món quà được trao tận tay người nhận trong khung giờ đã xác nhận.",
+  },
+] as const;
+
+type Map = {
+  box: string;
+  store: [number, number];
+  ring: number;
+  near: [number, number];
+  home: [number, number];
+  path: string;
+  bag: number;
+  streets: string[];
+};
+
+const WIDE: Map = {
+  box: "0 0 1200 640",
+  store: [210, 470],
+  ring: 165,
+  near: [320, 392],
+  home: [1010, 170],
+  path: "M210,470 C330,525 420,330 560,385 S770,525 870,335 S965,205 1010,170",
+  bag: 128,
+  streets: [
+    "M0,120 C200,80 380,160 600,110 S1000,60 1200,100",
+    "M0,300 C240,250 420,330 640,280 S1000,230 1200,270",
+    "M0,560 C220,520 460,600 700,540 S1040,500 1200,540",
+    "M140,0 C170,160 110,300 150,460 S120,600 150,640",
+    "M470,0 C500,140 440,300 480,420 S520,560 490,640",
+    "M820,0 C850,130 790,300 830,430 S870,560 840,640",
+    "M1100,0 C1120,150 1070,300 1110,420 S1140,560 1110,640",
+  ],
+};
+const TALL: Map = {
+  box: "0 0 390 520",
+  store: [92, 430],
+  ring: 88,
+  near: [146, 384],
+  home: [300, 92],
+  path: "M92,430 C150,470 250,420 215,340 S110,300 180,230 S320,190 300,92",
+  bag: 84,
+  streets: [
+    "M0,90 C100,60 200,120 390,80",
+    "M0,230 C120,190 240,260 390,210",
+    "M0,390 C110,350 250,430 390,380",
+    "M70,0 C90,140 50,300 80,520",
+    "M200,0 C220,140 180,300 210,520",
+    "M330,0 C350,140 310,300 340,520",
+  ],
+};
+
+const PETALS = Array.from({ length: 16 }, (_, i) => ({
+  a: (i / 16) * Math.PI * 2 + (i % 3) * 0.2,
+  d: 46 + ((i * 23) % 40),
+  delay: ((i * 0.05) % 0.5).toFixed(2),
+}));
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (v: number) => v * v * (3 - 2 * v);
+
+/** SHIPPING & DELIVERY: the gift is boxed, bagged and travels across a paper map to the door as you scroll. */
+export function AboutShip() {
+  const track = useRef<HTMLDivElement | null>(null);
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const progRef = useRef<SVGPathElement | null>(null);
+  const bagRef = useRef<SVGGElement | null>(null);
+  const [tall, setTall] = useState(false);
+  const m = tall ? TALL : WIDE;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const on = () => setTall(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    const stage = el?.querySelector<HTMLElement>(".ab-sh-stage");
+    const path = pathRef.current;
+    const prog = progRef.current;
+    const bagG = bagRef.current;
+    if (!el || !stage || !path || !prog || !bagG) return;
+    const len = path.getTotalLength();
+    prog.style.strokeDasharray = `${len} ${len}`;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let step = -1;
+    let target = 0;
+    let p = 0;
+    const [sx, sy] = m.store;
+
+    const draw = () => {
+      const drop = ease(clamp((p - 0.2) / 0.18));
+      const t = ease(clamp((p - 0.42) / 0.4));
+      const pt = path.getPointAtLength(t * len);
+      const bob = t > 0 && t < 1 ? Math.sin(t * 40) * 2.5 : 0;
+      const x = t > 0 ? pt.x : sx;
+      const y = (t > 0 ? pt.y : sy) + (1 - drop) * -220 + bob;
+      bagG.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      bagG.style.opacity = String(clamp(drop * 1.4));
+      prog.style.strokeDashoffset = String(len * (1 - t));
+      const s = p < 0.2 ? 1 : p < 0.42 ? 2 : p < 0.82 ? 3 : 4;
+      if (s !== step) {
+        step = s;
+        stage.dataset["step"] = String(s);
+      }
+    };
+    const read = () => {
+      const r = el.getBoundingClientRect();
+      const span = el.offsetHeight - stage.offsetHeight;
+      target = clamp(-r.top / Math.max(1, span));
+    };
+    const frame = () => {
+      raf = 0;
+      p += (target - p) * (reduce ? 1 : 0.14);
+      draw();
+      if (Math.abs(target - p) > 0.0005) raf = requestAnimationFrame(frame);
+    };
+    const onScroll = () => {
+      read();
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    read();
+    p = target;
+    draw();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [m]);
+
+  const fee = formatVND(STANDARD_SHIPPING_FEE);
+  const [sx, sy] = m.store;
+  const [hx, hy] = m.home;
+  const [nx, ny] = m.near;
+  const bw = m.bag;
+  const bh = (bw * 594) / 623;
+  const boxW = bw * 0.78;
+
+  return (
+    <section id="ab-ship" className="ab-sh" aria-labelledby="ab-ship-h">
+      <div className="ab-wrap ab-sh-head">
+        <header className="ab-head">
+          <p className="ab-mark" data-ab>
+            THE JOURNEY OF A BLOOM
+          </p>
+          <h2 id="ab-ship-h" className="ab-h" data-ab>
+            SHIPPING <em>&amp;</em> DELIVERY
+          </h2>
+          <p className="ab-sh-lead" data-ab>
+            Món quà được mang từ cửa hàng đến đúng địa chỉ bạn cung cấp.
+          </p>
+        </header>
+      </div>
+
+      <div className="ab-sh-track" ref={track}>
+        <div className="ab-sh-stage" data-step="1">
+          <svg
+            className="ab-sh-map"
+            viewBox={m.box}
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Hành trình món quà từ cửa hàng đến địa chỉ người nhận"
+          >
+            <g className="ab-sh-streets">
+              {m.streets.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+
+            <circle className="ab-sh-ring" cx={sx} cy={sy} r={m.ring} />
+            <text className="ab-sh-ringtxt" x={sx} y={sy - m.ring - 10} textAnchor="middle">
+              ≤ {FREE_SHIPPING_RADIUS_KM} KM · MIỄN PHÍ
+            </text>
+
+            <path ref={pathRef} className="ab-sh-route" d={m.path} />
+            <path ref={progRef} className="ab-sh-routeon" d={m.path} />
+
+            <g className="ab-sh-near" transform={`translate(${nx} ${ny})`}>
+              <circle r="6" />
+              <text y="-12" textAnchor="middle">
+                0đ
+              </text>
+            </g>
+
+            <g className="ab-sh-store" transform={`translate(${sx} ${sy})`}>
+              <circle className="ab-sh-pulse" r="12" />
+              <circle r="9" />
+              <text y="30" textAnchor="middle">
+                MADE TO BLOOM
+              </text>
+              <text className="ab-sh-sub" y="46" textAnchor="middle">
+                Tân Định
+              </text>
+            </g>
+
+            <g className="ab-sh-home" transform={`translate(${hx} ${hy})`}>
+              <circle className="ab-sh-pulse" r="12" />
+              <path d="M0,-4 L11,-14 L22,-4 L22,12 L-0,12 Z" transform="translate(-11 -2)" />
+              <text y="34" textAnchor="middle">
+                ĐỊA CHỈ NGƯỜI NHẬN
+              </text>
+              <g className="ab-sh-fee" transform="translate(0 52)">
+                <rect x="-84" y="-14" width="168" height="26" rx="13" />
+                <text y="4" textAnchor="middle">
+                  {`> ${FREE_SHIPPING_RADIUS_KM} KM · ${fee}`}
+                </text>
+              </g>
+              <g className="ab-sh-petals">
+                {PETALS.map((pt, i) => (
+                  <ellipse
+                    key={i}
+                    rx="5"
+                    ry="2.6"
+                    style={
+                      {
+                        "--px": `${(Math.cos(pt.a) * pt.d).toFixed(1)}px`,
+                        "--py": `${(Math.sin(pt.a) * pt.d - 18).toFixed(1)}px`,
+                        animationDelay: `${pt.delay}s`,
+                      } as React.CSSProperties
+                    }
+                  />
+                ))}
+              </g>
+            </g>
+
+            <g className="ab-sh-slip" transform={`translate(${sx + 40} ${sy - 150})`}>
+              <rect width="168" height="104" rx="5" />
+              <text x="14" y="24" className="ab-sh-slip-h">
+                ĐƠN HÀNG
+              </text>
+              <text x="14" y="50">
+                ✓ Mẫu hoa
+              </text>
+              <text x="14" y="70">
+                ✓ Lời nhắn
+              </text>
+              <text x="14" y="90">
+                ✓ Thời gian giao
+              </text>
+            </g>
+
+            <image
+              className="ab-sh-box"
+              href={box}
+              x={sx - boxW / 2}
+              y={sy - boxW * 0.9}
+              width={boxW}
+              height={boxW}
+            />
+            <g ref={bagRef} className="ab-sh-bag" style={{ opacity: 0 }}>
+              <ellipse cx="0" cy="3" rx={bw * 0.42} ry="6" className="ab-sh-shadow" />
+              <image href={bag} x={-bw / 2} y={-bh + 2} width={bw} height={bh} />
+            </g>
+          </svg>
+
+          <div className="ab-sh-card">
+            {STEPS.map((s, i) => (
+              <article key={s.t} className="ab-sh-step" data-n={i + 1}>
+                <span className="ab-sh-no" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
+              </article>
+            ))}
+            <p className="ab-sh-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="ab-wrap ab-sh-foot">
+        <dl className="ab-sh-facts">
+          <div data-ab>
+            <dt>DELIVERY AREA</dt>
+            <dd>
+              <strong>TP. Hồ Chí Minh</strong>
+              Hiện chỉ nhận giao đến địa chỉ tại TP. Hồ Chí Minh, xuất phát từ cửa hàng ở Tân Định.
+            </dd>
+          </div>
+          <div data-ab>
+            <dt>SHIPPING FEE</dt>
+            <dd>
+              <strong>0đ · {fee}</strong>
+              Miễn phí trong bán kính {FREE_SHIPPING_RADIUS_KM} km tính từ cửa hàng; ngoài{" "}
+              {FREE_SHIPPING_RADIUS_KM} km là {fee} cho mỗi đơn hàng.
+            </dd>
+          </div>
+        </dl>
+        <aside className="ab-sh-transit" data-ab>
+          <h3>IN TRANSIT</h3>
+          <div>
+            <p>
+              <b>Quy cách đóng gói.</b> Hoa được giao trong chính bao bì mica của mẫu —{" "}
+              {PACKAGING_ORDER.map((p) => PACKAGING[p].label.toLowerCase()).join(", ")} — còn Bloom
+              Card trong bao bì bảo vệ riêng. Mọi đơn hàng đều được đựng trong túi giấy MADE TO
+              BLOOM.
+            </p>
+            <p>
+              <b>Khi đơn hàng đến chậm.</b> Nếu quá khung giờ đã xác nhận mà bạn chưa nhận được
+              hàng, hãy liên hệ cửa hàng để được cập nhật tình trạng đơn.
+            </p>
+            <p>
+              <b>Khi sản phẩm gặp vấn đề.</b> Hãy chụp ảnh hoặc quay video ngay lúc nhận và gửi cho
+              cửa hàng; cách xử lý được nêu ở phần{" "}
+              <a href="#ab-promise">WARRANTY &amp; PRODUCT COMMITMENT</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
