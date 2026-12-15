@@ -12071,7 +12071,7 @@ li:hover > .fa-spot {
   mask: var(--lf) center / 100% 100% no-repeat;
   opacity: 0;
   filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.25));
-  animation: ab-sh-wind var(--d) linear var(--dl) infinite;
+  will-change: transform, opacity;
 }
 .ab-sh-wind i::after {
   content: "";
@@ -12081,25 +12081,6 @@ li:hover > .fa-spot {
   top: 50%;
   height: 1px;
   background: rgba(255, 255, 240, 0.35);
-}
-@keyframes ab-sh-wind {
-  0% {
-    opacity: 0;
-    transform: translate(-6vw, 0) rotate(var(--r0));
-  }
-  8% {
-    opacity: 0.9;
-  }
-  50% {
-    transform: translate(50vw, var(--dy)) rotate(calc((var(--r0) + var(--r1)) / 2));
-  }
-  92% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(106vw, calc(var(--dy) * -0.5)) rotate(var(--r1));
-  }
 }
 @media (max-width: 899px) {
   .ab-sh-wind i:nth-child(n + 7) {
