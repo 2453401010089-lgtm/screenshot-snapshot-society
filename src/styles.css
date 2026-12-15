@@ -8494,15 +8494,14 @@ li:hover > .fa-spot {
   }
 }
 
-/* Our Story — the ending: an envelope opens, a letter slides out, the camera moves in and the words are written */
+/* Our Story — the ending: an envelope opens as you scroll, a letter slides out, the camera moves in and the words are written */
 .fin {
   position: relative;
-  height: 600svh;
+  height: 680svh;
   background: linear-gradient(180deg, #671936 0%, #4a0f27 45%, #34091b 100%);
 }
 .fin-stage {
   --k0: 0.6;
-  --k1: 2.6;
   position: sticky;
   top: 5rem;
   height: calc(100svh - 5rem);
@@ -8579,219 +8578,66 @@ li:hover > .fa-spot {
   z-index: 3;
 }
 
-/* the camera and the scene (670 x 570 units, one unit = one scene px) */
+/* the scene (680 x 600 units): its position and size are written by the scroll, nothing here animates on its own */
 .env-cam {
   position: absolute;
   inset: 0;
-  perspective: 1500px;
-  perspective-origin: 50% 40%;
 }
 .env-scene {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 670px;
-  height: 570px;
-  margin: -215px 0 0 -328px;
-  transform-origin: 328px 215px;
-  transform: translateY(calc(var(--k0) * 70px)) scale(var(--k0)) rotateX(0) rotateY(0);
+  width: 680px;
+  height: 600px;
+  margin: -300px 0 0 -340px;
+  transform-origin: 340px 300px;
+  transform: translate3d(0, 3svh, 0) scale(var(--k0));
+  will-change: transform;
   opacity: 0;
-  transition:
-    transform 3s cubic-bezier(0.55, 0.05, 0.2, 1),
-    opacity 1.2s ease;
+  transition: opacity 1.2s ease;
 }
 .fin:not([data-step="-1"]) .env-scene {
   opacity: 1;
 }
-.fin[data-step="3"] .env-scene,
-.fin[data-step="4"] .env-scene,
-.fin[data-step="5"] .env-scene {
-  transform: translateY(5.5svh) scale(var(--k1)) rotateX(9deg) rotateY(-5deg);
+.env-cv {
+  position: absolute;
+  inset: 0;
+  width: 680px;
+  height: 600px;
+  max-width: none;
 }
-.env-l {
+
+/* the letter lives between the back and the front of the envelope: it is cut off at the mouth */
+.env-lw {
   position: absolute;
   top: 0;
   left: 0;
-  width: 670px;
-  height: 570px;
-  max-width: none;
-  user-select: none;
-  pointer-events: none;
-}
-.env-back {
-  opacity: 0;
-  clip-path: path(
-    evenodd,
-    "M0 0H670V570H0Z M292 60L372 60L430 130L495 130L495 372L162 372L162 130L231 130Z"
-  );
-  transition: opacity 0.25s ease 1.5s;
-}
-.env-inside {
-  left: 140px;
-  top: 238px;
-  width: 382px;
-  height: 284px;
-  background: linear-gradient(180deg, #5f6653 0%, #7f8670 60%, #8f967f 100%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-/* the flap seen from inside, flat behind the letter, so there is no gap once it has flipped */
-.env-flapfill {
-  clip-path: polygon(136px 242px, 522px 242px, 372px 58px, 292px 58px);
-  background: linear-gradient(180deg, #a9ae9a 0%, #9ba18b 100%);
-  opacity: 0;
-  transition: opacity 0.25s ease 1.5s;
-}
-.fin[data-step="1"] .env-flapfill,
-.fin[data-step="2"] .env-flapfill,
-.fin[data-step="3"] .env-flapfill,
-.fin[data-step="4"] .env-flapfill,
-.fin[data-step="5"] .env-flapfill {
-  opacity: 1;
-}
-.env-front {
-  opacity: 0;
-  clip-path: polygon(136px 240px, 281px 368px, 375px 368px, 521px 240px, 523px 522px, 136px 522px);
-  transition: opacity 0.25s ease;
-}
-.env-closed {
-  clip-path: path(
-    evenodd,
-    "M0 0H670V570H0Z M136 238L522 238L355 396L372 422L362 448L328 464L294 448L284 422L301 396Z"
-  );
-  transition: opacity 0.25s ease 1.5s;
-}
-.fin[data-step="1"] .env-back,
-.fin[data-step="2"] .env-back,
-.fin[data-step="3"] .env-back,
-.fin[data-step="4"] .env-back,
-.fin[data-step="5"] .env-back,
-.fin[data-step="1"] .env-inside,
-.fin[data-step="2"] .env-inside,
-.fin[data-step="3"] .env-inside,
-.fin[data-step="4"] .env-inside,
-.fin[data-step="5"] .env-inside,
-.fin[data-step="1"] .env-front,
-.fin[data-step="2"] .env-front,
-.fin[data-step="3"] .env-front,
-.fin[data-step="4"] .env-front,
-.fin[data-step="5"] .env-front {
-  opacity: 1;
-}
-.fin[data-step="1"] .env-closed,
-.fin[data-step="2"] .env-closed,
-.fin[data-step="3"] .env-closed,
-.fin[data-step="4"] .env-closed,
-.fin[data-step="5"] .env-closed {
-  opacity: 0;
-}
-
-/* the wax seal wakes up before the flap lifts */
-.env-sealglow {
-  position: absolute;
-  left: 288px;
-  top: 382px;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(255 200 210 / 0.9),
-    rgb(255 160 190 / 0.35) 60%,
-    transparent
-  );
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: env-pulse 2.8s ease-in-out infinite;
-  pointer-events: none;
-}
-.fin[data-step="1"] .env-sealglow,
-.fin[data-step="2"] .env-sealglow,
-.fin[data-step="3"] .env-sealglow,
-.fin[data-step="4"] .env-sealglow,
-.fin[data-step="5"] .env-sealglow {
-  display: none;
-}
-@keyframes env-pulse {
-  0%,
-  100% {
-    opacity: 0.1;
-    scale: 0.8;
-  }
-  50% {
-    opacity: 0.85;
-    scale: 1.25;
-  }
-}
-
-/* the flap lifts away from us, about the top edge of the envelope */
-.env-flapwrap {
-  position: absolute;
-  inset: 0;
-  perspective: 900px;
-  perspective-origin: 50% 238px;
-  pointer-events: none;
-}
-.env-flap {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform-origin: 50% 238px;
-  transform: rotateX(0deg);
-  transition:
-    transform 1.6s cubic-bezier(0.5, 0, 0.2, 1),
-    opacity 0.08s linear 1.55s;
-}
-.fin[data-step="1"] .env-flap,
-.fin[data-step="2"] .env-flap,
-.fin[data-step="3"] .env-flap,
-.fin[data-step="4"] .env-flap,
-.fin[data-step="5"] .env-flap {
-  transform: rotateX(-158deg);
-  opacity: 0;
-}
-.env-face {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 670px;
-  height: 570px;
-  max-width: none;
-  backface-visibility: hidden;
-}
-.env-flap-front {
-  clip-path: path("M136 238L522 238L355 396L372 422L362 448L328 464L294 448L284 422L301 396Z");
-}
-.env-flap-back {
-  transform: rotateX(180deg);
-  clip-path: path("M136 238L522 238L355 396L372 422L362 448L328 464L294 448L284 422L301 396Z");
-  background: linear-gradient(180deg, #a2a891 0%, #8a9179 100%);
-}
-
-/* the letter: slides up out of the envelope, only half way */
-.env-slot {
-  left: 166px;
-  top: 0;
-  width: 325px;
-  height: 522px;
+  width: 680px;
+  height: 258px;
   overflow: hidden;
-  clip-path: none;
+  pointer-events: none;
+}
+.env-lw::after {
+  content: "";
+  position: absolute;
+  left: 140px;
+  right: 150px;
+  bottom: 0;
+  height: 34px;
+  background: linear-gradient(0deg, rgb(35 12 20 / 0.45), transparent);
 }
 .env-paper {
   position: absolute;
-  left: 0;
-  top: 370px;
-  width: 325px;
-  height: 330px;
+  top: 0;
+  left: 173px;
+  width: 330px;
+  height: 430px;
+  transform: translate3d(0, 272px, 0);
   background: linear-gradient(180deg, #fffaf0 0%, #f8eedb 100%);
-  box-shadow: 0 -4px 14px rgb(40 10 20 / 0.25);
-  transition: top 1.8s cubic-bezier(0.45, 0, 0.2, 1);
-}
-.fin[data-step="2"] .env-paper,
-.fin[data-step="3"] .env-paper,
-.fin[data-step="4"] .env-paper,
-.fin[data-step="5"] .env-paper {
-  top: 130px;
+  box-shadow:
+    0 -4px 14px rgb(40 10 20 / 0.25),
+    inset 0 0 46px rgb(196 150 108 / 0.16);
+  will-change: transform;
 }
 .env-sheen {
   position: absolute;
@@ -8807,53 +8653,39 @@ li:hover > .fa-spot {
 }
 .env-text {
   position: absolute;
-  left: 47px;
-  top: 14px;
-  width: 230px;
-  height: 160px;
+  left: 28px;
+  top: 26px;
+  width: 274px;
+  height: 196px;
   color: #5a1426;
   font-family: "Charm", "Dancing Script", cursive;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 15.5px;
+  line-height: 1.42;
   text-align: center;
 }
 .fin-p {
+  --p: 0;
+  --o: 0;
   position: absolute;
-  inset: 0 0 auto;
+  inset: auto 0;
+  top: 50%;
+  translate: 0 -50%;
   text-wrap: balance;
-  opacity: 0;
-  transition: opacity 0.6s ease;
+  opacity: var(--o);
 }
-.fin[data-step="3"] .fin-p[data-at="3"],
-.fin[data-step="4"] .fin-p[data-at="4"],
-.fin[data-step="5"] .fin-p[data-at="5"] {
-  opacity: 1;
-}
+/* each word is written while the scroll passes its share of the paragraph (--p is 0..1, --n words, --w this word) */
 .fin-w {
+  --f: clamp(0, calc(var(--p) * var(--n) - var(--w)), 1);
+  --g: calc(var(--f) * (1 - var(--f)) * 3.6);
   display: inline-block;
-  clip-path: inset(-30% 100% -30% 0);
-  transition: clip-path 0s linear 0.7s;
-}
-.fin[data-step="3"] [data-at="3"] .fin-w,
-.fin[data-step="4"] [data-at="4"] .fin-w,
-.fin[data-step="5"] [data-at="5"] .fin-w {
-  clip-path: inset(-30% 0 -30% 0);
-  transition: clip-path 0.42s ease-out calc(1.4s + var(--w) * 0.11s);
-  animation: fin-ink 1.5s ease-out calc(1.4s + var(--w) * 0.11s) both;
-}
-@keyframes fin-ink {
-  0% {
-    text-shadow:
-      0 0 6px rgb(255 180 120 / 0.9),
-      0 0 2px rgb(255 214 160 / 1);
-  }
-  100% {
-    text-shadow: none;
-  }
+  clip-path: inset(-30% calc((1 - var(--f)) * 100%) -30% 0);
+  text-shadow:
+    0 0 6px rgb(255 180 120 / var(--g)),
+    0 0 2px rgb(255 214 160 / var(--g));
 }
 .fin-end {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   justify-items: center;
 }
 .fin-thanks {
@@ -8890,7 +8722,7 @@ li:hover > .fa-spot {
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 1s ease 4.2s,
+    opacity 0.9s ease,
     background 0.3s,
     color 0.3s;
 }
@@ -8919,22 +8751,6 @@ li:hover > .fa-spot {
 @media (prefers-reduced-motion: reduce) {
   .fin {
     height: auto;
-  }
-  .env-scene,
-  .env-flap,
-  .env-paper,
-  .env-back,
-  .env-front,
-  .env-closed {
-    transition: none;
-  }
-  .fin-w {
-    clip-path: none;
-    animation: none;
-    transition: none;
-  }
-  .env-sealglow {
-    animation: none;
   }
   .fin-cta {
     opacity: 1;
