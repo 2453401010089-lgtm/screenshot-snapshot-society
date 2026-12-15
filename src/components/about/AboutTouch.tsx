@@ -14,7 +14,7 @@ import {
 const CAPTIONS = [
   {
     k: "PERSONAL MESSAGE",
-    d: "Bạn gửi lời nhắn riêng, cửa hàng viết lên sản phẩm bằng bút màu trắng. Bạn chọn kiểu chữ hợp với cảm xúc muốn gửi; cửa hàng kiểm tra chính tả trước khi viết.",
+    d: "Dịch vụ miễn phí: cửa hàng viết lời nhắn của bạn lên thiệp, hoặc trực tiếp lên bề mặt hộp mica bằng bút trắng. Bạn chọn kiểu chữ; cửa hàng kiểm tra chính tả trước khi viết.",
   },
   {
     k: "QR MEMORY",
@@ -22,7 +22,7 @@ const CAPTIONS = [
   },
   {
     k: "DÙNG CHO MỌI SẢN PHẨM",
-    d: "Cả lời nhắn và QR Memory đều có thể chọn cho từng sản phẩm Signature Bloom.",
+    d: "Lời nhắn (viết lên thiệp hoặc lên mặt hộp mica) và QR Memory đều có thể chọn cho từng sản phẩm Signature Bloom.",
   },
   {
     k: "KỂ CẢ BLOOM CARD",
@@ -178,16 +178,24 @@ export function AboutTouch() {
                 <span className="ab-tc-free">MIỄN PHÍ</span>
               </div>
               <div className="ab-tc-face ab-tc-back">
+                <img
+                  className="ab-tc-paper"
+                  src={paper}
+                  alt=""
+                  width={573}
+                  height={682}
+                  aria-hidden="true"
+                />
                 <div className="ab-tc-sticker">
                   <Qr />
                 </div>
                 <ul className="ab-tc-kinds">
+                  <li>https://</li>
                   <li>Video</li>
                   <li>Hình ảnh</li>
                   <li>Album</li>
                   <li>Bài hát</li>
                 </ul>
-                <p className="ab-tc-url">https://…</p>
                 <span className="ab-tc-price">+{formatVND(QR_MEMORY_PRICE)}</span>
               </div>
             </div>
