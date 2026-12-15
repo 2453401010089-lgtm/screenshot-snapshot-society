@@ -7710,3 +7710,173 @@ li:hover > .fa-spot {
     animation: none;
   }
 }
+
+/* Our Story — a small corner of a room, and the camera pulling back */
+.kc {
+  position: relative;
+  height: 520svh;
+  background: linear-gradient(to bottom, #4a0f22 100svh, #140a06 140svh);
+}
+.kc-stage {
+  --edge: 38%;
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  overflow: hidden;
+  color: #fbeee0;
+  background: #140a06;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--edge));
+}
+.kc-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1344px;
+  max-width: none;
+  height: 756px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.kc-dust,
+.kc-scrim,
+.kc-dark,
+.kc-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* a soft shade on the wall side so the words always read */
+.kc-scrim {
+  background: linear-gradient(90deg, rgb(28 11 6 / 0.7), rgb(28 11 6 / 0.35) 42%, transparent 66%);
+}
+.kc-dark {
+  opacity: 0;
+}
+.kc-veil {
+  background: #4a0f22;
+}
+.kc-text {
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  width: min(38%, 34rem);
+  transform: translateY(-50%);
+  pointer-events: none;
+  text-shadow: 0 2px 18px rgb(20 8 4 / 0.85);
+}
+.kc-text p {
+  font-size: clamp(1.02rem, 1.45vw, 1.35rem);
+  line-height: 1.8;
+}
+.kc-title {
+  margin-bottom: 1.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, min(5.6vw, 11vh), 5.6rem);
+  line-height: 1;
+  color: #f6dcb6;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.4s,
+    translate 0.4s;
+}
+.kc-title em {
+  display: block;
+  margin-bottom: 0.2em;
+  font-family: var(--font-editorial);
+  font-size: 0.42em;
+  font-weight: 400;
+  color: #fbeee0;
+}
+.kc-text[data-on] .kc-title {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 1s 0.1s,
+    translate 1s 0.1s;
+}
+.kc-word {
+  display: inline-block;
+  margin-right: 0.24em;
+  opacity: 0;
+  filter: blur(8px);
+  translate: 0 0.5em;
+  transition:
+    opacity 0.3s,
+    filter 0.3s,
+    translate 0.3s;
+}
+.kc-text[data-on] .kc-word {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+  transition: all 0.7s calc(0.3s + var(--d) * 45ms);
+}
+.kc-text--last {
+  width: min(42%, 40rem);
+}
+.kc-text--last p:first-child {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+  line-height: 1.45;
+}
+.kc-text .kc-quote {
+  margin-top: 1.6rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  letter-spacing: 0.04em;
+  color: #f6dcb6;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.kc-text[data-on] .kc-quote {
+  opacity: 1;
+  transition: opacity 1.4s 2.6s;
+}
+/* after the dark, the page warms back to burgundy */
+.kc-dawn {
+  height: 55svh;
+  background: linear-gradient(to bottom, #140a06, var(--burgundy));
+}
+@media (max-aspect-ratio: 1/1) {
+  /* on a phone the picture can be shorter than the screen, so its top melts into the dark */
+  .kc-photo {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  .kc-scrim {
+    background: linear-gradient(
+      180deg,
+      rgb(28 11 6 / 0.82),
+      rgb(28 11 6 / 0.45) 38%,
+      transparent 58%
+    );
+  }
+  .kc-text,
+  .kc-text--last {
+    top: 1.5rem;
+    right: 1.25rem;
+    left: 1.25rem;
+    width: auto;
+    transform: none;
+  }
+  .kc-text p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .kc-text--last p:first-child {
+    font-size: 1.25rem;
+  }
+  .kc-title {
+    margin-bottom: 0.6rem;
+    font-size: 2.3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc {
+    height: calc(100svh - 5rem);
+  }
+}
