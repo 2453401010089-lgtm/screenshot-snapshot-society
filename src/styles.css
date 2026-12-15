@@ -8628,9 +8628,9 @@ li:hover > .fa-spot {
 }
 .env-inside {
   left: 140px;
-  top: 190px;
+  top: 238px;
   width: 382px;
-  height: 332px;
+  height: 284px;
   background: linear-gradient(180deg, #5f6653 0%, #7f8670 60%, #8f967f 100%);
   opacity: 0;
   transition: opacity 0.25s ease;
