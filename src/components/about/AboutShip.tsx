@@ -80,12 +80,41 @@ const PETALS = Array.from({ length: 16 }, (_, i) => ({
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => v * v * (3 - 2 * v);
 
+/** One third of the folded paper map: the same streets, ring and pins as the real map, without the journey. */
+function FoldFace({ m, i }: { m: Map; i: number }) {
+  const [vw, vh] = m.box.split(" ").slice(2).map(Number) as [number, number];
+  return (
+    <div className="ab-sh-face" data-i={i}>
+      <svg
+        viewBox={m.box}
+        preserveAspectRatio="none"
+        style={{ left: `${i * -100}%`, width: "300%" }}
+        width={vw}
+        height={vh}
+      >
+        <rect className="ab-sh-paper" width="100%" height="100%" />
+        <g className="ab-sh-streets">
+          {m.streets.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        <circle className="ab-sh-ring" cx={m.store[0]} cy={m.store[1]} r={m.ring} />
+        <path className="ab-sh-route" d={m.path} />
+        <circle className="ab-sh-pin" cx={m.store[0]} cy={m.store[1]} r="9" />
+        <circle className="ab-sh-pin" cx={m.home[0]} cy={m.home[1]} r="9" />
+      </svg>
+    </div>
+  );
+}
+
 /** SHIPPING & DELIVERY: the gift is boxed, bagged and travels across a paper map to the door as you scroll. */
 export function AboutShip() {
   const track = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const progRef = useRef<SVGPathElement | null>(null);
   const bagRef = useRef<SVGGElement | null>(null);
+  const mapRef = useRef<SVGSVGElement | null>(null);
+  const foldRef = useRef<HTMLDivElement | null>(null);
   const [tall, setTall] = useState(false);
   const m = tall ? TALL : WIDE;
 
@@ -103,7 +132,9 @@ export function AboutShip() {
     const path = pathRef.current;
     const prog = progRef.current;
     const bagG = bagRef.current;
-    if (!el || !stage || !path || !prog || !bagG) return;
+    const mapEl = mapRef.current;
+    const fold = foldRef.current;
+    if (!el || !stage || !path || !prog || !bagG || !mapEl || !fold) return;
     const len = path.getTotalLength();
     prog.style.strokeDasharray = `${len} ${len}`;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -112,10 +143,56 @@ export function AboutShip() {
     let target = 0;
     let p = 0;
     const [sx, sy] = m.store;
+    const INTRO = reduce ? 0 : 0.26; // the folded map stands, opens, and zooms before the journey starts
+    const [vw, vh] = m.box.split(" ").slice(2).map(Number) as [number, number];
+    const fo = fold.querySelector<HTMLElement>(".ab-sh-fo2");
+    const fo3 = fold.querySelector<HTMLElement>(".ab-sh-fo3");
+    const shadow = fold.querySelector<HTMLElement>(".ab-sh-fshadow");
+    let W = 0;
+    let H = 0;
+    const measure = () => {
+      const r = mapEl.getBoundingClientRect();
+      const k = Math.min(r.width / vw, r.height / vh);
+      W = vw * k;
+      H = vh * k;
+      fold.style.setProperty("--W", `${W.toFixed(1)}px`);
+      fold.style.setProperty("--H", `${H.toFixed(1)}px`);
+    };
+    measure();
+
+    const unfold = (u: number) => {
+      const stand = tall ? 0.64 : Math.min(0.78, 0.82 * (stage.clientHeight / Math.max(1, H)));
+      const e = ease(clamp((u - 0.2) / 0.45));
+      const z = ease(clamp((u - 0.62) / 0.38));
+      const theta = 72 * (1 - e);
+      const kk = stand + (1 - stand) * z;
+      const turn = (-20 + 26 * clamp(u / 0.5)) * (1 - e);
+      const cos = Math.cos((theta * Math.PI) / 180);
+      fold.style.setProperty("--a", `${theta.toFixed(2)}deg`);
+      fold.style.setProperty("--a2", `${(-2 * theta).toFixed(2)}deg`);
+      fold.style.setProperty("--a3", `${(2 * theta).toFixed(2)}deg`);
+      fold.style.setProperty("--sh", (Math.sin((theta * Math.PI) / 180) * 0.9).toFixed(3));
+      if (fo) fo.style.transform = `rotateY(${turn.toFixed(2)}deg) scale(${kk.toFixed(4)})`;
+      if (fo3) fo3.style.transform = `translateX(${((-W * cos) / 2).toFixed(1)}px)`;
+      if (shadow) {
+        shadow.style.transform = `translate(0, ${((H * kk) / 2 - 10).toFixed(1)}px) scaleX(${(0.25 + cos * 0.75 + z * 0.1).toFixed(3)})`;
+        shadow.style.opacity = String(0.9 * (1 - z));
+      }
+      fold.style.opacity = String(1 - clamp((u - 0.96) / 0.04));
+      fold.style.visibility = u >= 1 ? "hidden" : "visible";
+      mapEl.style.opacity = String(clamp((u - 0.93) / 0.07));
+      fold.dataset["hint"] = u < 0.12 ? "1" : "0";
+    };
 
     const draw = () => {
-      const drop = ease(clamp((p - 0.2) / 0.18));
-      const t = ease(clamp((p - 0.42) / 0.4));
+      const u = INTRO ? clamp(p / INTRO) : 1;
+      if (INTRO) unfold(u);
+      const stepIntro = u < 1 ? "1" : "0";
+      if (stage.dataset["intro"] !== stepIntro) stage.dataset["intro"] = stepIntro;
+      const q = INTRO ? clamp((p - INTRO) / (1 - INTRO)) : p;
+      const p2 = q;
+      const drop = ease(clamp((p2 - 0.2) / 0.18));
+      const t = ease(clamp((p2 - 0.42) / 0.4));
       const pt = path.getPointAtLength(t * len);
       const bob = t > 0 && t < 1 ? Math.sin(t * 40) * 2.5 : 0;
       const x = t > 0 ? pt.x : sx;
@@ -123,7 +200,7 @@ export function AboutShip() {
       bagG.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       bagG.style.opacity = String(clamp(drop * 1.4));
       prog.style.strokeDashoffset = String(len * (1 - t));
-      const s = p < 0.2 ? 1 : p < 0.42 ? 2 : p < 0.82 ? 3 : 4;
+      const s = p2 < 0.2 ? 1 : p2 < 0.42 ? 2 : p2 < 0.82 ? 3 : 4;
       if (s !== step) {
         step = s;
         stage.dataset["step"] = String(s);
@@ -148,13 +225,17 @@ export function AboutShip() {
     p = target;
     draw();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
-  }, [m]);
+  }, [m, tall]);
 
   const fee = formatVND(STANDARD_SHIPPING_FEE);
   const [sx, sy] = m.store;
@@ -182,106 +263,147 @@ export function AboutShip() {
 
       <div className="ab-sh-track" ref={track}>
         <div className="ab-sh-stage" data-step="1">
-          <svg
-            className="ab-sh-map"
-            viewBox={m.box}
-            preserveAspectRatio="xMidYMid meet"
-            role="img"
-            aria-label="Hành trình món quà từ cửa hàng đến địa chỉ người nhận"
-          >
-            <g className="ab-sh-streets">
-              {m.streets.map((d) => (
-                <path key={d} d={d} />
-              ))}
-            </g>
-
-            <circle className="ab-sh-ring" cx={sx} cy={sy} r={m.ring} />
-            <text className="ab-sh-ringtxt" x={sx} y={sy - m.ring - 10} textAnchor="middle">
-              ≤ {FREE_SHIPPING_RADIUS_KM} KM · MIỄN PHÍ
-            </text>
-
-            <path ref={pathRef} className="ab-sh-route" d={m.path} />
-            <path ref={progRef} className="ab-sh-routeon" d={m.path} />
-
-            <g className="ab-sh-near" transform={`translate(${nx} ${ny})`}>
-              <circle r="6" />
-              <text y="-12" textAnchor="middle">
-                0đ
-              </text>
-            </g>
-
-            <g className="ab-sh-store" transform={`translate(${sx} ${sy})`}>
-              <circle className="ab-sh-pulse" r="12" />
-              <circle r="9" />
-              <text y="30" textAnchor="middle">
-                MADE TO BLOOM
-              </text>
-              <text className="ab-sh-sub" y="46" textAnchor="middle">
-                Tân Định
-              </text>
-            </g>
-
-            <g className="ab-sh-home" transform={`translate(${hx} ${hy})`}>
-              <circle className="ab-sh-pulse" r="12" />
-              <path d="M0,-4 L11,-14 L22,-4 L22,12 L-0,12 Z" transform="translate(-11 -2)" />
-              <text y="34" textAnchor="middle">
-                ĐỊA CHỈ NGƯỜI NHẬN
-              </text>
-              <g className="ab-sh-fee" transform="translate(0 52)">
-                <rect x="-84" y="-14" width="168" height="26" rx="13" />
-                <text y="4" textAnchor="middle">
-                  {`> ${FREE_SHIPPING_RADIUS_KM} KM · ${fee}`}
-                </text>
-              </g>
-              <g className="ab-sh-petals">
-                {PETALS.map((pt, i) => (
-                  <ellipse
-                    key={i}
-                    rx="5"
-                    ry="2.6"
-                    style={
-                      {
-                        "--px": `${(Math.cos(pt.a) * pt.d).toFixed(1)}px`,
-                        "--py": `${(Math.sin(pt.a) * pt.d - 18).toFixed(1)}px`,
-                        animationDelay: `${pt.delay}s`,
-                      } as React.CSSProperties
-                    }
-                  />
+          <div className="ab-sh-mapbox">
+            <svg
+              ref={mapRef}
+              className="ab-sh-map"
+              viewBox={m.box}
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="Hành trình món quà từ cửa hàng đến địa chỉ người nhận"
+            >
+              <rect className="ab-sh-paper" width="100%" height="100%" />
+              <g className="ab-sh-streets">
+                {m.streets.map((d) => (
+                  <path key={d} d={d} />
                 ))}
               </g>
-            </g>
 
-            <g className="ab-sh-slip" transform={`translate(${sx + 40} ${sy - 150})`}>
-              <rect width="168" height="104" rx="5" />
-              <text x="14" y="24" className="ab-sh-slip-h">
-                ĐƠN HÀNG
+              <circle className="ab-sh-ring" cx={sx} cy={sy} r={m.ring} />
+              <text className="ab-sh-ringtxt" x={sx} y={sy - m.ring - 10} textAnchor="middle">
+                ≤ {FREE_SHIPPING_RADIUS_KM} KM · MIỄN PHÍ
               </text>
-              <text x="14" y="50">
-                ✓ Mẫu hoa
-              </text>
-              <text x="14" y="70">
-                ✓ Lời nhắn
-              </text>
-              <text x="14" y="90">
-                ✓ Thời gian giao
-              </text>
-            </g>
 
-            <image
-              className="ab-sh-box"
-              href={box}
-              x={sx - boxW / 2}
-              y={sy - boxW * 0.9}
-              width={boxW}
-              height={boxW}
-            />
-            <g ref={bagRef} className="ab-sh-bag" style={{ opacity: 0 }}>
-              <ellipse cx="0" cy="3" rx={bw * 0.42} ry="6" className="ab-sh-shadow" />
-              <image href={bag} x={-bw / 2} y={-bh + 2} width={bw} height={bh} />
-            </g>
-          </svg>
+              <path ref={pathRef} className="ab-sh-route" d={m.path} />
+              <path ref={progRef} className="ab-sh-routeon" d={m.path} />
+
+              <g className="ab-sh-near" transform={`translate(${nx} ${ny})`}>
+                <circle r="6" />
+                <text y="-12" textAnchor="middle">
+                  0đ
+                </text>
+              </g>
+
+              <g className="ab-sh-store" transform={`translate(${sx} ${sy})`}>
+                <circle className="ab-sh-pulse" r="12" />
+                <circle r="9" />
+                <text y="30" textAnchor="middle">
+                  MADE TO BLOOM
+                </text>
+                <text className="ab-sh-sub" y="46" textAnchor="middle">
+                  Tân Định
+                </text>
+              </g>
+
+              <g className="ab-sh-home" transform={`translate(${hx} ${hy})`}>
+                <circle className="ab-sh-pulse" r="12" />
+                <path d="M0,-4 L11,-14 L22,-4 L22,12 L-0,12 Z" transform="translate(-11 -2)" />
+                <text y="34" textAnchor="middle">
+                  ĐỊA CHỈ NGƯỜI NHẬN
+                </text>
+                <g className="ab-sh-fee" transform="translate(0 52)">
+                  <rect x="-84" y="-14" width="168" height="26" rx="13" />
+                  <text y="4" textAnchor="middle">
+                    {`> ${FREE_SHIPPING_RADIUS_KM} KM · ${fee}`}
+                  </text>
+                </g>
+                <g className="ab-sh-petals">
+                  {PETALS.map((pt, i) => (
+                    <ellipse
+                      key={i}
+                      rx="5"
+                      ry="2.6"
+                      style={
+                        {
+                          "--px": `${(Math.cos(pt.a) * pt.d).toFixed(1)}px`,
+                          "--py": `${(Math.sin(pt.a) * pt.d - 18).toFixed(1)}px`,
+                          animationDelay: `${pt.delay}s`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </g>
+              </g>
+
+              <g
+                className="ab-sh-slip"
+                transform={`translate(${tall ? sx + 40 : sx + 205} ${tall ? sy - 150 : sy - 255})`}
+              >
+                <rect width="168" height="104" rx="5" />
+                <text x="14" y="24" className="ab-sh-slip-h">
+                  ĐƠN HÀNG
+                </text>
+                <text x="14" y="50">
+                  ✓ Mẫu hoa
+                </text>
+                <text x="14" y="70">
+                  ✓ Lời nhắn
+                </text>
+                <text x="14" y="90">
+                  ✓ Thời gian giao
+                </text>
+              </g>
+
+              <image
+                className="ab-sh-box"
+                href={box}
+                x={sx - boxW / 2}
+                y={sy - boxW * 0.9}
+                width={boxW}
+                height={boxW}
+              />
+              <g ref={bagRef} className="ab-sh-bag" style={{ opacity: 0 }}>
+                <ellipse cx="0" cy="3" rx={bw * 0.42} ry="6" className="ab-sh-shadow" />
+                <image href={bag} x={-bw / 2} y={-bh + 2} width={bw} height={bh} />
+              </g>
+            </svg>
+            <div className="ab-sh-fold" ref={foldRef} data-hint="1" aria-hidden="true">
+              <i className="ab-sh-fshadow" />
+              <div className="ab-sh-fo">
+                <div className="ab-sh-fo2">
+                  <div className="ab-sh-fo3">
+                    <div className="ab-sh-pn">
+                      <FoldFace m={m} i={0} />
+                      <div className="ab-sh-pn">
+                        <FoldFace m={m} i={1} />
+                        <div className="ab-sh-pn">
+                          <FoldFace m={m} i={2} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p className="ab-sh-hint">Cuộn để mở bản đồ</p>
+            </div>
+          </div>
 
           <div className="ab-sh-card">
+            <svg className="ab-sh-pm" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <path id="ab-sh-pmr" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
+              </defs>
+              <circle cx="60" cy="60" r="55" />
+              <circle cx="60" cy="60" r="33" />
+              <text className="ab-sh-pmt">
+                <textPath href="#ab-sh-pmr" textLength="262">
+                  MADE TO BLOOM · TÂN ĐỊNH ·
+                </textPath>
+              </text>
+              <text x="60" y="66" textAnchor="middle" className="ab-sh-pmm">
+                MTB
+              </text>
+            </svg>
             {STEPS.map((s, i) => (
               <article key={s.t} className="ab-sh-step" data-n={i + 1}>
                 <span className="ab-sh-no" aria-hidden="true">
@@ -291,12 +413,14 @@ export function AboutShip() {
                 <p>{s.d}</p>
               </article>
             ))}
-            <p className="ab-sh-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </p>
+            <ol className="ab-sh-prog" aria-hidden="true">
+              {["Chuẩn bị", "Đóng gói", "Vận chuyển", "Giao hàng"].map((t) => (
+                <li key={t}>
+                  <i />
+                  {t}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>
