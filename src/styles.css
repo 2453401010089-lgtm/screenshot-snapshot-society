@@ -8945,6 +8945,13 @@ li:hover > .fa-spot {
 .ab-open {
   height: 320svh;
   background: var(--burgundy-deep);
+  position: relative;
+  z-index: 3; /* the hang tag may overflow into the next section */
+}
+.ab-o-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 .ab-o-stage {
   --z: 1;
@@ -8956,7 +8963,6 @@ li:hover > .fa-spot {
   position: sticky;
   top: 5rem;
   height: calc(100svh - 5rem);
-  overflow: hidden;
   background: #d9c6c4;
 }
 .ab-o-photo {
