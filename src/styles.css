@@ -10596,6 +10596,7 @@ li:hover > .fa-spot {
 
 /* ==== ABOUT US — 04 Warranty & product commitment ==== */
 .ab-pm {
+  position: relative;
   background: var(--burgundy-deep);
   background-image: radial-gradient(
     ellipse 60% 40% at 50% 100%,
@@ -10604,8 +10605,87 @@ li:hover > .fa-spot {
   );
   color: var(--ink);
 }
+.ab-pm-bgwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ab-pm-bg {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  overflow: hidden;
+}
+/* leafy canopy hanging into the top-right corner, softly swaying */
+.ab-pm-canopy {
+  position: absolute;
+  top: -2rem;
+  right: -3rem;
+  width: min(36vw, 30rem);
+  min-width: 15rem;
+  transform-origin: 100% 0;
+  animation: ab-pm-sway 9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 14px 18px oklch(0.1 0.05 14 / 0.45));
+}
+@keyframes ab-pm-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+.ab-pm-wind i {
+  position: absolute;
+  left: 0;
+  top: var(--t);
+  width: var(--s);
+  height: calc(var(--s) * 0.55);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--c) 75%, #fff),
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 70%, #000)
+  );
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 55'%3E%3Cpath d='M3 28C16 6 58 -2 97 28C58 56 16 50 3 28Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 55'%3E%3Cpath d='M3 28C16 6 58 -2 97 28C58 56 16 50 3 28Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  opacity: 0;
+  animation: ab-pm-wind var(--d) linear var(--dl) infinite;
+}
+@keyframes ab-pm-wind {
+  0% {
+    opacity: 0;
+    transform: translate(-6vw, 0) rotate(var(--r0));
+  }
+  8% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(50vw, var(--dy)) rotate(calc((var(--r0) + var(--r1)) / 2));
+  }
+  92% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(106vw, calc(var(--dy) * -0.5)) rotate(var(--r1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-pm-canopy {
+    animation: none;
+  }
+  .ab-pm-wind {
+    display: none;
+  }
+}
 .ab-pm-track {
   height: 520svh;
+  position: relative;
+  z-index: 1;
 }
 .ab-pm-stage {
   position: sticky;
@@ -12069,7 +12149,12 @@ li:hover > .fa-spot {
   top: var(--t);
   width: var(--s);
   height: calc(var(--s) * 0.42);
-  background: linear-gradient(120deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 65%, #000));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--c) 80%, #fff),
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 65%, #000)
+  );
   -webkit-mask: var(--lf) center / 100% 100% no-repeat;
   mask: var(--lf) center / 100% 100% no-repeat;
   opacity: 0;
