@@ -131,6 +131,24 @@ export function ThreeWays() {
     let then = 0;
     let wind = 0;
     let view = -1;
+    let open = 0; // how far the burgundy has spread over the window scene
+    const ring = Array.from({ length: 70 }, () => ({ ...flake(false), angle: rand() * 6.28 }));
+
+    // the stage opens as a widening circle from the bouquet, edged with petals
+    const reveal = (top: number) => {
+      open = reduce ? 1 : clamp((window.innerHeight - h - top) / h);
+      const x = w * 0.64;
+      const y = h * 0.56;
+      const radius = smooth(open) * (Math.hypot(Math.max(x, w - x), y) + 320) - 220;
+      stage.style.visibility = open > 0 ? "" : "hidden";
+      const mask =
+        open < 1
+          ? `radial-gradient(circle at ${x}px ${y}px, #000 ${Math.max(0, radius)}px, transparent ${Math.max(1, radius + 220)}px)`
+          : "";
+      stage.style.maskImage = mask;
+      stage.style.setProperty("-webkit-mask-image", mask);
+      return { x, y, radius };
+    };
 
     // where stack i sits when the story is at view k (0 = opening, 1..3 = one way, 4 = all)
     const place = (i: number, k: number) => {
@@ -157,7 +175,8 @@ export function ThreeWays() {
       const at = { x: w * (narrow ? 0.5 : 0.7), y: h * (narrow ? 0.73 : 0.52), s: unit, r: 0 };
       if (away < 0) return { x: -w * 0.35, y: h * 0.35, s: unit * 0.7, r: -24 };
       if (away > 0) return { x: w * (1.12 + away * 0.2), y: h * 0.85, s: unit * 0.6, r: 22 };
-      return at;
+      // framed prints are taller than the cards, so they stand a little smaller and higher
+      return i === 0 ? at : { ...at, s: at.s * 0.89, y: at.y - h * 0.015 };
     };
 
     const scatter = () => {
@@ -214,7 +233,7 @@ export function ThreeWays() {
       }
     };
 
-    const paint = (p: number, t: number, dt: number) => {
+    const paint = (p: number, t: number, dt: number, edge?: ReturnType<typeof reveal>) => {
       let at = 0;
       for (const move of MOVES) at += smooth(clamp((p - move) / TRAVEL));
       const k = Math.min(3, Math.floor(at));
@@ -234,7 +253,7 @@ export function ThreeWays() {
       });
       const now = Math.round(at);
       const settled = Math.abs(at - now) < 0.3;
-      texts.forEach((el, i) => el.toggleAttribute("data-on", settled && i === now));
+      texts.forEach((el, i) => el.toggleAttribute("data-on", open > 0.85 && settled && i === now));
       if (settled && now !== view) {
         if (view >= 0 && now > 0) scatter();
         view = now;
@@ -264,13 +283,36 @@ export function ThreeWays() {
       petals(bg, falling, t, dt, 0.9);
       petals(bg, burst, t, dt, 1);
       petals(fg, close, t, dt, 0.85);
+      if (edge && open > 0 && open < 1) {
+        for (const f of ring) {
+          const image = images[f.image]!;
+          if (!image.naturalWidth) continue;
+          const turn = f.angle + open * 1.4;
+          const far = edge.radius + 90 + Math.sin(f.phase) * 80;
+          const size = f.size * 1.7;
+          const k = size / Math.max(image.naturalWidth, image.naturalHeight);
+          fg.save();
+          fg.globalAlpha = Math.sin(Math.PI * open);
+          fg.translate(edge.x + Math.cos(turn) * far, edge.y + Math.sin(turn) * far);
+          fg.rotate(f.phase + open * 6);
+          fg.drawImage(
+            image,
+            (-image.naturalWidth * k) / 2,
+            (-image.naturalHeight * k) / 2,
+            image.naturalWidth * k,
+            image.naturalHeight * k,
+          );
+          fg.restore();
+        }
+      }
     };
 
     const tick = (time: number) => {
       const box = section.getBoundingClientRect();
       const q = reduce
         ? 1
-        : clamp((window.innerHeight - h - box.top) / Math.max(1, box.height - h));
+        : clamp((window.innerHeight - 2 * h - box.top) / Math.max(1, box.height - 2 * h));
+      const edge = reveal(box.top);
       const dt = Math.min(0.05, (time - (then || time)) / 1000);
       then = time;
       if (shown < 0) shown = q;
@@ -281,7 +323,7 @@ export function ThreeWays() {
           : Math.max(-limit, Math.min(limit, (q - shown) * 0.09));
       shown += step;
       wind = mix(wind, step * 18, 0.06);
-      paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt);
+      paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt, edge);
       raf = requestAnimationFrame(tick);
     };
 
@@ -291,7 +333,7 @@ export function ThreeWays() {
       ratio = Math.min(2, window.devicePixelRatio || 1);
       back.width = front.width = w * ratio;
       back.height = front.height = h * ratio;
-      paint(Math.max(0, shown), 0, 0);
+      paint(Math.max(0, shown), 0, 0, reveal(section.getBoundingClientRect().top));
     };
     const io = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
