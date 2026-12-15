@@ -9851,10 +9851,10 @@ li:hover > .fa-spot {
 .ab-cx-box img.ab-cx-faded {
   filter: saturate(0.32) brightness(1.2) contrast(0.9) sepia(0.2);
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 2.6s cubic-bezier(0.5, 0, 0.3, 1) 0.5s;
 }
 .ab-cx-stage[data-step="1"] .ab-cx-faded {
   clip-path: inset(0 0 0 0);
+  transition: clip-path 2.6s cubic-bezier(0.5, 0, 0.3, 1) 0.5s;
 }
 .ab-cx-sun {
   position: absolute;
@@ -9885,7 +9885,7 @@ li:hover > .fa-spot {
   scale: 1;
 }
 
-/* 02 — water runs off the mica */
+/* 02 — rain wets the mica, then a towel wipes it dry */
 .ab-cx-rain {
   position: absolute;
   inset: -6% 0 0;
@@ -9893,7 +9893,6 @@ li:hover > .fa-spot {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.6s ease;
 }
 .ab-cx-rain i {
   position: absolute;
@@ -9909,52 +9908,182 @@ li:hover > .fa-spot {
     top: 100%;
   }
 }
-.ab-cx-stage:is([data-step="2"], [data-step="4"]) .ab-cx-rain {
+.ab-cx-stage[data-step="2"] .ab-cx-rain {
+  animation: ab-cx-raining 2.8s ease forwards;
+}
+.ab-cx-stage[data-step="4"] .ab-cx-rain {
   opacity: 1;
 }
-
-/* 03 — a soft sweep and the dust lifts off */
-.ab-cx-shine {
+@keyframes ab-cx-raining {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.ab-cx-wet,
+.ab-cx-dirt {
   position: absolute;
   inset: 0;
   z-index: 2;
   opacity: 0;
+  pointer-events: none;
+  mask-image: var(--m);
   mask-size: contain;
   mask-repeat: no-repeat;
   mask-position: center;
+  -webkit-mask-image: var(--m);
   -webkit-mask-size: contain;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: center;
-  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%)
-    120% 0 / 260% 100% no-repeat;
 }
-.ab-cx-stage[data-step="3"] .ab-cx-shine {
-  opacity: 1;
-  animation: ab-cx-sweep 2s ease-in-out 0.3s forwards;
+.ab-cx-wet {
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27360%27%3E%3Cfilter%20id=%27w%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.05%27%20numOctaves=%272%27%20seed=%2711%27%20stitchTiles=%27stitch%27%20result=%27n%27/%3E%3CfeColorMatrix%20in=%27n%27%20values=%270%200%200%200%200.78%20%200%200%200%200%200.89%20%200%200%200%200%200.98%20%2014%200%200%200%20-7.1%27%20result=%27blob%27/%3E%3CfeGaussianBlur%20in=%27blob%27%20stdDeviation=%271.3%27%20result=%27bb%27/%3E%3CfeSpecularLighting%20in=%27bb%27%20surfaceScale=%275%27%20specularConstant=%271.1%27%20specularExponent=%2726%27%20lighting-color=%27%23ffffff%27%20result=%27sp%27%3E%3CfeDistantLight%20azimuth=%27235%27%20elevation=%2752%27/%3E%3C/feSpecularLighting%3E%3CfeComposite%20in=%27sp%27%20in2=%27blob%27%20operator=%27in%27%20result=%27hl%27/%3E%3CfeColorMatrix%20in=%27blob%27%20values=%271%200%200%200%200%20%200%201%200%200%200%20%200%200%201%200%200%20%200%200%200%200.5%200%27%20result=%27soft%27/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%27soft%27/%3E%3CfeMergeNode%20in=%27hl%27/%3E%3C/feMerge%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23w%29%27/%3E%3C/svg%3E")
+      0 0 / 360px 360px,
+    url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27360%27%3E%3Cfilter%20id=%27w%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.05%27%20numOctaves=%272%27%20seed=%2711%27%20stitchTiles=%27stitch%27%20result=%27n%27/%3E%3CfeColorMatrix%20in=%27n%27%20values=%270%200%200%200%200.78%20%200%200%200%200%200.89%20%200%200%200%200%200.98%20%2014%200%200%200%20-7.1%27%20result=%27blob%27/%3E%3CfeGaussianBlur%20in=%27blob%27%20stdDeviation=%271.3%27%20result=%27bb%27/%3E%3CfeSpecularLighting%20in=%27bb%27%20surfaceScale=%275%27%20specularConstant=%271.1%27%20specularExponent=%2726%27%20lighting-color=%27%23ffffff%27%20result=%27sp%27%3E%3CfeDistantLight%20azimuth=%27235%27%20elevation=%2752%27/%3E%3C/feSpecularLighting%3E%3CfeComposite%20in=%27sp%27%20in2=%27blob%27%20operator=%27in%27%20result=%27hl%27/%3E%3CfeColorMatrix%20in=%27blob%27%20values=%271%200%200%200%200%20%200%201%200%200%200%20%200%200%201%200%200%20%200%200%200%200.5%200%27%20result=%27soft%27/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%27soft%27/%3E%3CfeMergeNode%20in=%27hl%27/%3E%3C/feMerge%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23w%29%27/%3E%3C/svg%3E")
+      140px 90px / 250px 250px,
+    linear-gradient(rgb(160 195 230 / 0.08), rgb(160 195 230 / 0.08));
 }
-@keyframes ab-cx-sweep {
+.ab-cx-stage[data-step="2"] .ab-cx-wet {
+  animation:
+    ab-cx-in 1.8s ease 0.4s forwards,
+    ab-cx-clean 4.6s linear 2.6s forwards;
+}
+@keyframes ab-cx-in {
   to {
-    background-position: -30% 0;
+    opacity: 1;
   }
+}
+@keyframes ab-cx-clean {
+  0%,
+  10% {
+    clip-path: inset(0 0 0 0);
+  }
+  90%,
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+.ab-cx-tool {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ab-cx-tool > div {
+  animation: ab-cx-sway 0.8s ease-in-out infinite alternate;
+}
+.ab-cx-tool img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.8rem 0.7rem rgb(74 20 36 / 0.3));
+}
+@keyframes ab-cx-sway {
+  from {
+    translate: 0 -3%;
+    rotate: -4deg;
+  }
+  to {
+    translate: 0 3%;
+    rotate: 4deg;
+  }
+}
+.ab-cx-towel {
+  top: 8%;
+  width: 50%;
+}
+.ab-cx-stage[data-step="2"] .ab-cx-towel {
+  animation: ab-cx-towel 4.6s linear 2.6s both;
+}
+@keyframes ab-cx-towel {
+  0% {
+    transform: translateX(-130%);
+    opacity: 0;
+  }
+  10% {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+  90% {
+    transform: translateX(150%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(260%);
+    opacity: 0;
+  }
+}
+
+/* 03 — dust settles on the box, then a brush sweeps it off and it drifts away */
+.ab-cx-dirt {
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27220%27%20height=%27220%27%3E%3Cfilter%20id=%27n%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.85%27%20numOctaves=%272%27%20seed=%277%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%200.40%20%200%200%200%200%200.33%20%200%200%200%200%200.28%20%203.4%200%200%200%20-1.25%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27/%3E%3C/svg%3E")
+      0 0 / 220px 220px,
+    url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27220%27%20height=%27220%27%3E%3Cfilter%20id=%27n%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.85%27%20numOctaves=%272%27%20seed=%277%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%200.40%20%200%200%200%200%200.33%20%200%200%200%200%200.28%20%203.4%200%200%200%20-1.25%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27/%3E%3C/svg%3E")
+      70px 90px / 150px 150px,
+    linear-gradient(rgb(150 140 128 / 0.34), rgb(150 140 128 / 0.34));
+}
+.ab-cx-stage[data-step="3"] .ab-cx-dirt {
+  animation:
+    ab-cx-in 1.6s ease forwards,
+    ab-cx-clean 4.6s linear 2s forwards;
 }
 .ab-cx-dust {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   border-radius: 50%;
-  background: rgb(120 96 84 / 0.55);
+  background: rgb(104 86 74 / 0.8);
   opacity: 0;
 }
 .ab-cx-stage[data-step="3"] .ab-cx-dust {
-  animation: ab-cx-dust 2.2s ease-out forwards;
+  animation:
+    ab-cx-in 1.4s ease-out forwards,
+    ab-cx-lift 1.9s ease-in var(--lift) forwards;
 }
-@keyframes ab-cx-dust {
-  0% {
-    opacity: 0.8;
+@keyframes ab-cx-lift {
+  from {
+    opacity: 0.85;
     translate: 0 0;
   }
-  100% {
+  to {
     opacity: 0;
-    translate: 1.6rem -3.4rem;
+    translate: var(--dx) -6rem;
+  }
+}
+.ab-cx-brush {
+  top: 16%;
+  width: 40%;
+}
+.ab-cx-brush img {
+  rotate: 205deg;
+}
+.ab-cx-stage[data-step="3"] .ab-cx-brush {
+  animation: ab-cx-brush 4.6s linear 2s both;
+}
+@keyframes ab-cx-brush {
+  0% {
+    transform: translateX(-130%);
+    opacity: 0;
+  }
+  10% {
+    transform: translateX(-50%);
+    opacity: 1;
+  }
+  90% {
+    transform: translateX(200%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
   }
 }
 
@@ -10003,7 +10132,7 @@ li:hover > .fa-spot {
     opacity 0.5s ease,
     translate 0.5s ease;
 }
-.ab-cx-stage[data-step="1"] .ab-cx-step[data-n="1"],
+.ab-cx-stage:is([data-step="0"], [data-step="1"]) .ab-cx-step[data-n="1"],
 .ab-cx-stage[data-step="2"] .ab-cx-step[data-n="2"],
 .ab-cx-stage[data-step="3"] .ab-cx-step[data-n="3"],
 .ab-cx-stage[data-step="4"] .ab-cx-step[data-n="4"] {
@@ -10066,7 +10195,7 @@ li:hover > .fa-spot {
     width 0.4s ease,
     background 0.4s ease;
 }
-.ab-cx-stage[data-step="1"] .ab-cx-dots i:nth-child(1),
+.ab-cx-stage:is([data-step="0"], [data-step="1"]) .ab-cx-dots i:nth-child(1),
 .ab-cx-stage[data-step="2"] .ab-cx-dots i:nth-child(2),
 .ab-cx-stage[data-step="3"] .ab-cx-dots i:nth-child(3),
 .ab-cx-stage[data-step="4"] .ab-cx-dots i:nth-child(4) {
