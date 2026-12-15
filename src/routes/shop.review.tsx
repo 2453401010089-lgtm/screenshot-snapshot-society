@@ -24,7 +24,7 @@ function ReviewStep() {
   const { selection } = useOrder();
   const summary = computeOrder(selection);
   const services = [
-    selection.withMessage ? `Viết lời nhắn lên ${selection.line === "card" ? "thiệp" : "hộp"} (miễn phí)` : null,
+    selection.withMessage ? `Viết lời nhắn lên ${selection.line === "card" ? "thiệp" : "hộp hoặc thiệp"} (miễn phí)` : null,
     selection.qrMemory ? `QR Memory (+${formatVND(QR_MEMORY_PRICE)})` : null,
   ].filter(Boolean);
 

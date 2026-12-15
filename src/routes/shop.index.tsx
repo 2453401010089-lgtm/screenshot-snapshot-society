@@ -179,8 +179,12 @@ function SelectStep() {
               active={selection.withMessage}
               onClick={() => updateSelection({ withMessage: !selection.withMessage })}
               icon={<PenLine className="h-5 w-5" />}
-              title={line === "card" ? "Viết lời nhắn lên thiệp" : "Viết lời nhắn lên hộp"}
-              desc={`Lời nhắn được viết trực tiếp lên ${line === "card" ? "thiệp" : "hộp"} bằng bút trắng. Bạn nhập nội dung ở bước thông tin.`}
+              title={line === "card" ? "Viết lời nhắn lên thiệp" : "Viết lời nhắn lên hộp hoặc thiệp"}
+              desc={
+                line === "card"
+                  ? "Lời nhắn được viết lên tấm thiệp riêng của Bloom Card. Bạn nhập nội dung ở bước thông tin."
+                  : "Viết trực tiếp lên hộp/túi, hoặc viết riêng ra một tấm thiệp nhỏ đi kèm. Bạn nhập nội dung ở bước thông tin."
+              }
               price="MIỄN PHÍ"
             />
             <ServiceToggle
