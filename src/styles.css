@@ -9441,24 +9441,6 @@ li:hover > .fa-spot {
   object-fit: cover;
   object-position: 50% 50%;
   scale: 1;
-  opacity: 0;
-}
-.ab-qx-stage[data-step="4"] .ab-qx-pic img {
-  animation: ab-qx-cycle calc(var(--n) * 1.5s) ease-in-out infinite;
-  animation-delay: calc(var(--i) * 1.5s + 0.7s);
-}
-@keyframes ab-qx-cycle {
-  0% {
-    opacity: 0;
-  }
-  1.6%,
-  8% {
-    opacity: 1;
-  }
-  10.5%,
-  100% {
-    opacity: 0;
-  }
 }
 .ab-qx-mem q {
   quotes: none;
@@ -9535,7 +9517,10 @@ li:hover > .fa-spot {
 .ab-qx-stage[data-step="4"] .ab-qx-m {
   opacity: 1;
   transform: translate(calc(-50% + var(--x) * var(--k)), calc(-50% + var(--y) * var(--k)))
-    rotate(var(--r)) scale(1);
+    rotate(var(--r)) scale(var(--z));
+}
+.ab-qx-front {
+  z-index: 2;
 }
 .ab-qx-m > span {
   display: block;
@@ -9559,9 +9544,6 @@ li:hover > .fa-spot {
     translate: 0 0.35rem;
     rotate: 1.5deg;
   }
-}
-.ab-qx-m:nth-of-type(5) {
-  display: none;
 }
 
 /* the four steps */
@@ -9700,9 +9682,6 @@ li:hover > .fa-spot {
   .ab-qx-m {
     width: 7.2rem;
   }
-  .ab-qx-m:nth-of-type(5) {
-    display: block;
-  }
   .ab-qx-chip {
     right: -3.2rem;
     bottom: 3rem;
@@ -9799,9 +9778,6 @@ li:hover > .fa-spot {
   .ab-qx-stage *::before {
     transition: none !important;
     animation: none !important;
-  }
-  .ab-qx-pic img:first-child {
-    opacity: 1;
   }
   .ab-qx-stage .ab-scan i {
     opacity: 1;

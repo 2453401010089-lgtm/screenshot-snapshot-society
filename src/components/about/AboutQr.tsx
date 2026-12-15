@@ -7,11 +7,6 @@ import flags from "@/assets/about/mem-flags.webp";
 import lotus from "@/assets/about/mem-lotus.webp";
 import market from "@/assets/about/mem-market.webp";
 import train from "@/assets/about/mem-train.webp";
-import bride from "@/assets/story/touch-bride.webp";
-import cake from "@/assets/story/touch-cake.webp";
-import candle from "@/assets/story/touch-candle.webp";
-import grad from "@/assets/story/touch-grad.webp";
-import picnic from "@/assets/story/touch-picnic.webp";
 
 const STEPS = [
   { t: "Tìm mã QR", d: "Mã QR được đính kèm trên sản phẩm, in trên một thẻ nhỏ." },
@@ -45,17 +40,14 @@ const HELP = [
   },
 ];
 
-// the photos that fly out of the phone: [photo, x (rem), y (rem), tilt (deg)] around the phone's centre
+// the photos tossed around the phone: [photo, x (rem), y (rem), tilt (deg), size, in front of the phone?]
 const MOMENTS = [
-  [hats, -12.5, -10, -8],
-  [market, 12.5, -11, 7],
-  [flags, -13.5, 4, 5],
-  [train, 13, 3, -6],
-  [lotus, 8, -15.5, 3],
+  [market, -12.5, -9, -14, 1.1, 0],
+  [flags, 12.8, -10.5, 9, 1, 0],
+  [train, -10.2, 4.5, 7, 1.2, 1],
+  [lotus, 10.4, 6, -12, 1.1, 1],
+  [lantern, 10, 14.5, 11, 0.9, 1],
 ] as const;
-
-// every photo the sample memory page shows, one after another
-const ALBUM = [candle, hats, picnic, market, cake, flags, bride, train, grad, lotus, lantern];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -135,16 +127,17 @@ export function AboutQr() {
       <div className="ab-qx" ref={track}>
         <div className="ab-qx-stage" data-step="1">
           <div className="ab-qx-phonecol">
-            {MOMENTS.map(([src, x, y, r], i) => (
+            {MOMENTS.map(([src, x, y, r, z, f], i) => (
               <span
                 key={i}
-                className="ab-qx-m"
+                className={f ? "ab-qx-m ab-qx-front" : "ab-qx-m"}
                 aria-hidden="true"
                 style={
                   {
                     "--x": `${x}rem`,
                     "--y": `${y}rem`,
                     "--r": `${r}deg`,
+                    "--z": z,
                     "--i": i,
                   } as React.CSSProperties
                 }
@@ -178,13 +171,8 @@ export function AboutQr() {
                   </span>
                   <div className="ab-qx-mem" aria-hidden="true">
                     <p>KỶ NIỆM MẪU</p>
-                    <div
-                      className="ab-qx-pic"
-                      style={{ "--n": ALBUM.length } as React.CSSProperties}
-                    >
-                      {ALBUM.map((src, i) => (
-                        <img key={i} src={src} alt="" style={{ "--i": i } as React.CSSProperties} />
-                      ))}
+                    <div className="ab-qx-pic">
+                      <img src={hats} alt="" />
                     </div>
                     <q>Mãi nhớ ngày hôm nay.</q>
                   </div>
