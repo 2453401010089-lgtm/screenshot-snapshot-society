@@ -10235,3 +10235,352 @@ li:hover > .fa-spot {
     animation: none !important;
   }
 }
+
+/* ABOUT US — 03 Shipping & delivery: the gift is boxed, bagged and carried across a paper map to the door */
+.ab-sh {
+  background-color: var(--atelier);
+  background-image: var(--ab-grain);
+}
+.ab-sh-head.ab-wrap {
+  padding-bottom: 0.5rem;
+}
+.ab-sh-lead {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--burgundy-deep);
+}
+.ab-sh-track {
+  height: 400svh;
+}
+.ab-sh-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.ab-sh-map {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+.ab-sh-streets path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--burgundy) 7%, transparent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.ab-sh-ring {
+  fill: color-mix(in oklab, var(--dusty-soft) 40%, transparent);
+  stroke: var(--burgundy);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 7;
+  opacity: 0.8;
+}
+.ab-sh-ringtxt,
+.ab-sh-store text,
+.ab-sh-home text,
+.ab-sh-near text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  fill: var(--burgundy);
+}
+.ab-sh-store .ab-sh-sub {
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  fill: color-mix(in oklab, var(--burgundy) 70%, transparent);
+}
+.ab-sh-route,
+.ab-sh-routeon {
+  fill: none;
+  stroke-linecap: round;
+}
+.ab-sh-route {
+  stroke: color-mix(in oklab, var(--burgundy) 35%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+}
+.ab-sh-routeon {
+  stroke: var(--burgundy);
+  stroke-width: 3.2;
+}
+.ab-sh-store circle:not(.ab-sh-pulse),
+.ab-sh-near circle {
+  fill: var(--burgundy);
+}
+.ab-sh-near circle {
+  opacity: 0.55;
+}
+.ab-sh-home path {
+  fill: var(--burgundy);
+}
+.ab-sh-pulse {
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-sh-pulse 2.4s ease-out infinite;
+}
+@keyframes ab-sh-pulse {
+  from {
+    scale: 0.8;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+.ab-sh-fee rect {
+  fill: var(--burgundy);
+}
+.ab-sh-fee text {
+  fill: var(--ivory);
+  letter-spacing: 0.12em;
+}
+.ab-sh-shadow {
+  fill: rgb(74 20 36 / 0.26);
+  filter: blur(3px);
+}
+.ab-sh-bag image {
+  filter: drop-shadow(0 6px 6px rgb(74 20 36 / 0.25));
+}
+
+/* the order slip (step 1) */
+.ab-sh-slip rect {
+  fill: var(--ivory);
+  stroke: color-mix(in oklab, var(--burgundy) 45%, transparent);
+  stroke-width: 1;
+}
+.ab-sh-slip text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  fill: var(--burgundy-deep);
+}
+.ab-sh-slip .ab-sh-slip-h {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  fill: var(--burgundy);
+}
+.ab-sh-slip,
+.ab-sh-box {
+  transition: opacity 0.6s ease;
+}
+.ab-sh-stage:not([data-step="1"]) .ab-sh-slip {
+  opacity: 0;
+}
+.ab-sh-slip text:nth-of-type(n + 2) {
+  opacity: 0;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(n + 2) {
+  animation: ab-sh-tick 0.5s ease forwards;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(2) {
+  animation-delay: 0.5s;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(3) {
+  animation-delay: 1.1s;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(4) {
+  animation-delay: 1.7s;
+}
+.ab-sh-stage[data-step="2"] .ab-sh-slip text:nth-of-type(n + 2),
+.ab-sh-stage[data-step="3"] .ab-sh-slip text:nth-of-type(n + 2) {
+  opacity: 1;
+}
+@keyframes ab-sh-tick {
+  to {
+    opacity: 1;
+  }
+}
+.ab-sh-stage:is([data-step="3"], [data-step="4"]) .ab-sh-box {
+  opacity: 0;
+}
+
+/* the hand-over (step 4) */
+.ab-sh-petals ellipse {
+  fill: #f2a9bb;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ab-sh-stage[data-step="4"] .ab-sh-petals ellipse {
+  animation: ab-sh-petal 1.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes ab-sh-petal {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--px) calc(var(--py) + 30px);
+    rotate: 280deg;
+  }
+}
+
+/* the step card */
+.ab-sh-card {
+  position: relative;
+  display: grid;
+  padding: 1.1rem var(--ab-pad) 1.4rem;
+}
+.ab-sh-step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 0.7rem;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s ease;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-step[data-n="1"],
+.ab-sh-stage[data-step="2"] .ab-sh-step[data-n="2"],
+.ab-sh-stage[data-step="3"] .ab-sh-step[data-n="3"],
+.ab-sh-stage[data-step="4"] .ab-sh-step[data-n="4"] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.ab-sh-no {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--dusty);
+}
+.ab-sh-step h3 {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 6vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--burgundy);
+}
+.ab-sh-step p {
+  margin-top: 0.5rem;
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--burgundy-deep);
+}
+.ab-sh-dots {
+  grid-area: 2 / 1;
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+.ab-sh-dots i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--burgundy) 30%, transparent);
+  transition:
+    width 0.4s ease,
+    background 0.4s ease;
+}
+.ab-sh-stage[data-step="1"] .ab-sh-dots i:nth-child(1),
+.ab-sh-stage[data-step="2"] .ab-sh-dots i:nth-child(2),
+.ab-sh-stage[data-step="3"] .ab-sh-dots i:nth-child(3),
+.ab-sh-stage[data-step="4"] .ab-sh-dots i:nth-child(4) {
+  width: 1.6rem;
+  background: var(--burgundy);
+}
+
+/* below the map */
+.ab-sh-foot.ab-wrap {
+  padding-top: 3rem;
+}
+.ab-sh-facts {
+  display: grid;
+  gap: 1rem;
+}
+.ab-sh-facts > div,
+.ab-sh-transit {
+  padding: 1.4rem 1.5rem 1.5rem;
+  background: var(--ivory);
+  border-top: 3px solid var(--burgundy);
+  border-radius: 0.3rem;
+  color: var(--ink);
+}
+.ab-sh-facts dt,
+.ab-sh-transit h3 {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--burgundy);
+}
+.ab-sh-facts dd {
+  margin-top: 0.6rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.ab-sh-facts strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: var(--burgundy-deep);
+}
+.ab-sh-transit {
+  margin-top: 1rem;
+}
+.ab-sh-transit > div {
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.9rem;
+}
+.ab-sh-transit p {
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.ab-sh-transit b {
+  color: var(--burgundy-deep);
+}
+.ab-sh-transit a {
+  color: var(--burgundy);
+}
+@media (min-width: 900px) {
+  .ab-sh-track {
+    height: 440svh;
+  }
+  .ab-sh-stage {
+    grid-template-rows: none;
+  }
+  .ab-sh-map {
+    position: absolute;
+    inset: 0;
+  }
+  .ab-sh-card {
+    position: absolute;
+    left: clamp(1.25rem, 4vw, 3.5rem);
+    top: 1.5rem;
+    width: min(23rem, 38vw);
+    padding: 1.5rem 1.6rem 1.4rem;
+    background: color-mix(in oklab, var(--ivory) 92%, transparent);
+    border-radius: 0.4rem;
+    box-shadow: 0 1.4rem 2.4rem -1.6rem rgb(74 20 36 / 0.5);
+  }
+  .ab-sh-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-sh-stage * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
