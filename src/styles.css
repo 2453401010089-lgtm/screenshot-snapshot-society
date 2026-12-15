@@ -10347,12 +10347,15 @@ li:hover > .fa-spot {
 .ab-sh-fee rect {
   fill: var(--burgundy);
 }
-.ab-sh-fee text {
-  fill: var(--ivory);
-  letter-spacing: 0.12em;
+.ab-sh-fee text,
+.ab-sh-near .ab-sh-fee text {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  fill: #fff;
   stroke: none;
   paint-order: normal;
-  font-weight: 600;
 }
 .ab-sh-shadow {
   fill: rgb(74 20 36 / 0.26);
@@ -10364,16 +10367,21 @@ li:hover > .fa-spot {
 
 /* the order slip (step 1) */
 .ab-sh-slip rect {
-  fill: var(--ivory);
+  fill: #fffdf8;
   stroke: color-mix(in oklab, var(--burgundy) 45%, transparent);
   stroke-width: 1;
 }
-.ab-sh-slip text {
+.ab-sh-slip text,
+.ab-sh-near .ab-sh-slip text {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 500;
   fill: var(--burgundy-deep);
+  stroke: none;
+  paint-order: normal;
 }
-.ab-sh-slip .ab-sh-slip-h {
+.ab-sh-slip .ab-sh-slip-h,
+.ab-sh-near .ab-sh-slip .ab-sh-slip-h {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -10385,30 +10393,6 @@ li:hover > .fa-spot {
 }
 .ab-sh-stage:not([data-step="1"]) .ab-sh-slip {
   opacity: 0;
-}
-.ab-sh-slip text:nth-of-type(n + 2) {
-  opacity: 0;
-}
-.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(n + 2) {
-  animation: ab-sh-tick 0.5s ease forwards;
-}
-.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(2) {
-  animation-delay: 0.5s;
-}
-.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(3) {
-  animation-delay: 1.1s;
-}
-.ab-sh-stage[data-step="1"] .ab-sh-slip text:nth-of-type(4) {
-  animation-delay: 1.7s;
-}
-.ab-sh-stage[data-step="2"] .ab-sh-slip text:nth-of-type(n + 2),
-.ab-sh-stage[data-step="3"] .ab-sh-slip text:nth-of-type(n + 2) {
-  opacity: 1;
-}
-@keyframes ab-sh-tick {
-  to {
-    opacity: 1;
-  }
 }
 .ab-sh-stage:is([data-step="3"], [data-step="4"]) .ab-sh-box {
   opacity: 0;
@@ -11249,7 +11233,7 @@ li:hover > .fa-spot {
   margin: 0;
   display: block;
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.06;
   overflow-wrap: anywhere;
   align-self: center;
 }
