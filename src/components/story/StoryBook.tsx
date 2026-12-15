@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import stem from "@/assets/story/story-stem.webp.asset.json";
-import writing from "@/assets/story/story-writing.webp.asset.json";
 
 /** A photograph mounted on the page like a print: full image, never cropped. */
 function Print({
@@ -41,7 +40,7 @@ function Print({
 }
 
 /** Decorative stand-in for a QR code; it encodes nothing and is hidden from assistive technology. */
-function QrMotif() {
+export function QrMotif() {
   const cells: ReactNode[] = [];
   const size = 11;
   const finder = (x: number, y: number) =>
@@ -99,51 +98,6 @@ export function StoryBook() {
 
   return (
     <div className="os" ref={root}>
-      {/* Every gift has a personal touch */}
-      <section className="os-touch os-leaf" aria-labelledby="os-touch-title">
-        <div className="os-touch-inner">
-          <div className="os-touch-art">
-            <Print
-              src={writing.url}
-              alt="Bàn tay cầm bút trắng chuẩn bị viết lên tấm thiệp"
-              w={1100}
-              h={1375}
-            />
-            <p className="os-slip os-touch-slip" data-os>
-              Gửi bạn, một điều mình vẫn luôn muốn nói…
-            </p>
-            <div className="os-qr" data-os>
-              <QrMotif />
-              <span>QR MEMORY</span>
-            </div>
-          </div>
-          <div className="os-touch-text">
-            <h2 id="os-touch-title" className="os-touch-title" data-os>
-              Every gift has <em>a personal touch</em>
-            </h2>
-            <div data-os>
-              <p className="os-body">
-                Chúng mình tin rằng mỗi người đều có một câu chuyện muốn gửi gắm qua món quà của
-                mình. Vì vậy, MADE TO BLOOM luôn dành sự quan tâm cho những chi tiết nhỏ có thể
-                khiến món quà mang dấu ấn cá nhân hơn.
-              </p>
-              <p className="os-body">
-                Một dòng chữ viết tay, một lời nhắn dành riêng cho người nhận, hay một kỷ niệm được
-                lưu giữ bằng công nghệ – tất cả đều có thể trở thành một phần của câu chuyện phía
-                sau món quà.
-              </p>
-              <p className="os-body">
-                Điều chúng mình hướng đến không chỉ là tạo ra một sản phẩm đẹp mắt, mà còn là giúp
-                người tặng truyền tải được cảm xúc của mình theo cách chân thành nhất.
-              </p>
-            </div>
-            <blockquote className="os-quote" data-os>
-              Because the smallest details <span>can hold the biggest feelings.</span>
-            </blockquote>
-          </div>
-        </div>
-      </section>
-
       {/* Let your feelings bloom */}
       <section className="os-end" aria-labelledby="os-end-title">
         <div className="os-end-stem os-drift">

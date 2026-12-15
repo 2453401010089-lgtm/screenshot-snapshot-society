@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/brand/SiteHeader";
 import { Keeping } from "@/components/story/Keeping";
 import { StoryBook } from "@/components/story/StoryBook";
 import { ThreeWays } from "@/components/story/ThreeWays";
+import { Touch } from "@/components/story/Touch";
 import { WindowStory } from "@/components/story/WindowStory";
 
 const DESCRIPTION =
@@ -32,6 +33,7 @@ function OurStory() {
         <WindowStory />
         <ThreeWays />
         <Keeping />
+        <Touch />
         <StoryBook />
       </main>
       <SiteFooter />
