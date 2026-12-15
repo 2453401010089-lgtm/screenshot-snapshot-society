@@ -529,7 +529,7 @@ export function AboutShip() {
                   ĐỊA CHỈ NGƯỜI NHẬN
                 </text>
                 <g className="ab-sh-fee" transform="translate(0 52)">
-                  <rect x="-84" y="-14" width="168" height="26" rx="13" />
+                  <rect x="-100" y="-16" width="200" height="30" rx="15" />
                   <text y="4" textAnchor="middle">
                     {`> ${FREE_SHIPPING_RADIUS_KM} KM · ${fee}`}
                   </text>
@@ -554,7 +554,7 @@ export function AboutShip() {
 
               <g
                 className="ab-sh-slip"
-                transform={`translate(${tall ? sx + 40 : sx + 205} ${tall ? sy - 150 : sy - 255})`}
+                transform={`translate(${tall ? sx + 40 : sx + 205} ${tall ? sy - 165 : sy - 285}) scale(1.28)`}
               >
                 <rect width="168" height="104" rx="5" />
                 <text x="14" y="24" className="ab-sh-slip-h">
