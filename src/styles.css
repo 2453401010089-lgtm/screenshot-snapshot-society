@@ -9092,7 +9092,7 @@ li:hover > .fa-spot {
   left: -0.5px;
   top: 0;
   width: 1px;
-  height: 2rem;
+  height: 2.9rem;
   background: color-mix(in oklab, var(--burgundy) 80%, #c9a063);
 }
 .ab-o-ring {
@@ -9109,36 +9109,75 @@ li:hover > .fa-spot {
   position: absolute;
   top: 2rem;
   left: var(--cl);
-  width: min(24rem, calc(100vw - 2rem));
-  padding: 1.1rem 1.3rem 0.7rem 1.4rem;
-  background: #fbf3ea;
-  color: var(--burgundy-deep);
+  width: min(17.5rem, calc(100vw - 2rem));
+  filter: drop-shadow(0 0.9rem 0.9rem rgb(74 20 36 / 0.38));
   text-shadow: none;
-  font-weight: 400;
-  border-radius: 0.35rem;
-  box-shadow:
-    0 0.9rem 1.8rem -0.6rem rgb(74 20 36 / 0.45),
-    0 0 0 1px rgb(185 138 69 / 0.35);
+}
+.ab-o-paper {
+  position: relative;
+  display: block;
+  padding: 2.4rem 1.5rem 0.9rem;
+  text-align: center;
+  color: var(--burgundy-deep);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, #fbf3ea, #f3e4d6);
+  clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem);
+}
+.ab-o-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  top: 1.9rem;
+  border: 1px dashed color-mix(in oklab, var(--burgundy) 32%, transparent);
+  border-radius: 0.25rem;
+  pointer-events: none;
 }
 .ab-o-hole {
   position: absolute;
-  top: -0.35rem;
-  left: calc(-1 * var(--cl) - 0.3rem);
-  width: 0.6rem;
-  height: 0.6rem;
+  top: 0.45rem;
+  left: calc(-1 * var(--cl) - 0.55rem);
+  width: 1.1rem;
+  height: 1.1rem;
   border-radius: 50%;
-  background: #d9c6c4;
-  box-shadow: inset 0 0 0 1.5px #b98a45;
+  background: radial-gradient(
+    circle,
+    #8c6a8a22 0 32%,
+    #d9c6c4 34% 44%,
+    #c49a55 46% 62%,
+    #f1dba6 64%
+  );
+  box-shadow: inset 0 0 0 1px rgb(120 80 30 / 0.35);
+}
+.ab-o-label {
+  display: block;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--burgundy);
 }
 .ab-o-line {
+  position: relative;
   display: block;
-  padding: 0.62rem 0;
-  font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+  padding: 0.8rem 0.2rem 0.4rem;
+  font-size: clamp(0.94rem, 1.1vw, 1rem);
   line-height: 1.5;
-  border-bottom: 1px solid color-mix(in oklab, var(--burgundy) 22%, transparent);
+}
+.ab-o-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.34rem;
+  height: 0.34rem;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: #c49a55;
 }
 .ab-o-line:last-child {
-  border-bottom: 0;
+  padding-bottom: 0.7rem;
 }
 .ab-o-rest {
   color: transparent;
@@ -9174,6 +9213,9 @@ li:hover > .fa-spot {
   color: rgb(255 244 236 / 0.9);
   text-shadow: 0 1px 8px rgb(60 20 20 / 0.5);
   opacity: calc(1 - var(--p) * 12);
+}
+.ab-o-stage:not([data-hooked="0"]) .ab-o-cue {
+  opacity: 0;
 }
 .ab-o-cue i {
   width: 1px;

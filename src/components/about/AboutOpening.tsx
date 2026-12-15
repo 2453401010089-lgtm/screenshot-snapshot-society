@@ -43,7 +43,7 @@ export function AboutOpening() {
       const a = anchor.getBoundingClientRect();
       const cw = card.offsetWidth;
       const margin = 16;
-      const wanted = a.left + a.width / 2 - 34;
+      const wanted = a.left + a.width / 2 - cw / 2;
       const left = clamp(wanted, margin, Math.max(margin, window.innerWidth - margin - cw));
       cardX = left - (a.left + a.width / 2);
       travel = a.left + a.width / 2 + cw + 80;
@@ -157,13 +157,16 @@ export function AboutOpening() {
                     <i className="ab-o-string" />
                     <i className="ab-o-ring" />
                     <span className="ab-o-card">
-                      <i className="ab-o-hole" />
-                      {POINTS.map((t) => (
-                        <span key={t} className="ab-o-line">
-                          <span />
-                          <span className="ab-o-rest">{t}</span>
-                        </span>
-                      ))}
+                      <span className="ab-o-paper">
+                        <i className="ab-o-hole" />
+                        <span className="ab-o-label">Made to bloom</span>
+                        {POINTS.map((t) => (
+                          <span key={t} className="ab-o-line">
+                            <span />
+                            <span className="ab-o-rest">{t}</span>
+                          </span>
+                        ))}
+                      </span>
                     </span>
                   </span>
                 </span>
