@@ -480,7 +480,9 @@ export function AboutHandbook() {
           </div>
           <article className="ab-cert" data-ab>
             <header className="ab-head">
-              <Mark no="05">THE PROMISE OF QUALITY</Mark>
+              <p className="ab-mark" data-ab>
+                {"\u00a0THE PROMISE OF QUALITY"}
+              </p>
               <h2 id="ab-promise-h" className="ab-h">
                 WARRANTY <em>&amp;</em> PRODUCT COMMITMENT
               </h2>
