@@ -6615,23 +6615,11 @@ li:hover > .fa-spot {
   aspect-ratio: 1672 / 941;
   translate: var(--fx, 0) var(--fy, 0);
 }
-/* where the screen is wider than the photograph, the same photograph, stretched and blurred, carries the room to the edges */
-.pr-bg {
+.pr-frame::before {
+  content: "";
   position: absolute;
-  left: -4%;
-  width: 108%;
-  top: var(--fy, 0);
-  height: calc(var(--fw, 100vw) * 941 / 1672);
-  max-width: none;
-  object-fit: fill;
-  filter: blur(22px);
-  mask-image: linear-gradient(transparent, #000 var(--feather, 0px));
-  pointer-events: none;
-}
-@media (max-width: 767px) {
-  .pr-bg {
-    display: none;
-  }
+  inset: 78.3% -100vw -100svh;
+  background: linear-gradient(90deg, #cb9368 25%, #a66f45 50%, #845b3a 75%);
 }
 .pr-photo {
   position: absolute;
