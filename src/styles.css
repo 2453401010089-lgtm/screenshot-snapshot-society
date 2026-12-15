@@ -7916,163 +7916,159 @@ li:hover > .fa-spot {
   }
 }
 
-/* Our Story — A touch of you: one card, three personal touches */
+/* Our Story — A touch of you: a card standing in a small 3-D studio, the camera swings round it */
 .tt {
   position: relative;
   height: 460svh;
-  background: var(--burgundy);
+  background: #5a1630;
 }
 .tt-stage {
+  --h: min(56svh, 34rem);
+  --kx: 1;
+  --ink: #5b1a2e;
+  --glow-shade: rgb(255 245 235 / 0.85);
   position: sticky;
   top: 5rem;
   height: calc(100svh - 5rem);
   overflow: hidden;
-  color: #fbeee0;
-  background:
-    radial-gradient(60% 70% at 70% 50%, rgb(120 40 60 / 0.55), transparent 70%), var(--burgundy);
+  color: var(--ink);
+  transition: color 1.2s ease 0.5s;
 }
+.tt[data-step="2"] .tt-stage,
+.tt[data-step="3"] .tt-stage {
+  --ink: #fbeee0;
+  --glow-shade: rgb(30 2 10 / 0.8);
+}
+.tt-sky {
+  position: absolute;
+  inset: 0;
+  transition: opacity 2.2s ease 0.3s;
+}
+.tt-sky--a {
+  background: linear-gradient(180deg, #f3c9cc 0%, #f8dcd3 38%, #fbeadd 62%, #fdf3e8 100%);
+}
+.tt-sky--b {
+  opacity: 0;
+  background: linear-gradient(180deg, #2a0613 0%, #571430 46%, #7a2742 70%, #8a3350 100%);
+}
+.tt[data-step="2"] .tt-sky--b,
+.tt[data-step="3"] .tt-sky--b {
+  opacity: 1;
+}
+/* the light: morning sun from the upper left, then a warm glow behind the QR */
 .tt-glow {
   position: absolute;
-  top: 50%;
-  left: 72%;
-  width: 60vmin;
-  height: 60vmin;
+  top: 6%;
+  left: 14%;
+  width: 90vmin;
+  height: 90vmin;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 214 170 / 0.28), transparent);
-  opacity: 0.5;
-  transition: opacity 1.2s;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 214 / 0.95),
+    rgb(255 225 190 / 0.35) 55%,
+    transparent
+  );
+  transition:
+    top 2.4s ease,
+    left 2.4s ease,
+    opacity 2.4s,
+    background 2.4s;
 }
 .tt[data-step="2"] .tt-glow,
 .tt[data-step="3"] .tt-glow {
-  opacity: 1;
-}
-.tt-copy {
-  position: absolute;
-  top: 50%;
-  left: 7%;
-  z-index: 3;
-  width: min(33%, 30rem);
-  transform: translateY(-50%);
-}
-.tt-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, min(5.8vw, 11vh), 5.8rem);
-  font-weight: 700;
-  line-height: 1.02;
-  color: transparent;
-  background: linear-gradient(180deg, #fff6e2 18%, #f7d391 55%, #d9a35c 90%);
-  background-clip: text;
-  filter: drop-shadow(0 6px 14px rgb(20 0 6 / 0.6));
-}
-.tt-words {
-  position: relative;
-  min-height: 12rem;
-  margin-top: 1.6rem;
-}
-.tt-p {
-  position: absolute;
-  inset: 0 0 auto;
-  font-size: clamp(1rem, 1.35vw, 1.25rem);
-  line-height: 1.8;
-  opacity: 0;
-  translate: 0 14px;
-  filter: blur(6px);
-  transition:
-    opacity 0.5s,
-    translate 0.5s,
-    filter 0.5s;
-  text-shadow: 0 2px 18px rgb(30 2 10 / 0.8);
-}
-.tt-last {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
-  line-height: 1.4;
-}
-.tt[data-step="0"] .tt-p[data-at="0"],
-.tt[data-step="1"] .tt-p[data-at="1"],
-.tt[data-step="2"] .tt-p[data-at="2"],
-.tt[data-step="3"] .tt-p[data-at="3"] {
-  opacity: 1;
-  translate: 0 0;
-  filter: blur(0);
-  transition-duration: 1s;
-  transition-delay: 0.45s;
+  top: 46%;
+  left: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 190 130 / 0.5),
+    rgb(255 150 110 / 0.16) 55%,
+    transparent
+  );
 }
 
-/* the card, 573 x 681 in its own proportions */
-.tt-card {
-  --h: min(58svh, 36rem);
+/* the 3-D studio */
+.tt-cam {
   position: absolute;
-  top: 50%;
-  left: 72%;
-  z-index: 2;
+  inset: 0;
+  perspective: calc(var(--h) * 2.6);
+  perspective-origin: 50% 24%;
+}
+.tt-world {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transition: transform 2.6s cubic-bezier(0.55, 0.05, 0.25, 1) 0.15s;
+}
+.tt[data-step="2"] .tt-world,
+.tt[data-step="3"] .tt-world {
+  transform: rotateY(180deg);
+}
+
+/* floor: a big plane lying at the card's feet, fading into the wall at the far end */
+.tt-floor {
+  position: absolute;
+  left: calc(var(--h) * -3.7);
+  top: calc(var(--h) * -2);
+  width: calc(var(--h) * 7.4);
+  height: calc(var(--h) * 4);
+  transform: translate3d(0, calc(var(--h) / 2), calc(var(--h) * -0.8)) rotateX(90deg);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 4%, #000 46%);
+  mask-image: linear-gradient(to bottom, transparent 4%, #000 46%);
+}
+.tt-floor > i {
+  position: absolute;
+  display: block;
+}
+.tt-floor-a,
+.tt-floor-b {
+  inset: 0;
+  transition: opacity 2.2s ease 0.3s;
+}
+.tt-floor-a {
+  background: radial-gradient(40% 55% at 50% 76%, #fffaf2 0%, #f6e2d6 55%, #eccabf 100%);
+}
+.tt-floor-b {
+  opacity: 0;
+  background: radial-gradient(40% 55% at 50% 76%, #a43b5a 0%, #6b1b38 55%, #3a0a1d 100%);
+}
+.tt[data-step="2"] .tt-floor-b,
+.tt[data-step="3"] .tt-floor-b {
+  opacity: 1;
+}
+/* card base sits at 3.7h across, 2.8h down this plane */
+.tt-shadow {
+  left: calc(var(--h) * 3.28);
+  top: calc(var(--h) * 2.18);
+  width: calc(var(--h) * 0.84);
+  height: calc(var(--h) * 0.62);
+  transform-origin: 0 100%;
+  transform: skewX(-48deg) scaleY(0.9);
+  background: linear-gradient(to top, rgb(60 8 24 / 0.55), rgb(60 8 24 / 0.1) 80%, transparent);
+  filter: blur(calc(var(--h) * 0.012));
+}
+.tt-contact {
+  left: calc(var(--h) * 3.28);
+  top: calc(var(--h) * 2.78);
+  width: calc(var(--h) * 0.84);
+  height: calc(var(--h) * 0.04);
+  background: rgb(30 3 12 / 0.7);
+  filter: blur(calc(var(--h) * 0.008));
+}
+
+/* the card, 573 x 681, standing at the world's centre */
+.tt-card {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: calc(var(--h) * 573 / 681);
   height: var(--h);
   translate: -50% -50%;
-  perspective: 1400px;
-}
-/* a plain table the card stands on, lit from the upper left */
-.tt-floor {
-  position: absolute;
-  inset: calc(50% + min(58svh, 36rem) / 2 - 2.2rem) 0 0;
-  background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent 18%),
-    linear-gradient(to bottom, #6a1c33, #3e0b1c);
-  box-shadow: 0 -1px 0 rgb(255 205 170 / 0.12);
-}
-.tt-contact {
-  position: absolute;
-  bottom: 1.5%;
-  left: 6%;
-  width: 90%;
-  height: 4%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(8 0 3 / 0.75), transparent);
-  filter: blur(4px);
-}
-.tt-cast {
-  position: absolute;
-  bottom: 3%;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 100%;
-  transform: scaleY(-0.32) skewX(-42deg) translateX(-8%);
-  filter: brightness(0) blur(5px);
-  opacity: 0.4;
-  -webkit-mask-image: linear-gradient(to top, #000, transparent 90%);
-  mask-image: linear-gradient(to top, #000, transparent 90%);
-  transition: opacity 0.8s;
-}
-.tt-cast--back {
-  height: 90.8%;
-  left: 8.4%;
-  width: 82.9%;
-  bottom: 3.2%;
-  background: #000;
-  opacity: 0;
-}
-.tt[data-step="2"] .tt-cast--front,
-.tt[data-step="3"] .tt-cast--front {
-  opacity: 0;
-}
-.tt[data-step="2"] .tt-cast--back,
-.tt[data-step="3"] .tt-cast--back {
-  opacity: 0.4;
-  transition-delay: 0.7s;
-}
-.tt-flip {
-  position: relative;
-  width: 100%;
-  height: 100%;
   transform-style: preserve-3d;
-  transition: transform 1.7s cubic-bezier(0.5, 0.05, 0.2, 1);
-}
-.tt[data-step="2"] .tt-flip,
-.tt[data-step="3"] .tt-flip {
-  transform: rotateY(180deg);
 }
 .tt-face {
   position: absolute;
@@ -8080,51 +8076,61 @@ li:hover > .fa-spot {
   container-type: inline-size;
   backface-visibility: hidden;
 }
-.tt-front img {
+.tt-front {
+  transform: translateZ(1px);
+}
+.tt-back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+.tt-front > img {
+  display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 6px 8px rgb(10 0 4 / 0.4));
+  filter: drop-shadow(0 1px 2px rgb(40 8 20 / 0.35));
 }
 .tt-hand {
   position: absolute;
-  top: 31%;
-  left: 21%;
-  width: 58%;
-  rotate: -2.5deg;
+  top: 39.5%;
+  left: 26%;
+  width: 48%;
+  rotate: -2deg;
   font-family: "Charm", "Dancing Script", cursive;
-  font-size: 6.2cqw;
-  line-height: 1.5;
+  font-size: 4.4cqw;
+  line-height: 1.35;
   color: #6b1d2e;
   mix-blend-mode: multiply;
 }
 .tt-hand span {
   display: block;
+  white-space: nowrap;
   clip-path: inset(-20% 100% -20% 0);
   transition: clip-path 0.3s;
 }
 .tt-sign {
-  margin-top: 0.6em;
-  text-align: right;
-  font-size: 0.8em;
+  margin-top: 0.1em;
+  padding-left: 1.2em;
+  font-size: 0.85em;
 }
 .tt[data-step="1"] .tt-hand span,
 .tt[data-step="2"] .tt-hand span,
 .tt[data-step="3"] .tt-hand span {
   clip-path: inset(-20% 0 -20% 0);
-  transition: clip-path 1.6s steps(24, end) 0.7s;
+  transition: clip-path 1.3s steps(20, end) 0.7s;
 }
 .tt[data-step="1"] .tt-hand span:nth-child(2),
 .tt[data-step="2"] .tt-hand span:nth-child(2),
 .tt[data-step="3"] .tt-hand span:nth-child(2) {
-  transition-delay: 2.3s;
+  transition-delay: 2s;
 }
 .tt[data-step="1"] .tt-hand span:nth-child(3),
 .tt[data-step="2"] .tt-hand span:nth-child(3),
 .tt[data-step="3"] .tt-hand span:nth-child(3) {
-  transition-delay: 3.9s;
+  transition-delay: 3.3s;
 }
-.tt-back {
-  transform: rotateY(180deg);
+.tt[data-step="1"] .tt-hand span:nth-child(4),
+.tt[data-step="2"] .tt-hand span:nth-child(4),
+.tt[data-step="3"] .tt-hand span:nth-child(4) {
+  transition-delay: 4.6s;
 }
 .tt-paper {
   position: absolute;
@@ -8138,7 +8144,7 @@ li:hover > .fa-spot {
   gap: 4cqw;
   border-radius: 3px;
   background: radial-gradient(120% 90% at 30% 20%, #fffaf0, #f1e2cd);
-  box-shadow: 0 6px 14px rgb(10 0 4 / 0.45);
+  box-shadow: 0 1px 3px rgb(40 8 20 / 0.4);
   color: #5a1426;
 }
 .tt-qr {
@@ -8149,8 +8155,8 @@ li:hover > .fa-spot {
   border: 1px solid rgb(90 20 38 / 0.25);
   background: #fffdf8;
   transition:
-    box-shadow 1s 1.5s,
-    scale 1s 1.5s;
+    box-shadow 1s 1.2s,
+    scale 1s 1.2s;
 }
 .tt-qr .os-qr-code {
   width: 100%;
@@ -8158,7 +8164,7 @@ li:hover > .fa-spot {
   fill: #5a1426;
 }
 .tt[data-step="3"] .tt-qr {
-  box-shadow: 0 0 6cqw 1cqw rgb(255 200 130 / 0.9);
+  box-shadow: 0 0 6cqw 1.5cqw rgb(255 200 130 / 0.95);
   scale: 1.06;
 }
 .tt-scan {
@@ -8169,7 +8175,6 @@ li:hover > .fa-spot {
   display: flex;
   gap: 2cqw;
   font-size: 3.6cqw;
-  font-style: normal;
 }
 .tt-kinds i {
   padding: 0.3em 0.9em;
@@ -8178,36 +8183,184 @@ li:hover > .fa-spot {
   font-style: normal;
 }
 
-/* memories fly out of the card and settle around it */
-.tt-moments {
-  position: absolute;
-  top: 50%;
-  left: 72%;
-  z-index: 1;
-  width: 0;
-  height: 0;
-  --h: min(58svh, 36rem);
-  --kx: 0.88;
-  --ky: 1;
-  --sc: 1;
-}
-.tt-moment {
+/* decorative flowers: each one turns with the world but keeps facing the camera */
+.tt-fl {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--h) * var(--s) * 0.8 * var(--sc));
-  padding: 0.35rem 0.35rem 1.1rem;
-  background: #fffaf4;
-  box-shadow: 0 22px 36px -10px rgb(10 0 4 / 0.65);
+  width: calc(var(--w) * var(--h));
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(
+    calc(var(--x) * var(--h) * var(--kx)),
+    calc(var(--y) * var(--h)),
+    calc(var(--z) * var(--h))
+  );
+}
+.tt-bill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  transition: transform 2.6s cubic-bezier(0.55, 0.05, 0.25, 1) 0.15s;
+}
+.tt[data-step="2"] .tt-bill,
+.tt[data-step="3"] .tt-bill {
+  transform: translate(-50%, -50%) rotateY(-180deg);
+}
+.tt-bill img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: blur(var(--bl)) drop-shadow(0 10px 14px rgb(70 10 30 / 0.25));
+  transition: filter 2.6s ease 0.15s;
+}
+.tt[data-step="2"] .tt-bill img,
+.tt[data-step="3"] .tt-bill img {
+  filter: blur(var(--bl)) brightness(0.8) saturate(1.05) drop-shadow(0 10px 14px rgb(10 0 4 / 0.5));
+}
+
+/* words */
+.tt-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.tt-title {
+  position: absolute;
+  top: 1.4rem;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, min(4.4vw, 8vh), 4.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tt-t {
+  grid-area: 1 / 1;
+  color: transparent;
+  background-clip: text;
+  transition: opacity 1.6s ease 0.6s;
+}
+.tt-t--a {
+  background-image: linear-gradient(180deg, #9a3350 10%, #6a1c36 90%);
+  filter: drop-shadow(0 2px 10px rgb(255 245 235 / 0.7));
+}
+.tt-t--b {
+  opacity: 0;
+  background-image: linear-gradient(180deg, #fff6e2 18%, #f7d391 55%, #d9a35c 90%);
+  filter: drop-shadow(0 6px 14px rgb(20 0 6 / 0.6));
+}
+.tt[data-step="2"] .tt-t--a,
+.tt[data-step="3"] .tt-t--a {
+  opacity: 0;
+}
+.tt[data-step="2"] .tt-t--b,
+.tt[data-step="3"] .tt-t--b {
+  opacity: 1;
+}
+.tt-words {
+  position: absolute;
+  bottom: 1.3rem;
+  left: 50%;
+  width: min(40rem, 88%);
+  height: 8rem;
+  translate: -50% 0;
+}
+.tt-p {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.7;
+  opacity: 0;
+  translate: 0 14px;
+  filter: blur(6px);
+  transition:
+    opacity 0.5s,
+    translate 0.5s,
+    filter 0.5s;
+  text-shadow: 0 1px 14px var(--glow-shade);
+}
+.tt-last {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  line-height: 1.35;
+}
+.tt[data-step="0"] .tt-p[data-at="0"],
+.tt[data-step="1"] .tt-p[data-at="1"],
+.tt[data-step="2"] .tt-p[data-at="2"],
+.tt[data-step="3"] .tt-p[data-at="3"] {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+  transition-duration: 1s;
+  transition-delay: 0.45s;
+}
+
+/* memories fly out of the QR and settle around it, bare and glowing */
+.tt-moments {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  --sc: 1;
+  --ky: 1;
+}
+.tt-bloom {
+  position: absolute;
+  top: calc(var(--h) * -0.04);
+  left: 0;
+  width: calc(var(--h) * 2.4);
+  height: calc(var(--h) * 2);
   translate: -50% -50%;
-  rotate: 0deg;
   scale: 0.2;
   opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 205 150 / 0.55),
+    rgb(255 160 120 / 0.18) 60%,
+    transparent
+  );
   transition:
-    translate 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
-    rotate 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
-    scale 1.3s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 140ms),
-    opacity 0.5s calc(var(--i) * 140ms);
+    scale 2s ease 0.4s,
+    opacity 1.6s ease 0.4s;
+}
+.tt[data-step="3"] .tt-bloom {
+  scale: 1;
+  opacity: 1;
+}
+.tt-moment {
+  --x: var(--dx);
+  --y: var(--dy);
+  position: absolute;
+  top: calc(var(--h) * -0.04);
+  left: 0;
+  width: calc(var(--h) * var(--s) * var(--sc));
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow:
+    0 0 2.4rem 0.2rem rgb(255 196 130 / 0.6),
+    0 14px 26px rgb(10 0 4 / 0.55);
+  translate: -50% -50%;
+  rotate: 0deg;
+  scale: 0.12;
+  opacity: 0;
+  transition:
+    translate 1.4s cubic-bezier(0.18, 0.9, 0.2, 1) calc(0.5s + var(--i) * 150ms),
+    rotate 1.4s cubic-bezier(0.18, 0.9, 0.2, 1) calc(0.5s + var(--i) * 150ms),
+    scale 1.4s cubic-bezier(0.18, 0.9, 0.2, 1) calc(0.5s + var(--i) * 150ms),
+    opacity 0.4s calc(0.5s + var(--i) * 150ms);
 }
 .tt-moment img {
   display: block;
@@ -8221,62 +8374,89 @@ li:hover > .fa-spot {
   rotate: var(--r);
   scale: 1;
   opacity: 1;
-  transition-delay:
-    calc(0.6s + var(--i) * 160ms), calc(0.6s + var(--i) * 160ms), calc(0.6s + var(--i) * 160ms),
-    calc(0.6s + var(--i) * 160ms);
+  animation: tt-flash 1.8s ease-out calc(0.5s + var(--i) * 150ms) both;
 }
+@keyframes tt-flash {
+  0% {
+    filter: brightness(2.6) saturate(0.4);
+  }
+  100% {
+    filter: none;
+  }
+}
+.tt-spark {
+  position: absolute;
+  top: calc(var(--h) * -0.04);
+  left: 0;
+  width: calc(var(--h) * var(--s));
+  height: calc(var(--h) * var(--s));
+  max-width: 14px;
+  max-height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff4d6, rgb(255 200 130 / 0.6) 55%, transparent);
+  translate: -50% -50%;
+  opacity: 0;
+}
+.tt[data-step="3"] .tt-spark {
+  animation: tt-spark 2.2s ease-out calc(0.5s + var(--i) * 60ms) both;
+}
+@keyframes tt-spark {
+  0% {
+    opacity: 0;
+    translate: -50% -50%;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(-50% + var(--x) * var(--h) * var(--kx)) calc(-50% + var(--y) * var(--h));
+  }
+}
+
 @media (max-aspect-ratio: 1/1) {
-  .tt-copy {
-    top: 1.5rem;
-    right: 1.25rem;
-    left: 1.25rem;
-    width: auto;
-    transform: none;
+  .tt-stage {
+    --h: min(40svh, 22rem);
+    --kx: 0.85;
+  }
+  .tt-moments {
+    --sc: 0.72;
+    --kx: 1;
+  }
+  .tt-moment {
+    --x: var(--px);
+    --y: var(--py);
+  }
+  .tt-world,
+  .tt-moments {
+    top: 50%;
+  }
+  .tt-glow {
+    left: 20%;
   }
   .tt-title {
-    font-size: 2.4rem;
-  }
-  .tt-title br {
-    display: none;
+    top: 1.1rem;
+    font-size: 1.95rem;
   }
   .tt-words {
-    min-height: 9rem;
-    margin-top: 0.6rem;
+    bottom: 1rem;
+    height: 7.8rem;
   }
   .tt-p {
-    font-size: 0.92rem;
-    line-height: 1.6;
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
   .tt-last {
     font-size: 1.3rem;
-  }
-  .tt-card,
-  .tt-moments {
-    left: 50%;
-    top: 67%;
-  }
-  .tt-floor {
-    inset: calc(67% + min(42svh, 23rem) / 2 - 1.6rem) 0 0;
-  }
-  .tt-card,
-  .tt-moments {
-    --h: min(42svh, 23rem);
-  }
-  .tt-moments {
-    --kx: 0.62;
-    --ky: 0.9;
-    --sc: 0.78;
-  }
-  .tt-glow {
-    left: 50%;
-    top: 67%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .tt {
     height: auto;
   }
-  .tt-card {
-    animation: none;
+  .tt-world,
+  .tt-bill,
+  .tt-bill img {
+    transition: none;
   }
 }

@@ -6,17 +6,39 @@ import cake from "@/assets/story/touch-cake.webp";
 import candle from "@/assets/story/touch-candle.webp";
 import grad from "@/assets/story/touch-grad.webp";
 import picnic from "@/assets/story/touch-picnic.webp";
+import hydrangea from "@/assets/story/touch-fl-hydrangea-r.webp";
+import lily from "@/assets/story/touch-fl-lily-r.webp";
+import rose from "@/assets/story/touch-fl-rose-r.webp";
+import sunflower from "@/assets/story/touch-fl-sunflower-r.webp";
+import tulip from "@/assets/story/touch-fl-tulip-r.webp";
 
 import { QrMotif } from "./StoryBook";
 
-// moments that fly out of the QR: [photo, x, y (in card heights from its centre), tilt, size]
+// moments that fly out of the QR: [photo, x, y (in card heights from its centre), tilt, size, phone x, phone y]
 const MOMENTS = [
-  [candle, -0.8, -0.22, -7, 0.44],
-  [picnic, 0.7, -0.36, 6, 0.42],
-  [cake, -0.76, 0.5, 5, 0.44],
-  [bride, 0.72, 0.5, -6, 0.46],
-  [grad, 0.02, -0.82, 3, 0.4],
+  [candle, -0.98, -0.26, -9, 0.4, -0.5, -0.56],
+  [picnic, 0.98, -0.3, 7, 0.42, 0.5, -0.58],
+  [cake, -0.74, 0.3, 6, 0.38, -0.5, 0.6],
+  [bride, 0.74, 0.3, -8, 0.38, 0.5, 0.62],
+  [grad, 0.56, 0.0, 4, 0.3, 0, -0.74],
 ] as const;
+
+// flowers placed in a little 3-D space around the card:
+// [image (already tilted), x, y, z (towards the camera), width, blur px]; all in card heights
+const FLOWERS = [
+  [rose, 0.74, -0.4, 0.45, 0.45, 1.5],
+  [tulip, -0.78, 0.24, 0.3, 0.81, 0.6],
+  [sunflower, 0.92, 0.5, 0.95, 0.74, 8],
+  [lily, -0.68, -0.2, -0.5, 0.55, 3],
+  [hydrangea, 0.55, 0.1, -0.8, 0.565, 5],
+] as const;
+
+// small lights that burst out together with the photos
+const SPARKS = Array.from({ length: 16 }, (_, i) => {
+  const a = (i / 16) * Math.PI * 2 + (i % 3) * 0.25;
+  const d = 0.55 + ((i * 37) % 10) / 14;
+  return [Math.cos(a) * d, Math.sin(a) * d * 0.85, 0.05 + (i % 4) * 0.025] as const;
+});
 
 const STEPS = [0.14, 0.4, 0.64];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -59,12 +81,100 @@ export function Touch() {
   return (
     <section ref={root} className="tt" data-step="0" aria-labelledby="tt-title">
       <div className="tt-stage">
+        <span className="tt-sky tt-sky--a" aria-hidden="true" />
+        <span className="tt-sky tt-sky--b" aria-hidden="true" />
         <span className="tt-glow" aria-hidden="true" />
-        <span className="tt-floor" aria-hidden="true" />
+
+        <div className="tt-cam" aria-hidden="true">
+          <div className="tt-world">
+            <div className="tt-floor">
+              <i className="tt-floor-a" />
+              <i className="tt-floor-b" />
+              <i className="tt-shadow" />
+              <i className="tt-contact" />
+            </div>
+            {FLOWERS.map(([src, x, y, z, w, blur], i) => (
+              <div
+                key={i}
+                className="tt-fl"
+                style={
+                  {
+                    "--x": x,
+                    "--y": y,
+                    "--z": z,
+                    "--w": w,
+                    "--bl": `${blur}px`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="tt-bill">
+                  <img src={src} alt="" />
+                </div>
+              </div>
+            ))}
+            <div className="tt-card">
+              <div className="tt-face tt-front">
+                <img src={card} alt="" />
+                <p className="tt-hand">
+                  <span>Chúc bạn một ngày</span>
+                  <span>thật dịu dàng,</span>
+                  <span>mình luôn ở đây.</span>
+                  <span className="tt-sign">— mình</span>
+                </p>
+              </div>
+              <div className="tt-face tt-back">
+                <div className="tt-paper">
+                  <span className="tt-qr">
+                    <QrMotif />
+                  </span>
+                  <span className="tt-scan">QR MEMORY</span>
+                  <span className="tt-kinds">
+                    <i>ảnh</i>
+                    <i>âm thanh</i>
+                    <i>liên kết</i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="tt-moments" aria-hidden="true">
+          <span className="tt-bloom" />
+          {SPARKS.map(([x, y, s], i) => (
+            <i
+              key={`s${i}`}
+              className="tt-spark"
+              style={{ "--x": x, "--y": y, "--s": s, "--i": i } as React.CSSProperties}
+            />
+          ))}
+          {MOMENTS.map(([src, x, y, tilt, size, px, py], i) => (
+            <figure
+              key={i}
+              className="tt-moment"
+              style={
+                {
+                  "--dx": x,
+                  "--dy": y,
+                  "--px": px,
+                  "--py": py,
+                  "--r": `${tilt}deg`,
+                  "--s": size,
+                  "--i": i,
+                } as React.CSSProperties
+              }
+            >
+              <img src={src} alt="" loading="lazy" />
+            </figure>
+          ))}
+        </div>
+
         <div className="tt-copy">
           <h2 id="tt-title" className="tt-title">
-            A TOUCH <br />
-            OF YOU
+            <span className="tt-t tt-t--a">A TOUCH OF YOU</span>
+            <span className="tt-t tt-t--b" aria-hidden="true">
+              A TOUCH OF YOU
+            </span>
           </h2>
           <div className="tt-words">
             <p className="tt-p" data-at="0">
@@ -83,55 +193,6 @@ export function Touch() {
             <p className="tt-p tt-last" data-at="3">
               Để bên cạnh đóa hoa, còn có một câu chuyện chỉ thuộc về hai người.
             </p>
-          </div>
-        </div>
-
-        <div className="tt-moments" aria-hidden="true">
-          {MOMENTS.map(([src, x, y, tilt, size], i) => (
-            <figure
-              key={i}
-              className="tt-moment"
-              style={
-                {
-                  "--x": x,
-                  "--y": y,
-                  "--r": `${tilt}deg`,
-                  "--s": size,
-                  "--i": i,
-                } as React.CSSProperties
-              }
-            >
-              <img src={src} alt="" loading="lazy" />
-            </figure>
-          ))}
-        </div>
-
-        <div className="tt-card" aria-label="Tấm thiệp viết tay có mã QR ở mặt sau">
-          <span className="tt-contact" aria-hidden="true" />
-          <img className="tt-cast tt-cast--front" src={card} alt="" aria-hidden="true" />
-          <span className="tt-cast tt-cast--back" aria-hidden="true" />
-          <div className="tt-flip">
-            <div className="tt-face tt-front">
-              <img src={card} alt="" />
-              <p className="tt-hand" aria-hidden="true">
-                <span>Chúc bạn một ngày thật dịu dàng,</span>
-                <span>mình luôn ở đây.</span>
-                <span className="tt-sign">— mình</span>
-              </p>
-            </div>
-            <div className="tt-face tt-back" aria-hidden="true">
-              <div className="tt-paper">
-                <span className="tt-qr">
-                  <QrMotif />
-                </span>
-                <span className="tt-scan">QR MEMORY</span>
-                <span className="tt-kinds">
-                  <i>ảnh</i>
-                  <i>âm thanh</i>
-                  <i>liên kết</i>
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
