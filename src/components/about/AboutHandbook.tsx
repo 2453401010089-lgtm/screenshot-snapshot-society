@@ -27,16 +27,6 @@ import {
   STORE_ADDRESS,
 } from "@/lib/delivery";
 
-/** Contents of the handbook; ids double as in-page anchors. */
-const CONTENTS = [
-  { no: "01", id: "ab-brand", name: "ABOUT MADE TO BLOOM" },
-  { no: "02", id: "ab-qr", name: "QR MEMORY GUIDE" },
-  { no: "03", id: "ab-care", name: "FLOWER CARE GUIDE" },
-  { no: "04", id: "ab-ship", name: "SHIPPING & DELIVERY" },
-  { no: "05", id: "ab-promise", name: "WARRANTY & PRODUCT COMMITMENT" },
-  { no: "06", id: "ab-touch", name: "PERSONALIZATION GUIDE" },
-] as const;
-
 const QR_STEPS = [
   { t: "Tìm mã QR", d: "Mã QR được đính kèm trên sản phẩm, in trên một thẻ nhỏ." },
   { t: "Mở camera", d: "Mở camera điện thoại hoặc một ứng dụng quét mã QR bất kỳ." },
@@ -226,22 +216,6 @@ export function AboutHandbook() {
     <div className="ab" ref={root}>
       {/* 01 — The opening: a box of flowers, woken up by light while three phrases are read */}
       <AboutOpening />
-      <div className="ab-contents-band">
-        <nav className="ab-contents" aria-label="CONTENTS">
-          <p>CONTENTS</p>
-          <ol>
-            {CONTENTS.slice(1).map((c) => (
-              <li key={c.id}>
-                <a href={`#${c.id}`}>
-                  <span>{c.no}</span>
-                  {c.name}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </div>
-
       {/* 02 — The digital memory instruction board */}
       <section id="ab-qr" className="ab-qr" aria-labelledby="ab-qr-h">
         <div className="ab-wrap">

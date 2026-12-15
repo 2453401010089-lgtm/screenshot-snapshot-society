@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import meadow from "@/assets/about/open-meadow.webp";
+import { startDrift, startWind } from "@/components/about/windScene";
 
 const POINTS = [
   "Đề cao cảm xúc của người tặng và người nhận.",
@@ -55,6 +56,12 @@ export function AboutOpening() {
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    const photo = section.querySelector<HTMLElement>(".ab-o-photo");
+    const gl = section.querySelector<HTMLCanvasElement>(".ab-o-gl");
+    const drift = section.querySelector<HTMLCanvasElement>(".ab-o-drift");
+    const phone = window.matchMedia("(max-width: 820px)").matches;
+    const stopWind = !reduce && photo && gl ? startWind(photo, gl, meadow, phone) : () => {};
+    const stopDrift = !reduce && drift ? startDrift(drift, stage, phone) : () => {};
     const io = new IntersectionObserver(([e]) => {
       if (e?.isIntersecting && !raf && !reduce) raf = requestAnimationFrame(frame);
       if (!e?.isIntersecting) {
@@ -67,6 +74,8 @@ export function AboutOpening() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       io.disconnect();
+      stopWind();
+      stopDrift();
     };
   }, []);
 
@@ -77,12 +86,14 @@ export function AboutOpening() {
           <img
             src={meadow}
             alt=""
-            width={1167}
-            height={864}
+            width={2000}
+            height={1481}
             fetchPriority="high"
             decoding="async"
           />
+          <canvas className="ab-o-gl" />
         </div>
+        <canvas className="ab-o-drift" aria-hidden="true" />
         <div className="ab-o-sun" aria-hidden="true" />
         <div className="ab-o-fade" aria-hidden="true" />
 
