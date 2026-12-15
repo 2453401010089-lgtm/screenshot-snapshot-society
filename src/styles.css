@@ -11386,3 +11386,135 @@ li:hover > .fa-spot {
   color: var(--burgundy);
   box-shadow: inset 0 0 0 1.5px var(--burgundy);
 }
+
+/* ==== ABOUT US — 02 Flower care: the room starts dark (continuing the QR section), then the weather sets the background ==== */
+.ab-care {
+  position: relative;
+  color: var(--ivory);
+  background-color: var(--burgundy-deep);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--ivory) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ivory) 7%, transparent) 1px, transparent 1px);
+  background-size: 3.2rem 3.2rem;
+}
+.ab-care .ab-mark,
+.ab-care .ab-h {
+  color: var(--ivory);
+}
+.ab-care .ab-h em {
+  color: var(--dusty);
+}
+.ab-care > :not(.ab-cx-skywrap) {
+  position: relative;
+  z-index: 1;
+}
+.ab-care .ab-cx {
+  color: var(--ink);
+}
+.ab-cx-skywrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ab-cx-sky {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  overflow: hidden;
+}
+.ab-cx-sky > i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.ab-cx-l1 {
+  background:
+    radial-gradient(ellipse 60% 55% at 82% 8%, rgb(255 244 205 / 0.95), transparent 70%),
+    linear-gradient(150deg, #f8e4b9, #f1c98d 70%, #e9b97f);
+}
+.ab-cx-rays {
+  background: repeating-conic-gradient(
+    from 192deg at 86% -10%,
+    rgb(255 248 214 / 0.55) 0 3deg,
+    transparent 3deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 86% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 90% at 86% 0%, #000, transparent 75%);
+}
+.ab-cx-l2 {
+  background: linear-gradient(180deg, #9fb0c0, #c3ceda 60%, #d3dbe2);
+}
+.ab-cx-streaks {
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0 17px,
+    rgb(255 255 255 / 0.32) 17px 18px,
+    transparent 18px 41px
+  );
+  background-size: 100% 300px;
+}
+.ab-cx-s2 {
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0 29px,
+    rgb(255 255 255 / 0.22) 29px 30px,
+    transparent 30px 67px
+  );
+  background-size: 100% 220px;
+}
+.ab-cx-l3 {
+  background: var(--ab-grain), linear-gradient(180deg, #ece2d2, #d9cab3);
+}
+.ab-cx-l4 {
+  background: linear-gradient(180deg, #fcecef, #f4d3dc);
+}
+.ab-care[data-step="1"] .ab-cx-l1,
+.ab-care[data-step="1"] .ab-cx-rays {
+  opacity: 1;
+}
+.ab-care[data-step="2"] .ab-cx-l2,
+.ab-care[data-step="2"] .ab-cx-streaks {
+  opacity: 1;
+}
+.ab-care[data-step="3"] .ab-cx-l3 {
+  opacity: 1;
+}
+.ab-care[data-step="4"] .ab-cx-l4 {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ab-cx-streaks {
+    animation: ab-cx-streak 0.7s linear infinite;
+  }
+  .ab-cx-s2 {
+    animation-duration: 1.1s;
+  }
+  .ab-cx-rays {
+    animation: ab-cx-ray 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes ab-cx-streak {
+  to {
+    background-position: 0 300px;
+  }
+}
+@keyframes ab-cx-ray {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+/* the objects and words appear when the light comes on */
+.ab-cx-textcol,
+.ab-cx-objcol {
+  transition: opacity 1.2s ease 0.5s;
+}
+.ab-cx-stage[data-step="0"] .ab-cx-textcol,
+.ab-cx-stage[data-step="0"] .ab-cx-objcol {
+  opacity: 0;
+  transition-delay: 0s;
+}
