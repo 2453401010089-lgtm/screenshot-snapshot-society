@@ -19,12 +19,12 @@ void main() {
   float wave = sin(ph) + 0.5 * sin(ph * 2.1 + 1.3 - t * 0.5);
   float gust = 0.62 + 0.38 * sin(q.x * 2.2 - t * 0.4);
 
-  float trees = crown(q, vec4(0.368, 0.655, 0.050, 0.062))
-              + crown(q, vec4(0.685, 0.610, 0.058, 0.074))
-              + crown(q, vec4(0.619, 0.632, 0.024, 0.042))
-              + 0.5 * crown(q, vec4(0.470, 0.664, 0.060, 0.026));
-  float grass = smoothstep(0.72, 0.98, q.y);
-  float meadow = smoothstep(0.62, 0.74, q.y) * (1.0 - grass);
+  float trees = crown(q, vec4(0.371, 0.562, 0.038, 0.066))
+              + crown(q, vec4(0.685, 0.540, 0.047, 0.074))
+              + crown(q, vec4(0.622, 0.553, 0.015, 0.026))
+              + 0.5 * crown(q, vec4(0.530, 0.582, 0.060, 0.020));
+  float grass = smoothstep(0.70, 0.97, q.y);
+  float meadow = smoothstep(0.60, 0.72, q.y) * (1.0 - grass);
 
   float flutter = sin(q.x * 95.0 + t * 3.1 + q.y * 14.0) * 0.0012 * grass;
   float dx = (trees * 0.0075 + grass * (0.0045 + 0.012 * grass) + meadow * 0.0012) * wave * gust + flutter;
