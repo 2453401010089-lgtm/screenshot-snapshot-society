@@ -38,8 +38,8 @@ const WIND_LEAVES = Array.from({ length: 16 }, (_, i) => {
     t: Math.round(6 + r(1) * 84),
     s: Math.round(34 + r(2) * 30),
     c: LEAF_COLORS[Math.floor(r(3) * LEAF_COLORS.length)] as string,
-    of: Math.round(r(4) * 70) / 100,
-    w: Math.round(25 + r(5) * 20) / 100,
+    d: Math.round(120 + r(4) * 90) / 10,
+    dl: -Math.round(r(5) * 200) / 10,
     dy: Math.round((r(6) - 0.4) * 160),
     r0: Math.round(r(7) * 360),
     r1: Math.round(r(8) * 720 - 180),
@@ -49,45 +49,8 @@ const WIND_LEAVES = Array.from({ length: 16 }, (_, i) => {
 export function AboutPromise() {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const windRef = useRef<HTMLDivElement>(null);
   const clip = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const box = windRef.current;
-    const sec = box?.closest("section");
-    if (!box || !sec) return;
-    const leaves = Array.from(box.children) as HTMLElement[];
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
-      const span = Math.max(1, sec.offsetHeight - vh);
-      const p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / span));
-      leaves.forEach((el, i) => {
-        const l = WIND_LEAVES[i];
-        if (!l) return;
-        const k = Math.min(1, Math.max(0, (p - l.of) / l.w));
-        const x = -0.06 * vw + 1.12 * vw * k;
-        const y = l.dy * Math.sin(k * Math.PI) - l.dy * 0.3 * k;
-        const rot = l.r0 + (l.r1 - l.r0) * k;
-        el.style.opacity = String(Math.min(1, k * 8, (1 - k) * 8) * 0.95);
-        el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
-      });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   useEffect(() => {
     const t = track.current;
@@ -144,11 +107,22 @@ export function AboutPromise() {
       <div className="ab-pm-bgwrap" aria-hidden="true">
         <div className="ab-pm-bg">
           <img className="ab-pm-canopy" src={canopy} alt="" />
-          <div className="ab-pm-wind" ref={windRef}>
+          <div className="ab-pm-wind">
             {WIND_LEAVES.map((l, i) => (
               <i
                 key={i}
-                style={{ "--t": `${l.t}%`, "--s": `${l.s}px`, "--c": l.c } as React.CSSProperties}
+                style={
+                  {
+                    "--t": `${l.t}%`,
+                    "--s": `${l.s}px`,
+                    "--c": l.c,
+                    "--d": `${l.d}s`,
+                    "--dl": `${l.dl}s`,
+                    "--dy": `${l.dy}px`,
+                    "--r0": `${l.r0}deg`,
+                    "--r1": `${l.r1}deg`,
+                  } as React.CSSProperties
+                }
               />
             ))}
           </div>
