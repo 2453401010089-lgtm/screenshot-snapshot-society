@@ -47,7 +47,7 @@ export function Keeping() {
   useEffect(() => {
     const section = root.current;
     const stage = section?.querySelector<HTMLElement>(".kc-stage");
-    const photo = section?.querySelector<HTMLImageElement>(".kc-photo");
+    const photo = section?.querySelector<HTMLElement>(".kc-photo");
     const dark = section?.querySelector<HTMLElement>(".kc-dark");
     const veil = section?.querySelector<HTMLElement>(".kc-veil");
     const dust = section?.querySelector<HTMLCanvasElement>(".kc-dust");
@@ -112,12 +112,21 @@ export function Keeping() {
 
       // arriving from the burgundy: the lamp comes on as the page settles
       const reveal = clamp((window.innerHeight - top) / h);
-      const lit = smooth(clamp((reveal - 0.2) / 0.75));
-      veil.style.opacity = String(1 - lit);
-      stage.style.setProperty("--edge", `${(1 - clamp(reveal)) * 38}%`);
+      const lit = smooth(clamp((reveal - 0.3) / 0.65));
+      // a click, a flicker, then the lamp holds and its light widens over the room
+      const spark = clamp((reveal - 0.16) / 0.08);
+      const flicker = spark < 1 ? (Math.sin(spark * 40) > 0.2 ? spark : spark * 0.2) : 1;
+      const lx = w * (narrow ? 0.8 : 0.8);
+      const ly = h * (narrow ? 0.45 : 0.3);
+      const reach = Math.hypot(w, h) * 1.1;
+      const hole = 40 + lit * reach;
+      veil.style.background = `radial-gradient(circle at ${lx}px ${ly}px, rgb(255 214 150 / ${0.55 * flicker}) 0, rgb(255 190 110 / ${0.28 * flicker}) ${hole * 0.12}px, rgb(20 10 6 / 0) ${hole * 0.45}px, rgb(20 10 6 / 0) ${hole}px, #140a06 ${hole * 1.5}px)`;
+      veil.style.opacity = "1";
+      stage.style.setProperty("--edge", `${(1 - clamp(reveal * 1.4)) * 30}%`);
 
       const now = Math.round(at);
-      const settled = Math.abs(at - now) < 0.3 && lit > 0.8;
+      photo.toggleAttribute("data-write", Math.abs(at - 1) < 0.3 && lit > 0.9);
+      const settled = Math.abs(at - now) < 0.3 && lit > 0.9;
       texts.forEach((el, i) => el.toggleAttribute("data-on", settled && i === now));
       if (settled && now !== view) view = now;
 
@@ -185,13 +194,20 @@ export function Keeping() {
     <>
       <section ref={root} className="kc" aria-label="The art of keeping">
         <div className="kc-stage">
-          <img
-            className="kc-photo"
-            src={corner}
-            width={W}
-            height={H}
-            alt="Một góc bàn buổi tối: hộp hoa mica, tấm thiệp để trống và vài cuốn sách dưới ánh đèn ấm"
-          />
+          <div className="kc-photo">
+            <img
+              className="kc-img"
+              src={corner}
+              width={W}
+              height={H}
+              alt="Một góc bàn buổi tối: hộp hoa mica, tấm thiệp để trống và vài cuốn sách dưới ánh đèn ấm"
+            />
+            <p className="kc-hand" aria-hidden="true">
+              <span>Gửi bạn,</span>
+              <span>một điều mình vẫn</span>
+              <span>luôn muốn nói…</span>
+            </p>
+          </div>
           <canvas className="kc-dust" aria-hidden="true" />
           <span className="kc-scrim" aria-hidden="true" />
           <span className="kc-dark" aria-hidden="true" />
