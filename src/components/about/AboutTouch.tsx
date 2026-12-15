@@ -95,8 +95,6 @@ export function AboutTouch() {
     const count = s.querySelector<HTMLElement>(".ab-tc-count b");
     const fname = s.querySelector<HTMLElement>(".ab-tc-fname");
     if (!desk || !card || !flip || !boxEl || !envEl) return;
-    const boxImg = boxEl.querySelector<HTMLElement>(".ab-tc-pimg") ?? boxEl;
-    const envImg = envEl.querySelector<HTMLElement>(".ab-tc-pimg") ?? envEl;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sm = (v: number) => {
       const x = clamp(v);
@@ -110,11 +108,11 @@ export function AboutTouch() {
       const r = t.getBoundingClientRect();
       const span = t.offsetHeight - s.offsetHeight;
       const pin = parseFloat(getComputedStyle(s).top) || 0;
-      const p = reduce ? 0.97 : clamp((pin - r.top) / Math.max(1, span));
-      const step = p < 0.3 ? 1 : p < 0.52 ? 2 : p < 0.74 ? 3 : 4;
+      const p = reduce ? 0.99 : clamp((pin - r.top) / Math.max(1, span));
+      const step = p < 0.34 ? 1 : p < 0.66 ? 2 : p < 0.84 ? 3 : 4;
 
       // message: typed slowly, one hand-writing style at a time, each held before the next
-      const write = clamp(p / 0.3);
+      const write = clamp(p / 0.24);
       const phase = Math.min(2, Math.floor(write * 3));
       const part = write >= 1 ? 1 : clamp((write * 3 - phase) / 0.72);
       const id = MESSAGE_FONT_ORDER[phase] ?? MESSAGE_FONT_ORDER[0]!;
@@ -137,62 +135,37 @@ export function AboutTouch() {
         });
       }
 
-      // card travel: measured against the real product images so it tucks in where they are
-      const dr = desk.getBoundingClientRect();
-      const cw = card.offsetWidth || 1;
-      const rel = (el: HTMLElement) => {
-        const q = el.getBoundingClientRect();
-        return { x: q.left - dr.left, y: q.top - dr.top, w: q.width, h: q.height };
-      };
-      const B = rel(boxImg);
-      const E = rel(envImg);
-      const bHover = { x: B.x + B.w * 0.53, y: B.y - B.w * 0.42, s: (0.46 * B.w) / cw };
-      const bIn = { x: bHover.x, y: B.y + B.w * 0.174, s: bHover.s };
-      const eS = (0.42 * E.w) / cw;
-      const eHover = { x: E.x + E.w * 0.55, y: E.y - E.w * 0.3, s: eS };
-      const eIn = { x: eHover.x, y: E.y + E.h * 0.74 - E.w * 0.25, s: eS };
-      const c0 = { x: dr.width / 2, y: dr.height / 2, s: 1 };
+      // scroll-scrubbed props: the note, the QR sticker, the price tag and the labels are stuck on one after another
+      const q = (a: number, b: number) => sm((p - a) / (b - a));
+      s.style.setProperty("--q0", q(0.24, 0.31).toFixed(3));
+      s.style.setProperty("--q1", q(0.4, 0.47).toFixed(3));
+      s.style.setProperty("--q2", q(0.47, 0.56).toFixed(3));
+      s.style.setProperty("--q3", q(0.56, 0.66).toFixed(3));
 
-      let x = c0.x;
-      let y = c0.y;
-      let sc = 1;
-      let ry = 0;
-      let rot = 0;
-      if (p >= 0.3) ry = 180 * sm((p - 0.3) / 0.07);
-      if (p >= 0.52) {
-        const k = sm((p - 0.52) / 0.08);
-        ry = 180 + 180 * k;
-        x = mix(c0.x, bHover.x, k);
-        y = mix(c0.y, bHover.y, k);
-        sc = mix(1, bHover.s, k);
-        rot = -5 * Math.sin(Math.PI * k);
-      }
-      if (p >= 0.6) y = mix(bHover.y, bIn.y, sm((p - 0.6) / 0.1));
-      if (p >= 0.72) y = mix(bIn.y, bHover.y, sm((p - 0.72) / 0.06));
-      if (p >= 0.78) {
-        const k = sm((p - 0.78) / 0.1);
-        x = mix(bHover.x, eHover.x, k);
-        y = mix(bHover.y, eHover.y, k) - dr.height * 0.1 * Math.sin(Math.PI * k);
-        sc = mix(bHover.s, eS, k);
-        rot = -7 * Math.sin(Math.PI * k) + 4 * k;
-      }
-      if (p >= 0.88) {
-        const k = sm((p - 0.88) / 0.08);
-        y = mix(eHover.y, eIn.y, k);
-        rot = 4;
-      }
+      // card: flips to its back, then makes room for the two products
+      const dr = desk.getBoundingClientRect();
+      const mv = q(0.68, 0.78);
+      const narrow = dr.width < 560;
+      const x = mix(dr.width / 2, dr.width * (narrow ? 0.19 : 0.2), mv);
+      const y = mix(
+        dr.height / 2 - (card.offsetWidth || 0) * 0.03,
+        dr.height * (narrow ? 0.5 : 0.52),
+        mv,
+      );
+      const sc = mix(1, narrow ? 0.5 : 0.6, mv);
+      const ry = 180 * q(0.34, 0.4);
       card.style.left = `${x}px`;
       card.style.top = `${y}px`;
       card.style.scale = String(sc);
-      card.style.rotate = `${rot}deg`;
-      card.style.zIndex = p < 0.785 ? "1" : "3";
+      card.style.rotate = `${-3 * mv}deg`;
       flip.style.transform = `rotateY(${ry}deg)`;
 
-      const show = sm((p - 0.49) / 0.07);
-      for (const el of [boxEl, envEl]) {
-        el.style.opacity = String(show);
-        el.style.transform = `translateY(${(1 - show) * 36}px)`;
-      }
+      const show = q(0.7, 0.78);
+      const dim = q(0.84, 0.9);
+      boxEl.style.opacity = String(show * (1 - 0.55 * dim));
+      envEl.style.opacity = String(show);
+      boxEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 - 0.05 * dim})`;
+      envEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 + 0.06 * dim})`;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -227,7 +200,6 @@ export function AboutTouch() {
           <figure className="ab-tc-prod" data-p="card">
             <div className="ab-tc-pimg">
               <img src={card} alt="Bloom Card" width={900} height={874} />
-              <img className="ab-tc-front-lip" src={card} alt="" aria-hidden="true" />
             </div>
             <figcaption>Bloom Card</figcaption>
           </figure>
@@ -259,6 +231,11 @@ export function AboutTouch() {
                   <span className="ab-tc-fname" /> · <b>0</b>/{PERSONAL_MESSAGE_MAX_LENGTH} ký tự
                 </p>
                 <span className="ab-tc-free">MIỄN PHÍ</span>
+                <div className="ab-tc-note">
+                  <i aria-hidden="true" />
+                  <b>Miễn phí</b>
+                  <span>Viết lên thiệp, hoặc trực tiếp lên mặt hộp mica bằng bút trắng</span>
+                </div>
               </div>
               <div className="ab-tc-face ab-tc-back">
                 <img
@@ -273,13 +250,17 @@ export function AboutTouch() {
                   <Qr />
                 </div>
                 <ul className="ab-tc-kinds">
-                  <li>https://</li>
-                  <li>Video</li>
-                  <li>Hình ảnh</li>
-                  <li>Album</li>
-                  <li>Bài hát</li>
+                  {["https://", "Video", "Hình ảnh", "Album", "Bài hát"].map((k, i) => (
+                    <li key={k} style={{ "--i": i } as React.CSSProperties}>
+                      {k}
+                    </li>
+                  ))}
                 </ul>
-                <span className="ab-tc-price">+{formatVND(QR_MEMORY_PRICE)}</span>
+                <div className="ab-tc-tag">
+                  <i aria-hidden="true" />
+                  <small>QR MEMORY</small>
+                  <b>+{formatVND(QR_MEMORY_PRICE)}</b>
+                </div>
               </div>
             </div>
           </div>

@@ -11097,7 +11097,7 @@ li:hover > .fa-spot {
     var(--ab-grain);
 }
 .ab-tc-stage {
-  --cw: min(20rem, 66vw, calc((100svh - 5rem - 23rem) * 0.84));
+  --cw: min(20rem, 66vw, calc((100svh - 5rem - 25rem) * 0.84));
   position: sticky;
   top: 5rem;
   height: calc(100svh - 5rem);
@@ -11136,7 +11136,7 @@ li:hover > .fa-spot {
 }
 @media (min-width: 900px) {
   .ab-tc-stage {
-    --cw: min(26rem, 38vw, calc((100svh - 5rem - 9.5rem) * 0.84));
+    --cw: min(26rem, 38vw, calc((100svh - 5rem - 13rem) * 0.84));
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
@@ -11278,31 +11278,14 @@ li:hover > .fa-spot {
   box-shadow:
     0 2px 6px oklch(0.3 0.05 14 / 0.25),
     inset 0 0 0 1px oklch(0.8 0.02 80);
-  opacity: 0;
-}
-.ab-tc-stage[data-step="2"] .ab-tc-sticker {
-  animation: ab-tc-stick 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.8s both;
-}
-.ab-tc-stage:not([data-step="1"]) .ab-tc-sticker {
-  opacity: 1;
-}
-@keyframes ab-tc-stick {
-  0% {
-    opacity: 0;
-    translate: 70% -90%;
-    rotate: 24deg;
-    scale: 1.5;
-  }
-  60% {
-    opacity: 1;
-    scale: 0.94;
-  }
-  100% {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-    scale: 1;
-  }
+  opacity: clamp(0, calc(var(--q1, 0) * 4), 1);
+  translate: calc((1 - var(--q1, 0)) * 70%) calc((1 - var(--q1, 0)) * -90%);
+  rotate: calc((1 - var(--q1, 0)) * 24deg);
+  scale: calc(1 + (1 - var(--q1, 0)) * 0.5);
+  box-shadow:
+    0 calc(2px + (1 - var(--q1, 0)) * 22px) calc(6px + (1 - var(--q1, 0)) * 20px)
+      oklch(0.3 0.05 14 / 0.25),
+    inset 0 0 0 1px oklch(0.8 0.02 80);
 }
 .ab-tc-qr {
   display: block;
@@ -11327,6 +11310,12 @@ li:hover > .fa-spot {
   gap: 0.35rem;
 }
 .ab-tc-kinds li {
+  --k: clamp(0, calc(var(--q3, 0) * 5.5 - var(--i, 0)), 1);
+  opacity: var(--k);
+  scale: calc(0.6 + 0.4 * var(--k));
+  rotate: calc((var(--i, 0) - 2) * 2.2deg);
+  background: #fffaf0;
+  box-shadow: 0 2px 5px oklch(0.3 0.05 14 / 0.18);
   font: 500 max(0.62rem, calc(var(--cw) * 0.034)) var(--font-sans);
   letter-spacing: 0.08em;
   padding: 0.22rem 0.6rem;
@@ -11340,33 +11329,21 @@ li:hover > .fa-spot {
   letter-spacing: 0.05em;
   color: oklch(0.4 0.04 20);
 }
-.ab-tc-price {
-  position: absolute;
-  top: -0.8rem;
-  right: 4%;
-  padding: 0.35rem 0.7rem 0.35rem 1rem;
-  background: var(--burgundy);
-  color: #fff;
-  font: 600 max(0.78rem, calc(var(--cw) * 0.042)) var(--font-sans);
-  letter-spacing: 0.05em;
-  clip-path: polygon(0.55rem 0, 100% 0, 100% 100%, 0.55rem 100%, 0 50%);
-  rotate: 4deg;
-}
 /* products */
 .ab-tc-prod {
   position: absolute;
   bottom: 0.2rem;
-  width: min(17rem, 34%, calc((100svh - 5rem - 9rem) * 0.5));
+  width: min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5));
   margin: 0;
   text-align: center;
   opacity: 0;
   z-index: 2;
 }
 .ab-tc-prod[data-p="box"] {
-  left: calc(27% - min(17rem, 34%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
+  left: calc(51% - min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
 }
 .ab-tc-prod[data-p="card"] {
-  left: calc(73% - min(17rem, 34%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
+  left: calc(80% - min(13rem, 27%, calc((100svh - 5rem - 9rem) * 0.5)) / 2);
 }
 .ab-tc-pimg {
   position: relative;
@@ -11376,13 +11353,6 @@ li:hover > .fa-spot {
   width: 100%;
   height: auto;
   filter: drop-shadow(0 12px 14px oklch(0.3 0.06 14 / 0.25));
-}
-/* the front panel of the envelope sits in front of the card, so the card slips into its pocket */
-.ab-tc-front-lip {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  clip-path: inset(66% 0 0 0);
 }
 .ab-tc-prod figcaption {
   font: 500 0.7rem var(--font-sans);
@@ -11446,10 +11416,6 @@ li:hover > .fa-spot {
   }
   .ab-tc-cap {
     transition: none;
-  }
-  .ab-tc-stage .ab-tc-sticker {
-    animation: none;
-    opacity: 1;
   }
 }
 
@@ -12265,4 +12231,101 @@ li:hover > .fa-spot {
   .ab-sh-wind {
     display: none;
   }
+}
+
+/* 05 — items stuck on the card by hand */
+.ab-tc-note {
+  position: absolute;
+  left: -30%;
+  bottom: 3%;
+  width: 54%;
+  padding: 0.9rem 0.85rem 0.8rem;
+  background: #fffaf0;
+  box-shadow: 0 8px 16px oklch(0.3 0.05 14 / 0.25);
+  transform-origin: 50% 0;
+  opacity: clamp(0, calc(var(--q0, 0) * 4), 1);
+  translate: 0 calc((1 - var(--q0, 0)) * -60px);
+  rotate: calc(-6deg - (1 - var(--q0, 0)) * 10deg);
+  display: grid;
+  gap: 0.2rem;
+  z-index: 5;
+}
+.ab-tc-note i {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 46%;
+  height: 1.1rem;
+  translate: -50% 0;
+  rotate: 2deg;
+  background: rgb(214 150 166 / 0.72);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 5px,
+    rgb(255 255 255 / 0.28) 5px 7px
+  );
+}
+.ab-tc-note b {
+  font: 700 max(0.72rem, calc(var(--cw) * 0.04)) var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+}
+.ab-tc-note span {
+  font-family: "Charm", cursive;
+  font-size: max(0.95rem, calc(var(--cw) * 0.056));
+  line-height: 1.25;
+  color: oklch(0.3 0.09 14);
+}
+.ab-tc-tag {
+  position: absolute;
+  top: calc(var(--cw) * -0.11);
+  right: 3%;
+  width: calc(var(--cw) * 0.34);
+  padding: calc(var(--cw) * 0.07) 0.5rem 0.55rem;
+  text-align: center;
+  background: #fffaf0;
+  color: var(--burgundy-deep);
+  clip-path: polygon(18% 0, 82% 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  transform-origin: 50% 0;
+  opacity: clamp(0, calc(var(--q2, 0) * 5), 1);
+  rotate: calc(sin(var(--q2, 0) * 1100deg) * (1 - var(--q2, 0)) * 26deg + 4deg);
+  translate: 0 calc((1 - var(--q2, 0)) * -140%);
+  filter: drop-shadow(0 6px 6px oklch(0.3 0.05 14 / 0.3));
+  z-index: 5;
+}
+.ab-tc-tag i {
+  position: absolute;
+  top: calc(var(--cw) * 0.025);
+  left: 50%;
+  width: calc(var(--cw) * 0.035);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--atelier);
+  box-shadow: inset 0 1px 2px oklch(0.3 0.05 14 / 0.4);
+}
+.ab-tc-tag small {
+  display: block;
+  font: 600 max(0.55rem, calc(var(--cw) * 0.03)) var(--font-sans);
+  letter-spacing: 0.2em;
+  color: var(--burgundy);
+  margin-top: calc(var(--cw) * 0.03);
+}
+.ab-tc-tag b {
+  display: block;
+  font: 700 max(0.95rem, calc(var(--cw) * 0.058)) var(--font-sans);
+  letter-spacing: 0.02em;
+}
+.ab-tc-tag::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1px;
+  height: calc(var(--cw) * 0.07);
+  background: oklch(0.45 0.08 14);
+}
+.ab-tc-card {
+  filter: brightness(1.05) drop-shadow(0 14px 22px oklch(0.3 0.06 14 / 0.22));
 }
