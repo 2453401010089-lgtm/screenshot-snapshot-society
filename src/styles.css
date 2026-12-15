@@ -7498,8 +7498,6 @@ li:hover > .fa-spot {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.tw-stack--card .tw-print img {
   filter: drop-shadow(0 30px 28px rgb(10 0 4 / 0.6)) drop-shadow(0 0 40px rgb(255 205 170 / 0.18));
 }
 .tw-print figcaption {
@@ -7513,25 +7511,11 @@ li:hover > .fa-spot {
   text-shadow: 0 2px 14px rgb(30 2 10 / 0.9);
   transition: opacity 0.5s;
 }
-/* mica boxes are shown as whole photographs, mounted like prints */
-.tw-stack--single .tw-print,
-.tw-stack--signature .tw-print {
-  inset: -30px 0;
-  padding: 16px 16px 84px;
-  background: #fffaf4;
-  box-shadow:
-    0 40px 70px -18px rgb(15 0 5 / 0.7),
-    0 0 50px rgb(255 205 165 / 0.16);
-}
+/* mica boxes, cut out: they stand on one baseline with their names beneath */
 .tw-stack--single .tw-print img,
 .tw-stack--signature .tw-print img {
-  object-fit: cover;
-}
-.tw-stack--single figcaption,
-.tw-stack--signature figcaption {
-  bottom: 20px;
-  color: #4a1524;
-  text-shadow: none;
+  height: calc(100% - 34px);
+  object-position: 50% 100%;
 }
 /* names only where the gifts are large enough to read them */
 .tw-stack:not([data-live]) figcaption {
@@ -7558,33 +7542,6 @@ li:hover > .fa-spot {
 .tw-print--1 figcaption,
 .tw-print--2 figcaption {
   opacity: 0;
-}
-/* mica boxes are shown as whole photographs, mounted like prints */
-.tw-stack--single .tw-print,
-.tw-stack--signature .tw-print {
-  inset: -30px 0;
-  padding: 16px 16px 84px;
-  background: #fffaf4;
-  box-shadow:
-    0 40px 70px -18px rgb(15 0 5 / 0.7),
-    0 0 50px rgb(255 205 165 / 0.16);
-}
-.tw-stack--single .tw-print img,
-.tw-stack--signature .tw-print img {
-  object-fit: cover;
-}
-.tw-stack--single figcaption,
-.tw-stack--signature figcaption {
-  bottom: 20px;
-  color: #4a1524;
-  text-shadow: none;
-}
-/* names only where the gifts are large enough to read them */
-.tw-stack:not([data-live]) figcaption {
-  visibility: hidden;
-}
-.tw-stack--card figcaption {
-  display: none;
 }
 .tw-text {
   position: absolute;

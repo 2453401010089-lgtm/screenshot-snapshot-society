@@ -248,8 +248,7 @@ export function ThreeWays() {
       const away = i - (k - 1);
       const x = w * (narrow ? 0.5 : 0.7);
       const y = h * (narrow ? 0.73 : 0.52);
-      // framed prints are taller than the cards, so they stand a little smaller and higher
-      const at = i === 0 ? { x, y, s: unit, r: 0 } : { x, y: y - h * 0.015, s: unit * 0.89, r: 0 };
+      const at = { x, y, s: unit, r: 0 };
       // the ones not being talked about wait out of sight, just below or above
       return away === 0 ? { ...at, o: 1 } : { ...at, y: at.y - Math.sign(away) * h * 0.09, o: 0 };
     };
