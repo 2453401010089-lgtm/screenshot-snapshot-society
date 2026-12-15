@@ -9784,3 +9784,325 @@ li:hover > .fa-spot {
     top: 50%;
   }
 }
+
+/* ABOUT US — 02 Flower care: a flower box and a Bloom Card play out each care rule while you scroll */
+.ab-cx-head.ab-wrap {
+  padding-bottom: 0.5rem;
+}
+.ab-cx {
+  height: 380svh;
+}
+.ab-cx-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--ab-pad);
+  overflow: hidden;
+}
+.ab-cx-objcol {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  order: -1;
+}
+.ab-cx-obj {
+  --s: min(calc(100vw - 2.5rem), 26rem, calc(100svh - 20rem));
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+}
+.ab-cx-obj::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 3%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(74 20 36 / 0.28);
+  filter: blur(14px);
+  z-index: 0;
+}
+.ab-cx-box,
+.ab-cx-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ab-cx-box img,
+.ab-cx-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1.4rem 1.2rem rgb(74 20 36 / 0.22));
+}
+
+/* 01 — sun and heat fade the colour (a wipe from left to right) */
+.ab-cx-box img.ab-cx-faded {
+  filter: saturate(0.32) brightness(1.2) contrast(0.9) sepia(0.2);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 2.6s cubic-bezier(0.5, 0, 0.3, 1) 0.5s;
+}
+.ab-cx-stage[data-step="1"] .ab-cx-faded {
+  clip-path: inset(0 0 0 0);
+}
+.ab-cx-sun {
+  position: absolute;
+  z-index: 2;
+  right: -14%;
+  top: -16%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 243 200 / 0.95),
+    rgb(255 200 110 / 0.55) 38%,
+    rgb(255 170 80 / 0) 70%
+  );
+  opacity: 0;
+  translate: 3rem -2rem;
+  scale: 0.7;
+  transition:
+    opacity 1s ease,
+    translate 1.6s ease,
+    scale 1.6s ease;
+  pointer-events: none;
+}
+.ab-cx-stage[data-step="1"] .ab-cx-sun {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* 02 — water runs off the mica */
+.ab-cx-rain {
+  position: absolute;
+  inset: -6% 0 0;
+  z-index: 3;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.ab-cx-rain i {
+  position: absolute;
+  top: -8%;
+  width: 3px;
+  height: 1.5rem;
+  border-radius: 3px;
+  background: linear-gradient(rgb(90 140 200 / 0), rgb(70 125 195 / 0.85));
+  animation: ab-cx-fall 1.2s linear infinite;
+}
+@keyframes ab-cx-fall {
+  to {
+    top: 100%;
+  }
+}
+.ab-cx-stage:is([data-step="2"], [data-step="4"]) .ab-cx-rain {
+  opacity: 1;
+}
+
+/* 03 — a soft sweep and the dust lifts off */
+.ab-cx-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%)
+    120% 0 / 260% 100% no-repeat;
+}
+.ab-cx-stage[data-step="3"] .ab-cx-shine {
+  opacity: 1;
+  animation: ab-cx-sweep 2s ease-in-out 0.3s forwards;
+}
+@keyframes ab-cx-sweep {
+  to {
+    background-position: -30% 0;
+  }
+}
+.ab-cx-dust {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  background: rgb(120 96 84 / 0.55);
+  opacity: 0;
+}
+.ab-cx-stage[data-step="3"] .ab-cx-dust {
+  animation: ab-cx-dust 2.2s ease-out forwards;
+}
+@keyframes ab-cx-dust {
+  0% {
+    opacity: 0.8;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 1.6rem -3.4rem;
+  }
+}
+
+/* 04 — the Bloom Card comes forward, gets wet and goes limp */
+.ab-cx-card {
+  opacity: 0;
+  transform: translateY(1.5rem) scale(0.9);
+  transform-origin: 50% 0;
+}
+.ab-cx-card img {
+  width: 82%;
+  height: 82%;
+  inset: 9% 9%;
+  transition:
+    filter 2.4s ease 1.3s,
+    transform 2.4s ease 1.3s;
+}
+.ab-cx-stage[data-step="4"] .ab-cx-card {
+  opacity: 1;
+  transform: none;
+}
+.ab-cx-stage[data-step="4"] .ab-cx-card img {
+  transform-origin: 50% 0;
+  transform: perspective(900px) rotateX(24deg) skewX(-4deg) scaleY(0.9);
+  filter: brightness(0.66) saturate(0.55) contrast(0.9) blur(0.5px)
+    drop-shadow(0 1rem 0.9rem rgb(74 20 36 / 0.3));
+}
+.ab-cx-stage[data-step="4"] .ab-cx-box {
+  opacity: 0;
+  transform: translateY(-1rem) scale(0.92);
+}
+
+/* the words */
+.ab-cx-textcol {
+  position: relative;
+  display: grid;
+  align-content: start;
+  padding-bottom: 1.4rem;
+}
+.ab-cx-step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 0.8rem;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s ease;
+}
+.ab-cx-stage[data-step="1"] .ab-cx-step[data-n="1"],
+.ab-cx-stage[data-step="2"] .ab-cx-step[data-n="2"],
+.ab-cx-stage[data-step="3"] .ab-cx-step[data-n="3"],
+.ab-cx-stage[data-step="4"] .ab-cx-step[data-n="4"] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.ab-cx-tag {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  background: var(--burgundy);
+  border-radius: 99px;
+}
+.ab-cx-no {
+  display: block;
+  margin-top: 0.7rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(2.6rem, 9vw, 4.6rem);
+  line-height: 1;
+  color: var(--dusty);
+}
+.ab-cx-no small {
+  font-size: 1rem;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  color: color-mix(in oklab, var(--burgundy) 55%, transparent);
+}
+.ab-cx-step h3 {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6.4vw, 2.7rem);
+  line-height: 1.1;
+  color: var(--burgundy);
+}
+.ab-cx-step > p:last-child {
+  margin-top: 0.7rem;
+  max-width: 30rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--burgundy-deep);
+}
+.ab-cx-dots {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 1.2rem;
+}
+.ab-cx-dots i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--burgundy) 30%, transparent);
+  transition:
+    width 0.4s ease,
+    background 0.4s ease;
+}
+.ab-cx-stage[data-step="1"] .ab-cx-dots i:nth-child(1),
+.ab-cx-stage[data-step="2"] .ab-cx-dots i:nth-child(2),
+.ab-cx-stage[data-step="3"] .ab-cx-dots i:nth-child(3),
+.ab-cx-stage[data-step="4"] .ab-cx-dots i:nth-child(4) {
+  width: 1.6rem;
+  background: var(--burgundy);
+}
+@media (min-width: 900px) {
+  .ab-cx {
+    height: 420svh;
+  }
+  .ab-cx-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: none;
+    align-items: center;
+    column-gap: 3rem;
+  }
+  .ab-cx-textcol {
+    align-content: center;
+    padding-bottom: 0;
+    padding-left: clamp(0rem, 3vw, 3rem);
+  }
+  .ab-cx-objcol {
+    order: 0;
+    height: 100%;
+  }
+  .ab-cx-obj {
+    --s: min(34rem, calc(100svh - 8.5rem), 46vw);
+  }
+  .ab-cx-step > p:last-child {
+    font-size: 1.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-cx-stage *,
+  .ab-cx-stage *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

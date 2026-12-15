@@ -1,11 +1,9 @@
-import { Brush, Droplets, Feather, SunMedium, Thermometer, Wind } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import care from "@/assets/about/about-care.webp.asset.json";
 import message from "@/assets/about/about-message.webp.asset.json";
 import packing from "@/assets/about/about-packing.webp.asset.json";
-import plate from "@/assets/about/about-plate.webp.asset.json";
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
+import { AboutCare } from "@/components/about/AboutCare";
 import { AboutOpening } from "@/components/about/AboutOpening";
 import { AboutQr } from "@/components/about/AboutQr";
 import making from "@/assets/story/story-making.webp.asset.json";
@@ -27,33 +25,6 @@ import {
   STANDARD_SHIPPING_FEE,
   STORE_ADDRESS,
 } from "@/lib/delivery";
-
-const KEEP = [
-  {
-    icon: SunMedium,
-    t: "Tránh nắng trực tiếp",
-    d: "Không đặt hoa dưới ánh nắng trực tiếp.",
-    side: "l",
-  },
-  {
-    icon: Thermometer,
-    t: "Tránh nhiệt độ cao",
-    d: "Không để hoa trong môi trường có nhiệt độ cao.",
-    side: "l",
-  },
-  {
-    icon: Droplets,
-    t: "Không tiếp xúc với nước",
-    d: "Không để hoa tiếp xúc trực tiếp với nước.",
-    side: "r",
-  },
-  {
-    icon: Wind,
-    t: "Khô ráo, thoáng mát",
-    d: "Bảo quản sản phẩm ở nơi khô ráo, thoáng mát.",
-    side: "r",
-  },
-] as const;
 
 const JOURNEY = [
   { t: "Chuẩn bị đơn hàng", d: "Cửa hàng xác nhận mẫu, lời nhắn và thời gian giao bạn đã chọn." },
@@ -157,69 +128,8 @@ export function AboutHandbook() {
       {/* 01 — The digital memory instruction board */}
       <AboutQr />
 
-      {/* 03 — Botanical care chart */}
-      <section id="ab-care" className="ab-care" aria-labelledby="ab-care-h">
-        <img
-          className="ab-care-plate"
-          src={plate.url}
-          alt=""
-          width={1000}
-          height={1333}
-          loading="lazy"
-          decoding="async"
-        />
-        <div className="ab-wrap">
-          <header className="ab-head ab-head-center">
-            <p className="ab-mark" data-ab>
-              {"\n"}BOTANICAL CARE CHART
-            </p>
-            <h2 id="ab-care-h" className="ab-h" data-ab>
-              FLOWER CARE <em>guide</em>
-            </h2>
-          </header>
-          <div className="ab-chart">
-            <p className="ab-chart-label" data-ab>
-              STORAGE
-            </p>
-            <figure className="ab-specimen" data-ab>
-              <img
-                src={care.url}
-                alt="Cận cảnh một bông hoa hồng sáp màu hồng phấn"
-                width={900}
-                height={900}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>
-                <span>Fig. 03</span> cánh hoa sáp, phóng to
-              </figcaption>
-            </figure>
-            {KEEP.map((k, i) => (
-              <div key={k.t} className="ab-note" data-side={k.side} data-n={i + 1} data-ab>
-                <k.icon aria-hidden="true" strokeWidth={1.2} />
-                <h3>{k.t}</h3>
-                <p>{k.d}</p>
-              </div>
-            ))}
-          </div>
-          <div className="ab-clean" data-ab>
-            <p className="ab-chart-label">CLEANING</p>
-            <div className="ab-clean-row">
-              <div>
-                <Feather aria-hidden="true" strokeWidth={1.2} />
-                <h3>Hạn chế bụi bám</h3>
-                <p>Hạn chế để bụi bẩn bám trên hoa.</p>
-              </div>
-              <span className="ab-clean-rule" aria-hidden="true" />
-              <div>
-                <Brush aria-hidden="true" strokeWidth={1.2} />
-                <h3>Vệ sinh thật nhẹ tay</h3>
-                <p>Vệ sinh nhẹ nhàng bằng cọ mềm hoặc dụng cụ phù hợp.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 02 — Botanical care chart */}
+      <AboutCare />
 
       {/* 04 — The journey of a bloom */}
       <section id="ab-ship" className="ab-ship" aria-labelledby="ab-ship-h">
