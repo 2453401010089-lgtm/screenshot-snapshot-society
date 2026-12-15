@@ -16,6 +16,12 @@ const BITS = import.meta.glob<string>(
   "@/assets/collection/bits/b{13,15,17,19,20,22,23,44,46,47,55,56,65,76,82,84}.webp",
   { eager: true, query: "?url", import: "default" },
 );
+// single leaves cut from the window tree itself, so the gust matches the scene it leaves
+const LEAVES = import.meta.glob<string>("@/assets/story/leaf-*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
 const WAYS = [
   {
@@ -131,23 +137,70 @@ export function ThreeWays() {
     let then = 0;
     let wind = 0;
     let view = -1;
-    let open = 0; // how far the burgundy has spread over the window scene
-    const ring = Array.from({ length: 70 }, () => ({ ...flake(false), angle: rand() * 6.28 }));
+    let open = 0; // how far the gust has carried the burgundy over the window scene
+    const gust = section.querySelector<HTMLCanvasElement>(".tw-gust")!;
+    const air = gust.getContext("2d")!;
+    const sprites = Object.values(LEAVES).map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image;
+    });
+    // small leaves, about the size they are on the tree, a few drifting closer
+    const leaves = Array.from({ length: 340 }, (_, i) => {
+      const size = 0.018 + rand() * 0.022;
+      return {
+        sprite: Math.floor(rand() * sprites.length),
+        dx: (rand() + rand() - 1) * 0.34,
+        drift: (rand() - 0.5) * 0.5,
+        y: rand() * 1.16 - 0.08,
+        size: i % 19 === 5 ? size * 1.9 : size,
+        spin: (rand() - 0.5) * 11,
+        sway: 0.02 + rand() * 0.09,
+        phase: rand() * 6.28,
+      };
+    }).sort((a, b) => a.size - b.size);
 
-    // the stage opens as a widening circle from the bouquet, edged with petals
-    const reveal = (top: number) => {
-      open = reduce ? 1 : clamp((window.innerHeight - h - top) / h);
-      const x = w * 0.64;
-      const y = h * 0.56;
-      const radius = smooth(open) * (Math.hypot(Math.max(x, w - x), y) + 320) - 220;
+    // leaves sweep left to right; the burgundy follows just behind the thick of them
+    const reveal = (top: number, t: number, dt: number) => {
+      const target = reduce ? 1 : clamp((window.innerHeight - h - top) / h);
+      const limit = dt / 1.3; // a hard flick still shows the gust go by
+      open = dt ? open + Math.max(-limit, Math.min(limit, target - open)) : target;
+      const front = mix(-0.6, 1.6, open) * w;
       stage.style.visibility = open > 0 ? "" : "hidden";
       const mask =
         open < 1
-          ? `radial-gradient(circle at ${x}px ${y}px, #000 ${Math.max(0, radius)}px, transparent ${Math.max(1, radius + 220)}px)`
+          ? `linear-gradient(to right, #000 ${front - 0.2 * w}px, transparent ${front + 0.16 * w}px)`
           : "";
       stage.style.maskImage = mask;
       stage.style.setProperty("-webkit-mask-image", mask);
-      return { x, y, radius };
+
+      const blowing = open > 0 && open < 1;
+      gust.style.display = blowing ? "block" : "none";
+      if (!blowing) return;
+      air.setTransform(ratio, 0, 0, ratio, 0, 0);
+      air.clearRect(0, 0, w, h);
+      const unit = Math.max(w, h * 0.9);
+      for (const leaf of leaves) {
+        const image = sprites[leaf.sprite]!;
+        if (!image.naturalWidth) continue;
+        const k = (leaf.size * unit) / Math.max(image.naturalWidth, image.naturalHeight);
+        const x = front + (leaf.dx + (open - 0.5) * leaf.drift) * w;
+        // the gust lifts as it crosses
+        const lift = (0.5 - open) * 0.16;
+        const y = (leaf.y + lift + Math.sin(open * 7 + t * 1.3 + leaf.phase) * leaf.sway) * h;
+        air.save();
+        air.translate(x, y);
+        air.rotate(leaf.phase + open * leaf.spin + Math.sin(t * 2 + leaf.phase) * 0.2);
+        air.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(open * leaf.spin + leaf.phase)));
+        air.drawImage(
+          image,
+          (-image.naturalWidth * k) / 2,
+          (-image.naturalHeight * k) / 2,
+          image.naturalWidth * k,
+          image.naturalHeight * k,
+        );
+        air.restore();
+      }
     };
 
     // where stack i sits when the story is at view k (0 = opening, 1..3 = one way, 4 = all)
@@ -233,7 +286,7 @@ export function ThreeWays() {
       }
     };
 
-    const paint = (p: number, t: number, dt: number, edge?: ReturnType<typeof reveal>) => {
+    const paint = (p: number, t: number, dt: number) => {
       let at = 0;
       for (const move of MOVES) at += smooth(clamp((p - move) / TRAVEL));
       const k = Math.min(3, Math.floor(at));
@@ -283,28 +336,6 @@ export function ThreeWays() {
       petals(bg, falling, t, dt, 0.9);
       petals(bg, burst, t, dt, 1);
       petals(fg, close, t, dt, 0.85);
-      if (edge && open > 0 && open < 1) {
-        for (const f of ring) {
-          const image = images[f.image]!;
-          if (!image.naturalWidth) continue;
-          const turn = f.angle + open * 1.4;
-          const far = edge.radius + 90 + Math.sin(f.phase) * 80;
-          const size = f.size * 1.7;
-          const k = size / Math.max(image.naturalWidth, image.naturalHeight);
-          fg.save();
-          fg.globalAlpha = Math.sin(Math.PI * open);
-          fg.translate(edge.x + Math.cos(turn) * far, edge.y + Math.sin(turn) * far);
-          fg.rotate(f.phase + open * 6);
-          fg.drawImage(
-            image,
-            (-image.naturalWidth * k) / 2,
-            (-image.naturalHeight * k) / 2,
-            image.naturalWidth * k,
-            image.naturalHeight * k,
-          );
-          fg.restore();
-        }
-      }
     };
 
     const tick = (time: number) => {
@@ -312,7 +343,6 @@ export function ThreeWays() {
       const q = reduce
         ? 1
         : clamp((window.innerHeight - 2 * h - box.top) / Math.max(1, box.height - 2 * h));
-      const edge = reveal(box.top);
       const dt = Math.min(0.05, (time - (then || time)) / 1000);
       then = time;
       if (shown < 0) shown = q;
@@ -323,7 +353,8 @@ export function ThreeWays() {
           : Math.max(-limit, Math.min(limit, (q - shown) * 0.09));
       shown += step;
       wind = mix(wind, step * 18, 0.06);
-      paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt, edge);
+      reveal(box.top, time / 1000, dt);
+      paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt);
       raf = requestAnimationFrame(tick);
     };
 
@@ -331,16 +362,19 @@ export function ThreeWays() {
       w = stage.clientWidth;
       h = stage.clientHeight;
       ratio = Math.min(2, window.devicePixelRatio || 1);
-      back.width = front.width = w * ratio;
-      back.height = front.height = h * ratio;
-      paint(Math.max(0, shown), 0, 0, reveal(section.getBoundingClientRect().top));
+      back.width = front.width = gust.width = w * ratio;
+      back.height = front.height = gust.height = h * ratio;
+      gust.style.width = `${w}px`;
+      gust.style.height = `${h}px`;
+      reveal(section.getBoundingClientRect().top, 0, 0);
+      paint(Math.max(0, shown), 0, 0);
     };
     const io = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
       if (entry?.isIntersecting) {
         then = 0;
         raf = requestAnimationFrame(tick);
-      }
+      } else gust.style.display = "none";
     });
     resize();
     io.observe(section);
@@ -354,6 +388,7 @@ export function ThreeWays() {
 
   return (
     <section ref={root} className="tw" aria-label="Three expressions of feeling">
+      <canvas className="tw-gust" aria-hidden="true" />
       <div className="tw-stage">
         <span className="tw-beams" aria-hidden="true" />
         <img className="tw-shade tw-shade--left" src={shade} alt="" />
