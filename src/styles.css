@@ -7917,9 +7917,39 @@ li:hover > .fa-spot {
 }
 
 /* Our Story — A touch of you: a card standing in a small 3-D studio, the camera swings round it */
+/* the bridge: the dark end of "keeping" turns into morning */
+.tt-bridge {
+  position: relative;
+  height: 80svh;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(180deg, #7c313c 0%, #a8566a 30%, #e3a3ae 64%, #f3c9cc 100%);
+}
+.tt-bridge-sun {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 55% at 14% 100%,
+    rgb(255 244 214 / 0.8),
+    rgb(255 225 190 / 0.25) 55%,
+    transparent
+  );
+  opacity: calc(var(--b, 0) * 1.6 - 0.35);
+}
+.tt-bp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 10px rgb(60 10 25 / 0.35));
+  pointer-events: none;
+}
 .tt {
   position: relative;
-  height: 460svh;
+  height: 560svh;
   background: #5a1630;
 }
 .tt-stage {
@@ -8444,6 +8474,9 @@ li:hover > .fa-spot {
 @media (prefers-reduced-motion: reduce) {
   .tt {
     height: auto;
+  }
+  .tt-bp {
+    display: none;
   }
   .tt-world,
   .tt-bill,
