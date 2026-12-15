@@ -307,7 +307,9 @@ export function AboutHandbook() {
         />
         <div className="ab-wrap">
           <header className="ab-head ab-head-center">
-            <Mark no="03">BOTANICAL CARE CHART</Mark>
+            <p className="ab-mark" data-ab>
+              {"\n"}BOTANICAL CARE CHART
+            </p>
             <h2 id="ab-care-h" className="ab-h" data-ab>
               FLOWER CARE <em>guide</em>
             </h2>
