@@ -322,23 +322,6 @@
   --background: var(--shop-ivory);
   background: var(--shop-ivory);
 }
-.shop-header-flowers {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 64px;
-  height: 40px;
-  object-fit: contain;
-  object-position: right bottom;
-  pointer-events: none;
-  user-select: none;
-}
-@media (max-width: 639px) {
-  .shop-header-flowers {
-    width: 44px;
-    height: 30px;
-  }
-}
 @utility surface-veil {
   background: var(--gradient-veil);
 }

@@ -1,7 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
 
-import headerFlowers from "@/assets/collection/archive-fg-roses.webp.asset.json";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -66,7 +65,6 @@ export function ShopHeader() {
           );
         })}
       </ol>
-      <img src={headerFlowers.url} alt="" aria-hidden="true" className="shop-header-flowers" />
     </header>
   );
 }
