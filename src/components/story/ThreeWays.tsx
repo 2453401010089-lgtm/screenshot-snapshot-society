@@ -1,0 +1,374 @@
+import { useEffect, useRef, type CSSProperties } from "react";
+
+import card8 from "@/assets/story/way-card-c.webp";
+import card1 from "@/assets/story/way-card-b.webp";
+import card7 from "@/assets/story/way-card-a.webp";
+import bag from "@/assets/story/way-bag.webp";
+import leaves from "@/assets/story/way-leaves.webp";
+import lily from "@/assets/story/way-lily.webp";
+import rect from "@/assets/story/way-rect.webp";
+import rose from "@/assets/story/way-rose.webp";
+import round from "@/assets/story/way-round.webp";
+import shade from "@/assets/story/way-shade.webp";
+import tulip from "@/assets/story/way-tulip.webp";
+
+const BITS = import.meta.glob<string>(
+  "@/assets/collection/bits/b{13,15,17,19,20,22,23,44,46,47,55,56,65,76,82,84}.webp",
+  { eager: true, query: "?url", import: "default" },
+);
+
+const WAYS = [
+  {
+    name: "BLOOM CARD",
+    kind: "card",
+    lead: "Có khi, ta chỉ muốn gửi đi một lời hỏi thăm dịu dàng.",
+    text: "Một đóa hoa sáp thơm nằm trong tấm thiệp, nơi lời nhắn và món quà cùng được gửi trao.",
+    prints: [
+      [card7, "một lời hỏi thăm"],
+      [card1, "một ngày nắng"],
+      [card8, "một điều muốn nói"],
+    ],
+  },
+  {
+    name: "SINGLE BLOOM",
+    kind: "single",
+    lead: "Có khi, một bông hoa đơn giản đã đủ thay lời muốn nói.",
+    text: "Một bông hoa được nâng niu trong thiết kế mica, dành cho những tình cảm giản dị nhưng chân thành.",
+    prints: [
+      [tulip, "hoa tulip"],
+      [rose, "hoa hồng"],
+      [lily, "hoa ly"],
+    ],
+  },
+  {
+    name: "SIGNATURE BLOOM",
+    kind: "signature",
+    lead: "Và đôi khi, ta muốn dành tặng ai đó một điều thật đặc biệt.",
+    text: "Những thiết kế hoa được phối sẵn, mang vẻ đẹp nổi bật như một tác phẩm dành riêng cho khoảnh khắc đặc biệt.",
+    prints: [
+      [bag, "túi có quai"],
+      [rect, "hộp chữ nhật"],
+      [round, "hộp tròn"],
+    ],
+  },
+] as const;
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const smooth = (v: number) => v * v * (3 - 2 * v);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const MOVES = [0.08, 0.3, 0.52, 0.76];
+const TRAVEL = 0.09;
+
+/** Words arrive one after another; CSS does the timing once the block is switched on. */
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  return (
+    <>
+      {text.split(" ").map((word, i) => (
+        <span key={i} className="tw-word" style={{ "--d": from + i } as CSSProperties}>
+          {word}{" "}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Three gatherings of gifts on burgundy, with petals and leaves on the air. */
+export function ThreeWays() {
+  const root = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const section = root.current;
+    const stage = section?.querySelector<HTMLElement>(".tw-stage");
+    const back = section?.querySelector<HTMLCanvasElement>(".tw-air--back");
+    const front = section?.querySelector<HTMLCanvasElement>(".tw-air--front");
+    const bg = back?.getContext("2d");
+    const fg = front?.getContext("2d");
+    if (!section || !stage || !back || !front || !bg || !fg) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stacks = Array.from(stage.querySelectorAll<HTMLElement>(".tw-stack"));
+    const texts = Array.from(stage.querySelectorAll<HTMLElement>(".tw-text"));
+
+    const images = Object.values(BITS).map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image;
+    });
+    let seed = 5;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const flake = (near: boolean) => ({
+      image: Math.floor(rand() * 16),
+      x: rand(),
+      y: rand(),
+      size: near ? 70 + rand() * 60 : 16 + rand() * 30,
+      fall: 0.025 + rand() * 0.04 + (near ? 0.03 : 0),
+      sway: 0.01 + rand() * 0.035,
+      spin: (rand() - 0.5) * 1.6,
+      phase: rand() * 6.28,
+      vx: 0,
+      vy: 0,
+      life: Infinity,
+    });
+    const falling = Array.from({ length: 28 }, () => flake(false));
+    const close = Array.from({ length: 4 }, (_, i) => ({
+      ...flake(true),
+      x: i % 2 ? 0.93 + rand() * 0.05 : 0.01 + rand() * 0.03,
+      sway: 0.012,
+    }));
+    let burst: ReturnType<typeof flake>[] = [];
+    const motes = Array.from({ length: 55 }, () => ({
+      x: rand(),
+      y: rand(),
+      r: 0.8 + rand() * 2.4,
+      phase: rand() * 6.28,
+      speed: 0.3 + rand() * 0.7,
+    }));
+
+    let w = 0;
+    let h = 0;
+    let ratio = 1;
+    let raf = 0;
+    let shown = -1;
+    let then = 0;
+    let wind = 0;
+    let view = -1;
+
+    // where stack i sits when the story is at view k (0 = opening, 1..3 = one way, 4 = all)
+    const place = (i: number, k: number) => {
+      const narrow = w / h < 1;
+      const tall = Math.min(h * 0.74, w * (narrow ? 0.68 : 0.46)); // height of a gift
+      const unit = tall / 600;
+      if (k === 0) {
+        return {
+          x: w * (0.5 + (i - 1) * (narrow ? 0.33 : 0.27)),
+          y: h * (i === 1 ? 0.8 : 0.83),
+          s: unit * (narrow ? 0.36 : 0.46),
+          r: (i - 1) * 5,
+        };
+      }
+      if (k === 4) {
+        return {
+          x: w * (0.5 + (i - 1) * (narrow ? 0.32 : 0.3)),
+          y: h * (narrow ? 0.66 : 0.7),
+          s: Math.min(unit * 0.55, (w * (narrow ? 0.22 : 0.19)) / 480),
+          r: (i - 1) * 2,
+        };
+      }
+      const away = i - (k - 1);
+      const at = { x: w * (narrow ? 0.5 : 0.7), y: h * (narrow ? 0.73 : 0.52), s: unit, r: 0 };
+      if (away < 0) return { x: -w * 0.35, y: h * 0.35, s: unit * 0.7, r: -24 };
+      if (away > 0) return { x: w * (1.12 + away * 0.2), y: h * 0.85, s: unit * 0.6, r: 22 };
+      return at;
+    };
+
+    const scatter = () => {
+      const narrow = w / h < 1;
+      for (let i = 0; i < 18; i++) {
+        const angle = rand() * 6.28;
+        const speed = 0.12 + rand() * 0.38;
+        burst.push({
+          ...flake(false),
+          x: (narrow ? 0.5 : 0.69) + Math.cos(angle) * 0.1,
+          y: (narrow ? 0.66 : 0.5) + Math.sin(angle) * 0.2,
+          size: 16 + rand() * 28,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.14,
+          life: 2.6,
+        });
+      }
+    };
+
+    const petals = (
+      g: CanvasRenderingContext2D,
+      list: ReturnType<typeof flake>[],
+      t: number,
+      dt: number,
+      alpha: number,
+    ) => {
+      for (const p of list) {
+        const image = images[p.image]!;
+        p.y += (p.fall + p.vy) * dt;
+        p.x += (p.vx + (p.size > 60 ? 0 : wind * 0.4)) * dt;
+        p.vx *= 1 - dt * 1.4;
+        p.vy *= 1 - dt * 1.4;
+        p.life -= dt;
+        if (p.life === Infinity) {
+          if (p.y > 1.12) p.y = -0.12;
+          if (p.x > 1.1) p.x = -0.1;
+          if (p.x < -0.1) p.x = 1.1;
+        }
+        if (!image.naturalWidth) continue;
+        const k = p.size / Math.max(image.naturalWidth, image.naturalHeight);
+        g.save();
+        g.globalAlpha = alpha * clamp(p.life);
+        g.translate((p.x + Math.sin(t * 0.9 + p.phase) * p.sway) * w, p.y * h);
+        g.rotate(p.phase + t * p.spin);
+        g.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(t * p.spin * 1.7 + p.phase)));
+        g.drawImage(
+          image,
+          (-image.naturalWidth * k) / 2,
+          (-image.naturalHeight * k) / 2,
+          image.naturalWidth * k,
+          image.naturalHeight * k,
+        );
+        g.restore();
+      }
+    };
+
+    const paint = (p: number, t: number, dt: number) => {
+      let at = 0;
+      for (const move of MOVES) at += smooth(clamp((p - move) / TRAVEL));
+      const k = Math.min(3, Math.floor(at));
+      const u = at - k;
+      stacks.forEach((el, i) => {
+        const a = place(i, k);
+        const b = place(i, k + 1);
+        const lift = Math.sin(Math.PI * u) * h * 0.05;
+        const float = Math.sin(t * 0.8 + i * 2) * 5;
+        el.style.transform = `translate3d(${mix(a.x, b.x, u)}px, ${mix(a.y, b.y, u) - lift + float}px, 0) scale(${mix(a.s, b.s, u)}) rotate(${mix(a.r, b.r, u)}deg) translate(-50%, -50%)`;
+        // while a way is on stage, its gifts take turns coming forward
+        const start = MOVES[i]! + TRAVEL;
+        const local = (p - start) / (MOVES[i + 1]! - start);
+        const turned = Math.abs(at - (i + 1)) < 0.2 ? (local > 0.66 ? 2 : local > 0.33 ? 1 : 0) : 0;
+        el.dataset["turned"] = String(turned);
+        el.toggleAttribute("data-live", Math.abs(at - (i + 1)) < 0.2);
+      });
+      const now = Math.round(at);
+      const settled = Math.abs(at - now) < 0.3;
+      texts.forEach((el, i) => el.toggleAttribute("data-on", settled && i === now));
+      if (settled && now !== view) {
+        if (view >= 0 && now > 0) scatter();
+        view = now;
+      }
+
+      burst = burst.filter((f) => f.life > 0);
+      for (const [g, canvas] of [
+        [bg, back],
+        [fg, front],
+      ] as const) {
+        g.setTransform(ratio, 0, 0, ratio, 0, 0);
+        g.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      bg.globalCompositeOperation = "lighter";
+      for (const m of motes) {
+        const x = (m.x + Math.sin(t * 0.3 * m.speed + m.phase) * 0.03) * w;
+        const y = ((((m.y - t * 0.012 * m.speed) % 1) + 1) % 1) * h;
+        const r = m.r * 4;
+        const light = bg.createRadialGradient(x, y, 0, x, y, r);
+        const a = 0.25 + 0.4 * Math.abs(Math.sin(t * m.speed + m.phase));
+        light.addColorStop(0, `rgba(255,226,170,${a})`);
+        light.addColorStop(1, "rgba(255,190,120,0)");
+        bg.fillStyle = light;
+        bg.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      bg.globalCompositeOperation = "source-over";
+      petals(bg, falling, t, dt, 0.9);
+      petals(bg, burst, t, dt, 1);
+      petals(fg, close, t, dt, 0.85);
+    };
+
+    const tick = (time: number) => {
+      const box = section.getBoundingClientRect();
+      const q = reduce
+        ? 1
+        : clamp((window.innerHeight - h - box.top) / Math.max(1, box.height - h));
+      const dt = Math.min(0.05, (time - (then || time)) / 1000);
+      then = time;
+      if (shown < 0) shown = q;
+      const limit = dt / 5;
+      const step =
+        Math.abs(q - shown) < 0.0003
+          ? q - shown
+          : Math.max(-limit, Math.min(limit, (q - shown) * 0.09));
+      shown += step;
+      wind = mix(wind, step * 18, 0.06);
+      paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      w = stage.clientWidth;
+      h = stage.clientHeight;
+      ratio = Math.min(2, window.devicePixelRatio || 1);
+      back.width = front.width = w * ratio;
+      back.height = front.height = h * ratio;
+      paint(Math.max(0, shown), 0, 0);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (entry?.isIntersecting) {
+        then = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    });
+    resize();
+    io.observe(section);
+    window.addEventListener("resize", resize);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <section ref={root} className="tw" aria-label="Three expressions of feeling">
+      <div className="tw-stage">
+        <span className="tw-beams" aria-hidden="true" />
+        <img className="tw-shade tw-shade--left" src={shade} alt="" />
+        <img className="tw-shade tw-shade--right" src={shade} alt="" />
+        <img className="tw-branch tw-branch--left" src={leaves} alt="" />
+        <img className="tw-branch tw-branch--right" src={leaves} alt="" />
+        <canvas className="tw-air tw-air--back" aria-hidden="true" />
+
+        {WAYS.map((way) => (
+          <div key={way.name} className={`tw-stack tw-stack--${way.kind}`}>
+            {way.prints.map(([src, caption], i) => (
+              <figure key={caption} className={`tw-print tw-print--${i}`}>
+                <img src={src} alt={`${way.name}: ${caption}`} />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+
+        <div className="tw-text tw-text--top">
+          <p className="tw-kicker">Three Expressions of Feeling</p>
+          <p className="tw-lead">
+            <Words text="Không phải cảm xúc nào cũng cần được nói thành lời. Và cũng không phải món quà nào cũng cần mang cùng một hình dáng." />
+          </p>
+          <p className="tw-soft">Đó là lý do MADE TO BLOOM có ba cách thể hiện.</p>
+        </div>
+        {WAYS.map((way) => (
+          <div key={way.name} className="tw-text tw-text--side">
+            <p className="tw-lead">
+              <Words text={way.lead} />
+            </p>
+            <h2 aria-label={way.name}>
+              {way.name.split(" ").map((word, row) => (
+                <span key={word} aria-hidden="true">
+                  {[...word].map((letter, i) => (
+                    <i key={i} style={{ "--d": row * 6 + i } as CSSProperties}>
+                      {letter}
+                    </i>
+                  ))}
+                </span>
+              ))}
+            </h2>
+            <p className="tw-soft">{way.text}</p>
+          </div>
+        ))}
+        <div className="tw-text tw-text--top">
+          <p className="tw-soft">
+            Dù là thiệp hay những thiết kế mica với hộp tròn, hộp chữ nhật và túi có quai, mỗi món
+            quà đều mang một cách nói riêng.
+          </p>
+          <p className="tw-finale">
+            <Words text="Different forms. One language of feelings." from={4} />
+          </p>
+        </div>
+
+        <canvas className="tw-air tw-air--front" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}

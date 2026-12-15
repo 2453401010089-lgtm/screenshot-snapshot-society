@@ -4,47 +4,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import details from "@/assets/story/story-details.webp.asset.json";
 import stem from "@/assets/story/story-stem.webp.asset.json";
 import writing from "@/assets/story/story-writing.webp.asset.json";
-import { CARD_DESIGNS, FLOWERS, SIGNATURES } from "@/lib/catalog";
+import { CARD_DESIGNS, SIGNATURES } from "@/lib/catalog";
 
 /** Product photographs come from the shared catalog so the story can never show something the shop does not sell. */
 const PHOTO = {
-  card: CARD_DESIGNS["card-13"].image,
-  single: FLOWERS.rose.images.bag,
-  signature: SIGNATURES["coral-reverie"].images.bag,
   keepCard: CARD_DESIGNS["velvet-letter"].image,
   keepRound: SIGNATURES["ivory-muse"].images.round,
   keepRect: SIGNATURES["velvet-hour"].images.rect,
 };
-
-const EXPRESSIONS = [
-  {
-    key: "card",
-    name: "BLOOM CARD",
-    note: "nhẹ nhàng và tinh tế",
-    src: PHOTO.card,
-    w: 1254,
-    h: 1254,
-    alt: "Thiệp hoa BLOOM CARD",
-  },
-  {
-    key: "single",
-    name: "SINGLE BLOOM",
-    note: "giản dị nhưng đầy ý nghĩa",
-    src: PHOTO.single,
-    w: 1050,
-    h: 1400,
-    alt: "SINGLE BLOOM trong túi mica có quai",
-  },
-  {
-    key: "signature",
-    name: "SIGNATURE BLOOM",
-    note: "nổi bật và giàu tính nghệ thuật",
-    src: PHOTO.signature,
-    w: 1046,
-    h: 1400,
-    alt: "SIGNATURE BLOOM trong túi mica có quai",
-  },
-] as const;
 
 /** A photograph mounted on the page like a print: full image, never cropped. */
 function Print({
@@ -141,52 +108,6 @@ export function StoryBook() {
 
   return (
     <div className="os" ref={root}>
-      {/* Three expressions of feeling */}
-      <section className="os-three" aria-labelledby="os-three-title">
-        <h2 id="os-three-title" className="os-rule-title" data-os>
-          <span>THREE EXPRESSIONS OF FEELING</span>
-        </h2>
-        <div className="os-three-text" data-os>
-          <p className="os-lead">
-            Tại MADE TO BLOOM, chúng mình không muốn giới hạn hoa trong một hình thức cố định. Cùng
-            một chất liệu hoa, nhưng cách kết hợp, sắp đặt và trình bày có thể tạo nên những sắc
-            thái cảm xúc khác nhau.
-          </p>
-          <div>
-            <p className="os-body">
-              Từ cảm hứng ấy, ba dòng sáng tạo được hình thành. Mỗi dòng đại diện cho một cách gửi
-              trao tình cảm: có khi nhẹ nhàng và tinh tế, có khi giản dị nhưng đầy ý nghĩa, cũng có
-              khi nổi bật và giàu tính nghệ thuật.
-            </p>
-            <p className="os-body">
-              Ba cách thể hiện, nhưng cùng bắt đầu từ một mong muốn: giúp mỗi người tìm được hình
-              thức phù hợp nhất để nói lên điều mình muốn gửi gắm.
-            </p>
-          </div>
-        </div>
-        <div className="os-trio">
-          {EXPRESSIONS.map((e) => (
-            <Print
-              key={e.key}
-              className={`os-trio-${e.key}`}
-              src={e.src}
-              alt={e.alt}
-              w={e.w}
-              h={e.h}
-              tape={e.key === "single"}
-            >
-              <figcaption>
-                <span className="os-trio-name">{e.name}</span>
-                <span className="os-hand">{e.note}</span>
-              </figcaption>
-            </Print>
-          ))}
-        </div>
-        <blockquote className="os-quote os-three-quote" data-os>
-          Different forms. <span>One language of feelings.</span>
-        </blockquote>
-      </section>
-
       {/* The art of keeping */}
       <section className="os-keep os-leaf" aria-labelledby="os-keep-title">
         <div className="os-keep-inner">

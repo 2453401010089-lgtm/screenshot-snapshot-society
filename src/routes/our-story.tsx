@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { StoryBook } from "@/components/story/StoryBook";
+import { ThreeWays } from "@/components/story/ThreeWays";
 import { WindowStory } from "@/components/story/WindowStory";
 
 const DESCRIPTION =
@@ -28,6 +29,7 @@ function OurStory() {
       <SiteHeader />
       <main>
         <WindowStory />
+        <ThreeWays />
         <StoryBook />
       </main>
       <SiteFooter />
