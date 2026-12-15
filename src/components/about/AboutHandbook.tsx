@@ -538,7 +538,9 @@ export function AboutHandbook() {
       <section id="ab-touch" className="ab-touch" aria-labelledby="ab-touch-h">
         <div className="ab-wrap">
           <header className="ab-head">
-            <Mark no="06">THE ART OF PERSONAL TOUCH</Mark>
+            <p className="ab-mark" data-ab>
+              {"\u00a0 THE ART OF PERSONAL TOUCH"}
+            </p>
             <h2 id="ab-touch-h" className="ab-h" data-ab>
               PERSONALIZATION <em>guide</em>
             </h2>
