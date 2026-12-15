@@ -7715,7 +7715,7 @@ li:hover > .fa-spot {
 .kc {
   position: relative;
   height: 520svh;
-  background: linear-gradient(to bottom, #4a0f22 40svh, #140a06 100svh);
+  background: linear-gradient(to bottom, #4a0f22 100svh, #140a06 140svh);
 }
 .kc-stage {
   --edge: 38%;
@@ -7791,7 +7791,7 @@ li:hover > .fa-spot {
   opacity: 0;
 }
 .kc-veil {
-  background: #140a06;
+  background: #4a0f22;
 }
 .kc-text {
   position: absolute;
