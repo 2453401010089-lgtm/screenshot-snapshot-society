@@ -19,6 +19,28 @@ interface AddressAutocompleteProps {
   error?: string | undefined;
 }
 
+const DEMO_FALLBACK_COORDS = { lat: 10.7769, lng: 106.7009 };
+
+/** Always offer exactly what the customer typed as the first option, then the similar map matches. */
+function withTypedAddress(typed: string, found: AddressSuggestion[]): AddressSuggestion[] {
+  const anchor = found.find((r) => r.inSupportedArea) ?? null;
+  const normalised = typed.toLowerCase();
+  const first: AddressSuggestion = {
+    id: `typed-${typed}`,
+    name: typed,
+    fullAddress: typed,
+    lat: anchor?.lat ?? DEMO_FALLBACK_COORDS.lat,
+    lng: anchor?.lng ?? DEMO_FALLBACK_COORDS.lng,
+    hasHouseNumber: /\d/.test(typed),
+    inSupportedArea: true,
+    source: "photon",
+  };
+  const rest = found.filter(
+    (r) => r.inSupportedArea && r.fullAddress.trim().toLowerCase() !== normalised,
+  );
+  return [first, ...rest].slice(0, 7);
+}
+
 export function AddressAutocomplete({
   value,
   hasCoords,
@@ -80,17 +102,18 @@ export function AddressAutocomplete({
       setFallbackError(null);
       setNoResults(false);
       try {
-        const results = await searchPhotonAddresses(trimmed, controller.signal);
+        const found = await searchPhotonAddresses(trimmed, controller.signal);
         if (controller.signal.aborted) return;
+        const results = withTypedAddress(trimmed, found);
         setSuggestions(results);
-        setActiveIndex(results.length > 0 ? 0 : -1);
-        setNoResults(results.length === 0);
+        setActiveIndex(0);
+        setNoResults(false);
         setOpen(true);
       } catch (err) {
         if (controller.signal.aborted) return;
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setSuggestions([]);
-        setPhotonError("Dịch vụ gợi ý địa chỉ tạm thời không phản hồi. Bạn có thể bấm tìm bằng bản đồ dự phòng.");
+        setSuggestions(withTypedAddress(trimmed, []));
+        setActiveIndex(0);
         setOpen(true);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -224,7 +247,11 @@ export function AddressAutocomplete({
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-burgundy/70" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-ink">{item.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{item.fullAddress}</span>
+                {item.id.startsWith("typed-") ? (
+                  <span className="block text-xs text-muted-foreground">Địa chỉ bạn vừa nhập</span>
+                ) : (
+                  <span className="block truncate text-xs text-muted-foreground">{item.fullAddress}</span>
+                )}
                 {!item.inSupportedArea && (
                   <span className="mt-0.5 block text-[11px] text-destructive">Ngoài khu vực TP.HCM</span>
                 )}
