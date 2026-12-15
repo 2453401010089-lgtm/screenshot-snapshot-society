@@ -196,8 +196,9 @@ function useFireflies(root: React.RefObject<HTMLElement | null>) {
         const appear = Math.min(1, age * 2.5);
         const r = 2.2 + f.z * 12;
         const a = glow * appear * fade * (f.z > 0.8 ? 0.4 : 0.55 + (1 - f.z) * 0.4);
+        const onPaper = step >= 3 && f.z > 0.55 ? 0.25 : 1;
         const g = f.z > 0.55 ? fctx : bctx;
-        g.globalAlpha = Math.min(1, a);
+        g.globalAlpha = Math.min(1, a * onPaper);
         g.drawImage(sprites[f.tint]!, f.x - r * 3, f.y - r * 3, r * 6, r * 6);
       }
       bctx.globalAlpha = 1;
@@ -290,6 +291,7 @@ export function Finale() {
           <div className="env-scene">
             <img className="env-l env-back" src={openImg} alt="" />
             <span className="env-l env-inside" />
+            <span className="env-l env-flapfill" />
             <div className="env-l env-slot">
               <div className="env-paper">
                 <div className="env-text">

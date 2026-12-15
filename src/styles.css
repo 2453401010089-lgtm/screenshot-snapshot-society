@@ -8620,8 +8620,11 @@ li:hover > .fa-spot {
 }
 .env-back {
   opacity: 0;
-  clip-path: path(evenodd, "M0 0H670V570H0Z M166 130H491V370H166Z");
-  transition: opacity 0.5s ease 0.9s;
+  clip-path: path(
+    evenodd,
+    "M0 0H670V570H0Z M292 60L372 60L430 130L495 130L495 372L162 372L162 130L231 130Z"
+  );
+  transition: opacity 0.25s ease 1.5s;
 }
 .env-inside {
   left: 140px;
@@ -8630,19 +8633,33 @@ li:hover > .fa-spot {
   height: 332px;
   background: linear-gradient(180deg, #5f6653 0%, #7f8670 60%, #8f967f 100%);
   opacity: 0;
-  transition: opacity 0.3s ease 0.2s;
+  transition: opacity 0.25s ease;
+}
+/* the flap seen from inside, flat behind the letter, so there is no gap once it has flipped */
+.env-flapfill {
+  clip-path: polygon(136px 242px, 522px 242px, 372px 58px, 292px 58px);
+  background: linear-gradient(180deg, #a9ae9a 0%, #9ba18b 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease 1.5s;
+}
+.fin[data-step="1"] .env-flapfill,
+.fin[data-step="2"] .env-flapfill,
+.fin[data-step="3"] .env-flapfill,
+.fin[data-step="4"] .env-flapfill,
+.fin[data-step="5"] .env-flapfill {
+  opacity: 1;
 }
 .env-front {
   opacity: 0;
   clip-path: polygon(136px 240px, 281px 368px, 375px 368px, 521px 240px, 523px 522px, 136px 522px);
-  transition: opacity 0.5s ease 0.5s;
+  transition: opacity 0.25s ease;
 }
 .env-closed {
   clip-path: path(
     evenodd,
     "M0 0H670V570H0Z M136 238L522 238L355 396L372 422L362 448L328 464L294 448L284 422L301 396Z"
   );
-  transition: opacity 0.5s ease 0.5s;
+  transition: opacity 0.25s ease 1.5s;
 }
 .fin[data-step="1"] .env-back,
 .fin[data-step="2"] .env-back,
@@ -8723,7 +8740,7 @@ li:hover > .fa-spot {
   transform: rotateX(0deg);
   transition:
     transform 1.6s cubic-bezier(0.5, 0, 0.2, 1),
-    opacity 0.5s ease 1.3s;
+    opacity 0.08s linear 1.55s;
 }
 .fin[data-step="1"] .env-flap,
 .fin[data-step="2"] .env-flap,
