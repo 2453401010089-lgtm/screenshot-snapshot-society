@@ -184,7 +184,7 @@ export function WindowStory() {
       const rect = section.getBoundingClientRect();
       const q = reduce
         ? 1
-        : clamp((window.innerHeight - h - rect.top) / Math.max(1, rect.height - h));
+        : clamp((window.innerHeight - h - rect.top) / Math.max(1, rect.height - 2 * h));
       const dt = Math.min(0.05, (time - (then || time)) / 1000);
       then = time;
       if (shown < 0) shown = q;

@@ -16,6 +16,12 @@ const BITS = import.meta.glob<string>(
   "@/assets/collection/bits/b{13,15,17,19,20,22,23,44,46,47,55,56,65,76,82,84}.webp",
   { eager: true, query: "?url", import: "default" },
 );
+// single leaves cut from the window tree itself, so the gust matches the scene it leaves
+const LEAVES = import.meta.glob<string>("@/assets/story/leaf-*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
 const WAYS = [
   {
@@ -131,33 +137,99 @@ export function ThreeWays() {
     let then = 0;
     let wind = 0;
     let view = -1;
+    let open = 0; // how far the gust has carried the burgundy over the window scene
+    const gust = section.querySelector<HTMLCanvasElement>(".tw-gust")!;
+    const air = gust.getContext("2d")!;
+    const sprites = Object.values(LEAVES).map((src) => {
+      const image = new Image();
+      image.src = src;
+      return image;
+    });
+    // small leaves, about the size they are on the tree, a few drifting closer
+    const leaves = Array.from({ length: 340 }, (_, i) => {
+      const size = 0.018 + rand() * 0.022;
+      return {
+        sprite: Math.floor(rand() * sprites.length),
+        dx: (rand() + rand() - 1) * 0.34,
+        drift: (rand() - 0.5) * 0.5,
+        y: rand() * 1.16 - 0.08,
+        size: i % 19 === 5 ? size * 1.9 : size,
+        spin: (rand() - 0.5) * 11,
+        sway: 0.02 + rand() * 0.09,
+        phase: rand() * 6.28,
+      };
+    }).sort((a, b) => a.size - b.size);
+
+    // leaves sweep left to right; the burgundy follows just behind the thick of them
+    const reveal = (top: number, t: number, dt: number) => {
+      const target = reduce ? 1 : clamp((window.innerHeight - h - top) / h);
+      const limit = dt / 1.3; // a hard flick still shows the gust go by
+      open = dt ? open + Math.max(-limit, Math.min(limit, target - open)) : target;
+      const front = mix(-0.6, 1.6, open) * w;
+      stage.style.visibility = open > 0 ? "" : "hidden";
+      const mask =
+        open < 1
+          ? `linear-gradient(to right, #000 ${front - 0.2 * w}px, transparent ${front + 0.16 * w}px)`
+          : "";
+      stage.style.maskImage = mask;
+      stage.style.setProperty("-webkit-mask-image", mask);
+
+      const blowing = open > 0 && open < 1;
+      gust.style.display = blowing ? "block" : "none";
+      if (!blowing) return;
+      air.setTransform(ratio, 0, 0, ratio, 0, 0);
+      air.clearRect(0, 0, w, h);
+      const unit = Math.max(w, h * 0.9);
+      for (const leaf of leaves) {
+        const image = sprites[leaf.sprite]!;
+        if (!image.naturalWidth) continue;
+        const k = (leaf.size * unit) / Math.max(image.naturalWidth, image.naturalHeight);
+        const x = front + (leaf.dx + (open - 0.5) * leaf.drift) * w;
+        // the gust lifts as it crosses
+        const lift = (0.5 - open) * 0.16;
+        const y = (leaf.y + lift + Math.sin(open * 7 + t * 1.3 + leaf.phase) * leaf.sway) * h;
+        air.save();
+        air.translate(x, y);
+        air.rotate(leaf.phase + open * leaf.spin + Math.sin(t * 2 + leaf.phase) * 0.2);
+        air.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(open * leaf.spin + leaf.phase)));
+        air.drawImage(
+          image,
+          (-image.naturalWidth * k) / 2,
+          (-image.naturalHeight * k) / 2,
+          image.naturalWidth * k,
+          image.naturalHeight * k,
+        );
+        air.restore();
+      }
+    };
 
     // where stack i sits when the story is at view k (0 = opening, 1..3 = one way, 4 = all)
     const place = (i: number, k: number) => {
       const narrow = w / h < 1;
       const tall = Math.min(h * 0.74, w * (narrow ? 0.68 : 0.46)); // height of a gift
       const unit = tall / 600;
-      if (k === 0) {
-        return {
-          x: w * (0.5 + (i - 1) * (narrow ? 0.33 : 0.27)),
-          y: h * (i === 1 ? 0.8 : 0.83),
-          s: unit * (narrow ? 0.36 : 0.46),
-          r: (i - 1) * 5,
-        };
-      }
-      if (k === 4) {
+      if (k === 0 || k === 4) {
+        // all three together: sized to fit whole in the room left under the words
+        const words = texts[k]!;
+        const from = words.offsetTop + words.offsetHeight;
+        // a gathering reaches 360 units above its centre and 385 below, 660 across
+        const s = Math.max(
+          0,
+          Math.min((h - from - 40) / 745, (w * (narrow ? 0.34 : 0.27)) / 660, unit * 0.62),
+        );
         return {
           x: w * (0.5 + (i - 1) * (narrow ? 0.32 : 0.3)),
-          y: h * (narrow ? 0.66 : 0.7),
-          s: Math.min(unit * 0.55, (w * (narrow ? 0.22 : 0.19)) / 480),
-          r: (i - 1) * 2,
+          y: (from + h) / 2 - 12 * s,
+          s,
+          r: (i - 1) * (k === 0 ? 3 : 2),
         };
       }
       const away = i - (k - 1);
       const at = { x: w * (narrow ? 0.5 : 0.7), y: h * (narrow ? 0.73 : 0.52), s: unit, r: 0 };
       if (away < 0) return { x: -w * 0.35, y: h * 0.35, s: unit * 0.7, r: -24 };
       if (away > 0) return { x: w * (1.12 + away * 0.2), y: h * 0.85, s: unit * 0.6, r: 22 };
-      return at;
+      // framed prints are taller than the cards, so they stand a little smaller and higher
+      return i === 0 ? at : { ...at, s: at.s * 0.89, y: at.y - h * 0.015 };
     };
 
     const scatter = () => {
@@ -234,7 +306,7 @@ export function ThreeWays() {
       });
       const now = Math.round(at);
       const settled = Math.abs(at - now) < 0.3;
-      texts.forEach((el, i) => el.toggleAttribute("data-on", settled && i === now));
+      texts.forEach((el, i) => el.toggleAttribute("data-on", open > 0.85 && settled && i === now));
       if (settled && now !== view) {
         if (view >= 0 && now > 0) scatter();
         view = now;
@@ -270,7 +342,7 @@ export function ThreeWays() {
       const box = section.getBoundingClientRect();
       const q = reduce
         ? 1
-        : clamp((window.innerHeight - h - box.top) / Math.max(1, box.height - h));
+        : clamp((window.innerHeight - 2 * h - box.top) / Math.max(1, box.height - 2 * h));
       const dt = Math.min(0.05, (time - (then || time)) / 1000);
       then = time;
       if (shown < 0) shown = q;
@@ -281,6 +353,7 @@ export function ThreeWays() {
           : Math.max(-limit, Math.min(limit, (q - shown) * 0.09));
       shown += step;
       wind = mix(wind, step * 18, 0.06);
+      reveal(box.top, time / 1000, dt);
       paint(shown, reduce ? 0 : time / 1000, reduce ? 0 : dt);
       raf = requestAnimationFrame(tick);
     };
@@ -289,8 +362,11 @@ export function ThreeWays() {
       w = stage.clientWidth;
       h = stage.clientHeight;
       ratio = Math.min(2, window.devicePixelRatio || 1);
-      back.width = front.width = w * ratio;
-      back.height = front.height = h * ratio;
+      back.width = front.width = gust.width = w * ratio;
+      back.height = front.height = gust.height = h * ratio;
+      gust.style.width = `${w}px`;
+      gust.style.height = `${h}px`;
+      reveal(section.getBoundingClientRect().top, 0, 0);
       paint(Math.max(0, shown), 0, 0);
     };
     const io = new IntersectionObserver(([entry]) => {
@@ -298,7 +374,7 @@ export function ThreeWays() {
       if (entry?.isIntersecting) {
         then = 0;
         raf = requestAnimationFrame(tick);
-      }
+      } else gust.style.display = "none";
     });
     resize();
     io.observe(section);
@@ -312,6 +388,7 @@ export function ThreeWays() {
 
   return (
     <section ref={root} className="tw" aria-label="Three expressions of feeling">
+      <canvas className="tw-gust" aria-hidden="true" />
       <div className="tw-stage">
         <span className="tw-beams" aria-hidden="true" />
         <img className="tw-shade tw-shade--left" src={shade} alt="" />

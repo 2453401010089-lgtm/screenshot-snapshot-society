@@ -7208,7 +7208,8 @@ li:hover > .fa-spot {
 /* Our Story — one day at a window */
 .ws {
   position: relative;
-  height: 620svh;
+  /* the last screenful holds still while the burgundy spreads over it */
+  height: 720svh;
 }
 .ws-stage {
   position: sticky;
@@ -7366,7 +7367,19 @@ li:hover > .fa-spot {
 /* Our Story — three gatherings of gifts on burgundy, in moving light */
 .tw {
   position: relative;
-  height: 640svh;
+  z-index: 2;
+  /* pinned one screen before the window scene lets go, so it can open over it */
+  margin-top: calc(10rem - 200svh);
+  height: 740svh;
+}
+/* sits outside the stage so the wipe never fades the leaves themselves */
+.tw-gust {
+  display: none;
+  position: fixed;
+  top: 5rem;
+  left: 0;
+  z-index: 8;
+  pointer-events: none;
 }
 .tw-stage {
   position: sticky;
@@ -7503,6 +7516,26 @@ li:hover > .fa-spot {
   text-shadow: 0 2px 14px rgb(30 2 10 / 0.9);
   transition: opacity 0.5s;
 }
+/* mica boxes are shown as whole photographs, mounted like prints */
+.tw-stack--single .tw-print,
+.tw-stack--signature .tw-print {
+  inset: -30px 0;
+  padding: 16px 16px 84px;
+  background: #fffaf4;
+  box-shadow:
+    0 40px 70px -18px rgb(15 0 5 / 0.7),
+    0 0 50px rgb(255 205 165 / 0.16);
+}
+.tw-stack--single .tw-print img,
+.tw-stack--signature .tw-print img {
+  object-fit: cover;
+}
+.tw-stack--single figcaption,
+.tw-stack--signature figcaption {
+  bottom: 20px;
+  color: #4a1524;
+  text-shadow: none;
+}
 /* names only where the gifts are large enough to read them */
 .tw-stack:not([data-live]) figcaption {
   visibility: hidden;
@@ -7516,6 +7549,7 @@ li:hover > .fa-spot {
 .tw-stack[data-turned="2"] .tw-print--2 {
   z-index: 3;
   transform: translate(0, 40px) scale(1.04);
+  filter: none;
 }
 .tw-print--1,
 .tw-stack[data-turned="1"] .tw-print--2,
@@ -7699,6 +7733,7 @@ li:hover > .fa-spot {
 }
 @media (prefers-reduced-motion: reduce) {
   .tw {
+    margin-top: 0;
     height: calc(100svh - 5rem);
   }
   .tw-beams,
