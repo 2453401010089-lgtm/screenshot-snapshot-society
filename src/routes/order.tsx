@@ -116,7 +116,7 @@ function OrderLookupPage() {
             type="text"
             value={contact}
             onChange={(e) => setContact(e.target.value)}
-            placeholder="0909 123 456 hoặc email@example.com"
+            placeholder="0912 345 678 hoặc email@example.com"
             className="field-bloom"
           />
         </div>

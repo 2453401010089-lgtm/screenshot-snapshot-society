@@ -213,7 +213,7 @@ function InformationStep() {
             value={customer.phone}
             onChange={(v) => setField("phone", v)}
             error={errors.phone}
-            placeholder="0909 123 456"
+            placeholder="0912 345 678"
             autoComplete="tel"
           />
         </div>
