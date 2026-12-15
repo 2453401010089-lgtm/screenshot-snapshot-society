@@ -222,14 +222,16 @@ export function ThreeWays() {
           y: (from + h) / 2 - 12 * s,
           s,
           r: (i - 1) * (k === 0 ? 3 : 2),
+          o: 1,
         };
       }
       const away = i - (k - 1);
-      const at = { x: w * (narrow ? 0.5 : 0.7), y: h * (narrow ? 0.73 : 0.52), s: unit, r: 0 };
-      if (away < 0) return { x: -w * 0.35, y: h * 0.35, s: unit * 0.7, r: -24 };
-      if (away > 0) return { x: w * (1.12 + away * 0.2), y: h * 0.85, s: unit * 0.6, r: 22 };
+      const x = w * (narrow ? 0.5 : 0.7);
+      const y = h * (narrow ? 0.73 : 0.52);
       // framed prints are taller than the cards, so they stand a little smaller and higher
-      return i === 0 ? at : { ...at, s: at.s * 0.89, y: at.y - h * 0.015 };
+      const at = i === 0 ? { x, y, s: unit, r: 0 } : { x, y: y - h * 0.015, s: unit * 0.89, r: 0 };
+      // the ones not being talked about wait out of sight, just below or above
+      return away === 0 ? { ...at, o: 1 } : { ...at, y: at.y - Math.sign(away) * h * 0.09, o: 0 };
     };
 
     const scatter = () => {
@@ -292,16 +294,17 @@ export function ThreeWays() {
       const k = Math.min(3, Math.floor(at));
       const u = at - k;
       stacks.forEach((el, i) => {
-        const a = place(i, k);
-        const b = place(i, k + 1);
-        const lift = Math.sin(Math.PI * u) * h * 0.05;
-        const float = Math.sin(t * 0.8 + i * 2) * 5;
-        el.style.transform = `translate3d(${mix(a.x, b.x, u)}px, ${mix(a.y, b.y, u) - lift + float}px, 0) scale(${mix(a.s, b.s, u)}) rotate(${mix(a.r, b.r, u)}deg) translate(-50%, -50%)`;
-        // while a way is on stage, its gifts take turns coming forward
-        const start = MOVES[i]! + TRAVEL;
-        const local = (p - start) / (MOVES[i + 1]! - start);
-        const turned = Math.abs(at - (i + 1)) < 0.2 ? (local > 0.66 ? 2 : local > 0.33 ? 1 : 0) : 0;
-        el.dataset["turned"] = String(turned);
+        const from = place(i, k);
+        const to = place(i, k + 1);
+        // one that is appearing or leaving only rises a little; it never crosses the screen
+        const a = from.o ? from : { ...to, y: to.y + h * 0.09 };
+        const b = to.o ? to : { ...from, y: from.y - h * 0.09 };
+        // the old one is gone before the new one arrives
+        const alpha =
+          from.o && to.o ? 1 : from.o ? clamp(1 - u * 2.2) : to.o ? clamp((u - 0.5) * 2.2) : 0;
+        const float = Math.sin(t * 0.8 + i * 2) * 4;
+        el.style.opacity = String(alpha);
+        el.style.transform = `translate3d(${mix(a.x, b.x, u)}px, ${mix(a.y, b.y, u) + float}px, 0) scale(${mix(a.s, b.s, u)}) rotate(${mix(a.r, b.r, u)}deg) translate(-50%, -50%)`;
         el.toggleAttribute("data-live", Math.abs(at - (i + 1)) < 0.2);
       });
       const now = Math.round(at);

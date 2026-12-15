@@ -7493,9 +7493,6 @@ li:hover > .fa-spot {
   position: absolute;
   inset: 0;
   margin: 0;
-  transition:
-    transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1),
-    filter 1.1s;
 }
 .tw-print img {
   width: 100%;
@@ -7543,37 +7540,51 @@ li:hover > .fa-spot {
 .tw-stack--card figcaption {
   display: none;
 }
-/* three places: forward, behind to the right, behind to the left */
-.tw-print--0,
-.tw-stack[data-turned="1"] .tw-print--1,
-.tw-stack[data-turned="2"] .tw-print--2 {
+/* three places that never trade: forward, behind to the right, behind to the left */
+.tw-print--0 {
   z-index: 3;
   transform: translate(0, 40px) scale(1.04);
-  filter: none;
 }
-.tw-print--1,
-.tw-stack[data-turned="1"] .tw-print--2,
-.tw-stack[data-turned="2"] .tw-print--0 {
+.tw-print--1 {
   z-index: 2;
   transform: translate(205px, -175px) scale(0.56) rotate(5deg);
   filter: brightness(0.82);
 }
-.tw-print--2,
-.tw-stack[data-turned="1"] .tw-print--0,
-.tw-stack[data-turned="2"] .tw-print--1 {
+.tw-print--2 {
   z-index: 1;
   transform: translate(-195px, -185px) scale(0.56) rotate(-6deg);
   filter: brightness(0.82);
 }
 .tw-print--1 figcaption,
-.tw-print--2 figcaption,
-.tw-stack[data-turned="1"] .tw-print--0 figcaption,
-.tw-stack[data-turned="2"] .tw-print--0 figcaption {
+.tw-print--2 figcaption {
   opacity: 0;
 }
-.tw-stack[data-turned="1"] .tw-print--1 figcaption,
-.tw-stack[data-turned="2"] .tw-print--2 figcaption {
-  opacity: 1;
+/* mica boxes are shown as whole photographs, mounted like prints */
+.tw-stack--single .tw-print,
+.tw-stack--signature .tw-print {
+  inset: -30px 0;
+  padding: 16px 16px 84px;
+  background: #fffaf4;
+  box-shadow:
+    0 40px 70px -18px rgb(15 0 5 / 0.7),
+    0 0 50px rgb(255 205 165 / 0.16);
+}
+.tw-stack--single .tw-print img,
+.tw-stack--signature .tw-print img {
+  object-fit: cover;
+}
+.tw-stack--single figcaption,
+.tw-stack--signature figcaption {
+  bottom: 20px;
+  color: #4a1524;
+  text-shadow: none;
+}
+/* names only where the gifts are large enough to read them */
+.tw-stack:not([data-live]) figcaption {
+  visibility: hidden;
+}
+.tw-stack--card figcaption {
+  display: none;
 }
 .tw-text {
   position: absolute;
