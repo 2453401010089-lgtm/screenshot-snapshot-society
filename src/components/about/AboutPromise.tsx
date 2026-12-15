@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import wall from "@/assets/about/promise-wall.webp";
 
 const SUPPORTED = [
   "Hư hỏng khi vận chuyển: mica nứt vỡ, hoa rơi gãy, thiệp rách hoặc ướt.",
@@ -84,7 +85,19 @@ export function AboutPromise() {
   }, []);
 
   return (
-    <section id="ab-promise" className="ab-pm" aria-labelledby="ab-promise-h">
+    <section
+      id="ab-promise"
+      className="ab-pm"
+      aria-labelledby="ab-promise-h"
+      style={{ "--pm-wall": `url(${wall})` } as React.CSSProperties}
+    >
+      <div className="ab-pm-bgwrap" aria-hidden="true">
+        <div className="ab-pm-bg">
+          <i className="ab-pm-sun" />
+        </div>
+        <i className="ab-pm-bgtop" />
+        <i className="ab-pm-bgbot" />
+      </div>
       <div className="ab-pm-track" ref={track}>
         <div className="ab-pm-stage" ref={stage}>
           <div className="ab-pm-clip" ref={clip}>

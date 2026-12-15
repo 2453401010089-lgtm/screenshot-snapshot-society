@@ -10596,13 +10596,74 @@ li:hover > .fa-spot {
 
 /* ==== ABOUT US — 04 Warranty & product commitment ==== */
 .ab-pm {
-  background: var(--burgundy-deep);
-  background-image: radial-gradient(
-    ellipse 60% 40% at 50% 100%,
-    oklch(0.36 0.09 14 / 0.9),
-    transparent 70%
-  );
+  position: relative;
+  background-color: #e1b440;
   color: var(--ink);
+}
+.ab-pm-bgwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ab-pm-bg {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--pm-wall) 40% 50% / cover;
+}
+@media (min-width: 900px) {
+  .ab-pm-bg {
+    background-position: 50% 50%;
+  }
+}
+/* a slow sweep of warm light across the wall */
+.ab-pm-sun {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 244 196 / 0.34) 48%,
+    rgb(255 236 170 / 0.18) 54%,
+    transparent 66%
+  );
+  mix-blend-mode: soft-light;
+  animation: ab-pm-sun 14s ease-in-out infinite alternate;
+}
+@keyframes ab-pm-sun {
+  from {
+    transform: translateX(-22%);
+  }
+  to {
+    transform: translateX(22%);
+  }
+}
+.ab-pm-bgtop,
+.ab-pm-bgbot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.ab-pm-bgtop {
+  top: 0;
+  height: 14rem;
+  background: linear-gradient(180deg, #e1b440, rgb(225 180 64 / 0));
+}
+.ab-pm-bgbot {
+  bottom: 0;
+  height: 14rem;
+  background: linear-gradient(180deg, rgb(225 180 64 / 0), var(--atelier));
+}
+.ab-pm-track {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-pm-sun {
+    animation: none;
+  }
 }
 .ab-pm-track {
   height: 520svh;
@@ -11909,7 +11970,7 @@ li:hover > .fa-spot {
 .ab-sh-bgbot {
   bottom: 0;
   height: 16rem;
-  background: linear-gradient(180deg, rgb(74 20 36 / 0), var(--burgundy-deep));
+  background: linear-gradient(180deg, rgb(225 180 64 / 0), #e1b440);
 }
 .ab-sh-head,
 .ab-sh-track,
