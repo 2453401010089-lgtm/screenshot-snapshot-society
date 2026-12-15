@@ -1,5 +1,5 @@
 import { Brush, Droplets, Feather, SunMedium, Thermometer, Wind } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 import care from "@/assets/about/about-care.webp.asset.json";
 import message from "@/assets/about/about-message.webp.asset.json";
@@ -89,14 +89,6 @@ const CLAIM_STEPS = [
   "Đổi mới hoặc khắc phục",
 ];
 
-function Mark({ children }: { no?: string; children: ReactNode }) {
-  return (
-    <p className="ab-mark" data-ab>
-      {children}
-    </p>
-  );
-}
-
 /** Circular stamp with running text. */
 function Seal({
   id,
@@ -178,7 +170,9 @@ export function AboutHandbook() {
         />
         <div className="ab-wrap">
           <header className="ab-head ab-head-center">
-            <Mark no="03">BOTANICAL CARE CHART</Mark>
+            <p className="ab-mark" data-ab>
+              {"\n"}BOTANICAL CARE CHART
+            </p>
             <h2 id="ab-care-h" className="ab-h" data-ab>
               FLOWER CARE <em>guide</em>
             </h2>
@@ -231,7 +225,9 @@ export function AboutHandbook() {
       <section id="ab-ship" className="ab-ship" aria-labelledby="ab-ship-h">
         <div className="ab-wrap">
           <header className="ab-head">
-            <Mark no="04">THE JOURNEY OF A BLOOM</Mark>
+            <p className="ab-mark" data-ab>
+              {"\u00a0THE JOURNEY OF A BLOOM"}
+            </p>
             <h2 id="ab-ship-h" className="ab-h" data-ab>
               SHIPPING <em>&amp;</em> DELIVERY
             </h2>
@@ -347,7 +343,9 @@ export function AboutHandbook() {
           </div>
           <article className="ab-cert" data-ab>
             <header className="ab-head">
-              <Mark no="05">THE PROMISE OF QUALITY</Mark>
+              <p className="ab-mark" data-ab>
+                {"\u00a0THE PROMISE OF QUALITY"}
+              </p>
               <h2 id="ab-promise-h" className="ab-h">
                 WARRANTY <em>&amp;</em> PRODUCT COMMITMENT
               </h2>
@@ -403,7 +401,9 @@ export function AboutHandbook() {
       <section id="ab-touch" className="ab-touch" aria-labelledby="ab-touch-h">
         <div className="ab-wrap">
           <header className="ab-head">
-            <Mark no="06">THE ART OF PERSONAL TOUCH</Mark>
+            <p className="ab-mark" data-ab>
+              {"\u00a0 THE ART OF PERSONAL TOUCH"}
+            </p>
             <h2 id="ab-touch-h" className="ab-h" data-ab>
               PERSONALIZATION <em>guide</em>
             </h2>
