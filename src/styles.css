@@ -11869,15 +11869,53 @@ li:hover > .fa-spot {
   background-color: #f1e0c9;
   background-image: var(--ab-grain);
 }
-.ab-sh-stage::before {
-  content: "";
+.ab-sh {
+  position: relative;
+}
+.ab-sh-bgwrap {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+.ab-sh-bg {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   background: var(--wall) 50% 50% / cover;
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.ab-sh-bgtop,
+.ab-sh-bgbot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+/* from the pink of Flower Care into the sunlit wall */
+.ab-sh-bgtop {
+  top: 0;
+  height: min(46svh, 26rem);
+  background: linear-gradient(
+    180deg,
+    #f4d3dc,
+    rgb(244 211 220 / 0.85) 18%,
+    rgb(241 224 201 / 0.5) 62%,
+    rgb(241 224 201 / 0)
+  );
+}
+/* and down into the wine of the next section */
+.ab-sh-bgbot {
+  bottom: 0;
+  height: 16rem;
+  background: linear-gradient(180deg, rgb(74 20 36 / 0), var(--burgundy-deep));
+}
+.ab-sh-head,
+.ab-sh-track,
+.ab-sh-foot {
+  position: relative;
+  z-index: 1;
+}
+.ab-sh-foot.ab-wrap {
+  padding-bottom: 9rem;
 }
 .ab-sh-mapbox {
   z-index: 1;
@@ -12007,5 +12045,57 @@ li:hover > .fa-spot {
 @media (prefers-reduced-motion: reduce) {
   .ab-sh-mapbox::after {
     animation: none;
+  }
+}
+
+/* Ship: leaves carried by the wind across the Care → Ship seam */
+.ab-sh-wind {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -26svh;
+  height: 86svh;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ab-sh-wind i {
+  position: absolute;
+  left: 0;
+  top: var(--t);
+  width: var(--s);
+  height: calc(var(--s) * 0.5);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #000));
+  opacity: 0;
+  animation: ab-sh-wind var(--d) linear var(--dl) infinite;
+}
+@keyframes ab-sh-wind {
+  0% {
+    opacity: 0;
+    transform: translate(-6vw, 0) rotate(var(--r0));
+  }
+  8% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(50vw, var(--dy)) rotate(calc((var(--r0) + var(--r1)) / 2));
+  }
+  92% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(106vw, calc(var(--dy) * -0.5)) rotate(var(--r1));
+  }
+}
+@media (max-width: 899px) {
+  .ab-sh-wind i:nth-child(n + 13) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-sh-wind {
+    display: none;
   }
 }
