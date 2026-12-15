@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import bag from "@/assets/about/ship-bag.webp";
 import box from "@/assets/about/care-box.webp";
+import wall from "@/assets/about/ship-wall.webp";
 import { PACKAGING, PACKAGING_ORDER, formatVND } from "@/lib/catalog";
 import { FREE_SHIPPING_RADIUS_KM, STANDARD_SHIPPING_FEE } from "@/lib/delivery";
 
@@ -80,8 +81,146 @@ const PETALS = Array.from({ length: 16 }, (_, i) => ({
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => v * v * (3 - 2 * v);
 
+const ROADS = {
+  wide: [
+    { d: "M0,150 C300,110 520,210 800,160 S1100,90 1200,120", name: "Điện Biên Phủ" },
+    { d: "M0,335 C250,300 500,385 760,340 S1050,280 1200,300", name: "Hai Bà Trưng" },
+    { d: "M330,0 C350,180 300,330 340,470 S380,600 360,640", name: "Đinh Tiên Hoàng" },
+    { d: "M910,0 C940,150 880,330 920,470 S960,600 940,640", name: "" },
+  ],
+  tall: [
+    { d: "M0,112 C120,80 250,150 390,100", name: "Điện Biên Phủ" },
+    { d: "M0,305 C110,270 260,340 390,290", name: "Hai Bà Trưng" },
+    { d: "M120,0 C140,160 100,360 130,520", name: "Đinh Tiên Hoàng" },
+    { d: "M290,0 C300,150 270,350 300,520", name: "" },
+  ],
+};
+const PARKS = {
+  wide: [
+    [0.18, 0.1, 0.13, 0.17],
+    [0.4, 0.72, 0.11, 0.17],
+    [0.8, 0.6, 0.1, 0.17],
+    [0.5, 0.05, 0.07, 0.1],
+  ],
+  tall: [
+    [0.08, 0.12, 0.32, 0.12],
+    [0.56, 0.6, 0.3, 0.12],
+    [0.06, 0.72, 0.2, 0.1],
+  ],
+} as const;
+const LOTS = ["#f6d3d8", "#f9dfc4", "#e5dbf1", "#f3c9d1", "#ffe8d4"];
+
+/** The printed map: river, parks, city blocks, main roads, compass and a scale bar tied to the 3 km ring. */
+function MapArt({ m, tall, uid }: { m: Map; tall: boolean; uid: string }) {
+  const [w, h] = m.box.split(" ").slice(2).map(Number) as [number, number];
+  const key = tall ? "tall" : "wide";
+  const art = useMemo(() => {
+    const riverAt = (t: number) =>
+      tall ? h * (0.5 + 0.04 * Math.sin(t * 5 + 0.5)) : w * (0.64 + 0.05 * Math.sin(t * 5.2 + 0.8));
+    let river = "";
+    for (let i = 0; i <= 50; i++) {
+      const t = i / 50;
+      const a = riverAt(t);
+      river += `${i ? "L" : "M"}${(tall ? t * w : a).toFixed(1)},${(tall ? a : t * h).toFixed(1)}`;
+    }
+    const parks = PARKS[key].map(([x, y, pw, ph]) => [x * w, y * h, pw * w, ph * h] as const);
+    const cell = w / 26;
+    const lots: { x: number; y: number; w: number; h: number; c: string }[] = [];
+    for (let gy = 0; gy < h / cell; gy++)
+      for (let gx = 0; gx < w / cell; gx++) {
+        const hsh = (gx * 73 + gy * 151 + gx * gy * 17) % 12;
+        if (hsh < 2) continue;
+        const x = gx * cell + 5;
+        const y = gy * cell + 5;
+        const cx = x + cell / 2;
+        const cy = y + cell / 2;
+        const r = riverAt(tall ? cx / w : cy / h);
+        if (Math.abs((tall ? cy : cx) - r) < (tall ? h : w) * 0.07) continue;
+        if (
+          parks.some(
+            ([px, py, pw, ph]) =>
+              cx > px - 8 && cx < px + pw + 8 && cy > py - 8 && cy < py + ph + 8,
+          )
+        )
+          continue;
+        lots.push({
+          x,
+          y,
+          w: cell - 10 - (hsh % 3) * 3,
+          h: cell - 10 - (hsh % 4) * 2,
+          c: LOTS[hsh % 5]!,
+        });
+      }
+    return { river, parks, lots };
+  }, [tall, key, w, h]);
+  const roads = ROADS[key];
+  return (
+    <g className="ab-sh-art">
+      <g>
+        {art.lots.map((l, i) => (
+          <rect key={i} x={l.x} y={l.y} width={l.w} height={l.h} rx="2.5" fill={l.c} />
+        ))}
+      </g>
+      {art.parks.map(([x, y, pw, ph], i) => (
+        <rect
+          key={i}
+          x={x}
+          y={y}
+          width={pw}
+          height={ph}
+          rx={Math.min(pw, ph) * 0.3}
+          className="ab-sh-park"
+        />
+      ))}
+      <path d={art.river} className="ab-sh-riverbank" />
+      <path d={art.river} className="ab-sh-river" />
+      <path d={art.river} className="ab-sh-riverglint" />
+      {roads.map((r, i) => (
+        <g key={i}>
+          <path d={r.d} className="ab-sh-road-c" />
+          <path id={`${uid}-r${i}`} d={r.d} className="ab-sh-road" />
+        </g>
+      ))}
+      {roads.map((r, i) =>
+        r.name ? (
+          <text key={i} className="ab-sh-roadtxt" dy="-5">
+            <textPath href={`#${uid}-r${i}`} startOffset="30%">
+              {r.name.toUpperCase()}
+            </textPath>
+          </text>
+        ) : null,
+      )}
+      <path id={`${uid}-rv`} d={art.river} fill="none" />
+      <text className="ab-sh-rivertxt">
+        <textPath href={`#${uid}-rv`} startOffset={tall ? "58%" : "62%"}>
+          SÔNG SÀI GÒN
+        </textPath>
+      </text>
+      <rect x="8" y="8" width={w - 16} height={h - 16} className="ab-sh-frame" />
+      <rect x="15" y="15" width={w - 30} height={h - 30} className="ab-sh-frame ab-sh-frame2" />
+      <g className="ab-sh-scale" transform={`translate(${tall ? 28 : 40} ${h - (tall ? 38 : 44)})`}>
+        <path d={`M0,0 H${m.ring} M0,-5 V5 M${m.ring},-5 V5`} />
+        <text x={m.ring / 2} y="-9" textAnchor="middle">
+          3 KM
+        </text>
+      </g>
+      <g
+        className="ab-sh-compass"
+        transform={`translate(${w - (tall ? 52 : 76)} ${h - (tall ? 56 : 78)})`}
+      >
+        <circle r="26" />
+        <path d="M0,-24 L5,0 L0,24 L-5,0 Z" />
+        <path d="M-24,0 L0,-5 L24,0 L0,5 Z" className="ab-sh-compass2" />
+        <text y="-31" textAnchor="middle">
+          N
+        </text>
+      </g>
+    </g>
+  );
+}
+
 /** One third of the folded paper map: the same streets, ring and pins as the real map, without the journey. */
-function FoldFace({ m, i }: { m: Map; i: number }) {
+function FoldFace({ m, i, tall }: { m: Map; i: number; tall: boolean }) {
   const [vw, vh] = m.box.split(" ").slice(2).map(Number) as [number, number];
   return (
     <div className="ab-sh-face" data-i={i}>
@@ -93,11 +232,7 @@ function FoldFace({ m, i }: { m: Map; i: number }) {
         height={vh}
       >
         <rect className="ab-sh-paper" width="100%" height="100%" />
-        <g className="ab-sh-streets">
-          {m.streets.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
+        <MapArt m={m} tall={tall} uid={`mapf${i}`} />
         <circle className="ab-sh-ring" cx={m.store[0]} cy={m.store[1]} r={m.ring} />
         <path className="ab-sh-route" d={m.path} />
         <circle className="ab-sh-pin" cx={m.store[0]} cy={m.store[1]} r="9" />
@@ -168,6 +303,8 @@ export function AboutShip() {
       const kk = stand + (1 - stand) * z;
       const turn = (-20 + 26 * clamp(u / 0.5)) * (1 - e);
       const cos = Math.cos((theta * Math.PI) / 180);
+      fold.style.setProperty("--u", u.toFixed(3));
+      fold.style.setProperty("--z", z.toFixed(3));
       fold.style.setProperty("--a", `${theta.toFixed(2)}deg`);
       fold.style.setProperty("--a2", `${(-2 * theta).toFixed(2)}deg`);
       fold.style.setProperty("--a3", `${(2 * theta).toFixed(2)}deg`);
@@ -246,7 +383,12 @@ export function AboutShip() {
   const boxW = bw * 0.78;
 
   return (
-    <section id="ab-ship" className="ab-sh" aria-labelledby="ab-ship-h">
+    <section
+      id="ab-ship"
+      className="ab-sh"
+      aria-labelledby="ab-ship-h"
+      style={{ "--wall": `url(${wall})` } as React.CSSProperties}
+    >
       <div className="ab-wrap ab-sh-head">
         <header className="ab-head">
           <p className="ab-mark" data-ab>
@@ -273,11 +415,7 @@ export function AboutShip() {
               aria-label="Hành trình món quà từ cửa hàng đến địa chỉ người nhận"
             >
               <rect className="ab-sh-paper" width="100%" height="100%" />
-              <g className="ab-sh-streets">
-                {m.streets.map((d) => (
-                  <path key={d} d={d} />
-                ))}
-              </g>
+              <MapArt m={m} tall={tall} uid="mapm" />
 
               <circle className="ab-sh-ring" cx={sx} cy={sy} r={m.ring} />
               <text className="ab-sh-ringtxt" x={sx} y={sy - m.ring - 10} textAnchor="middle">
@@ -373,11 +511,11 @@ export function AboutShip() {
                 <div className="ab-sh-fo2">
                   <div className="ab-sh-fo3">
                     <div className="ab-sh-pn">
-                      <FoldFace m={m} i={0} />
+                      <FoldFace m={m} i={0} tall={tall} />
                       <div className="ab-sh-pn">
-                        <FoldFace m={m} i={1} />
+                        <FoldFace m={m} i={1} tall={tall} />
                         <div className="ab-sh-pn">
-                          <FoldFace m={m} i={2} />
+                          <FoldFace m={m} i={2} tall={tall} />
                         </div>
                       </div>
                     </div>

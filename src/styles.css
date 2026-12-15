@@ -11863,3 +11863,149 @@ li:hover > .fa-spot {
     opacity: 1 !important;
   }
 }
+
+/* ==== Shipping: a richer printed map on a sunlit wall ==== */
+.ab-sh {
+  background-color: #f1e0c9;
+  background-image: var(--ab-grain);
+}
+.ab-sh-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--wall) 50% 50% / cover;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.ab-sh-mapbox {
+  z-index: 1;
+}
+.ab-sh-map {
+  filter: drop-shadow(0 1.1rem 1.4rem rgb(74 20 36 / 0.32));
+}
+.ab-sh-card {
+  z-index: 3;
+}
+.ab-sh-paper {
+  fill: #fffdf8;
+}
+.ab-sh-face {
+  background: #fffdf8;
+}
+.ab-sh-park {
+  fill: #a8d08a;
+  stroke: #8fbd6c;
+  stroke-width: 1;
+}
+.ab-sh-riverbank {
+  fill: none;
+  stroke: #5da3bb;
+  stroke-width: 62;
+  stroke-linejoin: round;
+}
+.ab-sh-river {
+  fill: none;
+  stroke: #8cc6d8;
+  stroke-width: 56;
+  stroke-linejoin: round;
+}
+.ab-sh-riverglint {
+  fill: none;
+  stroke: #e0eef1;
+  stroke-width: 6;
+  stroke-dasharray: 38 70;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.ab-sh-road-c {
+  fill: none;
+  stroke: #e49aa9;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.ab-sh-road {
+  fill: none;
+  stroke: #fffaf2;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.ab-sh-roadtxt,
+.ab-sh-rivertxt {
+  font: 600 9.5px var(--font-sans);
+  letter-spacing: 0.3em;
+  fill: #9a5560;
+}
+.ab-sh-rivertxt {
+  fill: #5f8591;
+  font-style: italic;
+}
+.ab-sh-frame {
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-opacity: 0.4;
+  stroke-width: 1.4;
+}
+.ab-sh-frame2 {
+  stroke-width: 0.7;
+  stroke-opacity: 0.3;
+}
+.ab-sh-scale path {
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.6;
+}
+.ab-sh-scale text,
+.ab-sh-compass text {
+  font: 700 10px var(--font-sans);
+  letter-spacing: 0.2em;
+  fill: var(--burgundy);
+}
+.ab-sh-compass circle {
+  fill: #fffdf8;
+  stroke: var(--burgundy);
+  stroke-width: 1.2;
+}
+.ab-sh-compass path {
+  fill: var(--burgundy);
+}
+.ab-sh-compass .ab-sh-compass2 {
+  fill: #e5c3c8;
+}
+.ab-sh-store text,
+.ab-sh-home text,
+.ab-sh-near text,
+.ab-sh-ringtxt {
+  paint-order: stroke;
+  stroke: #fffdf8;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.ab-sh-ring {
+  fill: color-mix(in oklab, var(--dusty-soft) 55%, transparent);
+}
+/* leaf shadows slowly drifting over the paper */
+.ab-sh-mapbox::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--wall);
+  background-size: 170% auto;
+  background-position: 100% 60%;
+  mix-blend-mode: multiply;
+  opacity: 0.26;
+  animation: ab-sh-leaves 16s ease-in-out infinite alternate;
+}
+@keyframes ab-sh-leaves {
+  to {
+    background-position: 78% 52%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-sh-mapbox::after {
+    animation: none;
+  }
+}
