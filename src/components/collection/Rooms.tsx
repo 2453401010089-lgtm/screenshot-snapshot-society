@@ -21,6 +21,7 @@ import {
   type Artwork,
 } from "@/lib/floral-archive";
 
+import { CinemaLook } from "./CinemaLook";
 import { Rail } from "./Rail";
 
 type Open = (art: Artwork) => void;
@@ -202,42 +203,61 @@ export function CampaignRoom({ onOpen }: { onOpen: Open }) {
         <PetalBurst />
         <RoomHead room="signature" />
       </div>
-      {CAMPAIGN_LOOKS.map((look, n) => (
-        <article
-          key={look.lead.id}
-          className="fa-act fa-look"
-          data-look={n + 1}
-          data-tone={LOOK_TONE[n]}
-        >
-          <Backdrop src={LOOK_ART[n] ?? look1.url} />
-          {n === 3 && <Bloom src={fgLily.url} at="look-corner" />}
-          {(n === 2 || n === 4) && <PetalBurst count={5} />}
-          <div className="fa-look-set">
-            <header className="fa-look-head" data-reveal>
-              <p className="fa-look-no">
-                LOOK {String(n + 1).padStart(2, "0")} <span aria-hidden="true">/</span> 05
-              </p>
-              <h3>{look.lead.name}</h3>
-              <p className="fa-look-line">{look.lead.message}</p>
-            </header>
-            {[look.lead, ...look.support].map((art, i) => (
-              <div
-                key={art.id}
-                className="fa-look-item"
-                data-role={["lead", "a", "b"][i]}
-                data-reveal
-                style={order(i + 1)}
-              >
-                <Piece art={art} onOpen={onOpen} className="fa-shot" />
-                <p className="fa-look-cap">
-                  {i > 0 && <b>{art.name}</b>}
-                  <span>{art.detail}</span>
+      {CAMPAIGN_LOOKS.map((look, n) => {
+        if (n === 0) {
+          const round = look.support.find((a) => /tròn/i.test(a.detail ?? "")) ?? look.support[0];
+          const rect =
+            look.support.find((a) => /chữ nhật/i.test(a.detail ?? "")) ?? look.support[1];
+          if (round && rect) {
+            return (
+              <CinemaLook
+                key={look.lead.id}
+                lead={look.lead}
+                round={round}
+                rect={rect}
+                backdrop={LOOK_ART[0] ?? look1.url}
+                onOpen={onOpen}
+              />
+            );
+          }
+        }
+        return (
+          <article
+            key={look.lead.id}
+            className="fa-act fa-look"
+            data-look={n + 1}
+            data-tone={LOOK_TONE[n]}
+          >
+            <Backdrop src={LOOK_ART[n] ?? look1.url} />
+            {n === 3 && <Bloom src={fgLily.url} at="look-corner" />}
+            {(n === 2 || n === 4) && <PetalBurst count={5} />}
+            <div className="fa-look-set">
+              <header className="fa-look-head" data-reveal>
+                <p className="fa-look-no">
+                  LOOK {String(n + 1).padStart(2, "0")} <span aria-hidden="true">/</span> 05
                 </p>
-              </div>
-            ))}
-          </div>
-        </article>
-      ))}
+                <h3>{look.lead.name}</h3>
+                <p className="fa-look-line">{look.lead.message}</p>
+              </header>
+              {[look.lead, ...look.support].map((art, i) => (
+                <div
+                  key={art.id}
+                  className="fa-look-item"
+                  data-role={["lead", "a", "b"][i]}
+                  data-reveal
+                  style={order(i + 1)}
+                >
+                  <Piece art={art} onOpen={onOpen} className="fa-shot" />
+                  <p className="fa-look-cap">
+                    {i > 0 && <b>{art.name}</b>}
+                    <span>{art.detail}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }
