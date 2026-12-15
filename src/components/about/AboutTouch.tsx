@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 
 import box from "@/assets/about/care-box.webp";
-import card from "@/assets/about/care-card.webp";
 import paper from "@/assets/about/touch-card.webp";
 import {
   MESSAGE_FONTS,
@@ -9,32 +9,18 @@ import {
   PERSONAL_MESSAGE_MAX_LENGTH,
   QR_MEMORY_PRICE,
   formatVND,
+  type MessageFontId,
 } from "@/lib/catalog";
 
-const CAPTIONS = [
-  {
-    k: "PERSONAL MESSAGE",
-    t: "Viết điều bạn muốn nói",
-    d: "Dịch vụ miễn phí: cửa hàng viết lời nhắn của bạn lên thiệp, hoặc trực tiếp lên bề mặt hộp mica bằng bút trắng. Bạn chọn kiểu chữ; cửa hàng kiểm tra chính tả trước khi viết.",
-  },
-  {
-    k: "QR MEMORY",
-    t: "Gắn cả một ký ức vào mã QR",
-    d: "Bạn gửi đường liên kết đến video, hình ảnh, album hoặc bài hát. Cửa hàng tạo mã QR và đính kèm vào sản phẩm. Liên kết cần bắt đầu bằng https://.",
-  },
-  {
-    k: "DÙNG CHO MỌI SẢN PHẨM",
-    t: "Cất vào hộp Signature Bloom",
-    d: "Lời nhắn (viết lên thiệp hoặc lên mặt hộp mica) và QR Memory đều có thể chọn cho từng sản phẩm Signature Bloom.",
-  },
-  {
-    k: "KỂ CẢ BLOOM CARD",
-    t: "Và cả tấm thiệp hoa đứng",
-    d: "Tấm thiệp hoa đứng cũng mang được lời nhắn riêng và mã QR kỷ niệm.",
-  },
-] as const;
+type Target = "card" | "mica";
+type Kind = "video" | "image" | "album" | "song";
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const KINDS: { id: Kind; label: string }[] = [
+  { id: "video", label: "Video" },
+  { id: "image", label: "Hình ảnh" },
+  { id: "album", label: "Album" },
+  { id: "song", label: "Bài hát" },
+];
 
 /** A tiny deterministic QR-looking grid (decorative). */
 function qrCells() {
@@ -77,204 +63,263 @@ function Qr() {
   );
 }
 
-/** Personalization: a message is written on a card, a QR is stuck on its back, then it travels onto each product. */
+const SAMPLE = MESSAGE_FONTS["dancing-script"].sample;
+
+/** Personalization guide: a hands-on try-out of how to send a message (free) and a QR link (+35.000đ). */
 export function AboutTouch() {
-  const track = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const [target, setTarget] = useState<Target>("card");
+  const [text, setText] = useState(SAMPLE);
+  const [font, setFont] = useState<MessageFontId>("dancing-script");
+  const [qr, setQr] = useState(false);
+  const [link, setLink] = useState("");
+  const [kind, setKind] = useState<Kind>("video");
 
-  useEffect(() => {
-    const t = track.current;
-    const s = stage.current;
-    if (!t || !s) return;
-    const desk = s.querySelector<HTMLElement>(".ab-tc-desk");
-    const card = s.querySelector<HTMLElement>(".ab-tc-card");
-    const flip = s.querySelector<HTMLElement>(".ab-tc-flip");
-    const boxEl = s.querySelector<HTMLElement>('[data-p="box"]');
-    const envEl = s.querySelector<HTMLElement>('[data-p="card"]');
-    const lines = Array.from(s.querySelectorAll<HTMLElement>(".ab-tc-line"));
-    const count = s.querySelector<HTMLElement>(".ab-tc-count b");
-    const fname = s.querySelector<HTMLElement>(".ab-tc-fname");
-    if (!desk || !card || !flip || !boxEl || !envEl) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sm = (v: number) => {
-      const x = clamp(v);
-      return x * x * (3 - 2 * x);
-    };
-    const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-    let raf = 0;
-    let last = "";
-    const update = () => {
-      raf = 0;
-      const r = t.getBoundingClientRect();
-      const span = t.offsetHeight - s.offsetHeight;
-      const pin = parseFloat(getComputedStyle(s).top) || 0;
-      const p = reduce ? 0.99 : clamp((pin - r.top) / Math.max(1, span));
-      const step = p < 0.34 ? 1 : p < 0.66 ? 2 : p < 0.84 ? 3 : 4;
-
-      // message: typed slowly, one hand-writing style at a time, each held before the next
-      const write = clamp(p / 0.24);
-      const phase = Math.min(2, Math.floor(write * 3));
-      const part = write >= 1 ? 1 : clamp((write * 3 - phase) / 0.72);
-      const id = MESSAGE_FONT_ORDER[phase] ?? MESSAGE_FONT_ORDER[0]!;
-      const full = MESSAGE_FONTS[id].sample;
-      const take = Math.round(part * full.length);
-      const key = `${step}|${phase}|${take}`;
-      if (key !== last) {
-        last = key;
-        s.dataset["step"] = String(step);
-        if (count) count.textContent = String(take);
-        if (fname) fname.textContent = MESSAGE_FONTS[id].label;
-        lines.forEach((el, i) => {
-          el.dataset["on"] = i === phase ? "" : "no";
-          if (i !== phase) return;
-          const [x, y] = el.children as unknown as HTMLElement[];
-          if (x && y) {
-            x.textContent = full.slice(0, take);
-            y.textContent = full.slice(take);
-          }
-        });
-      }
-
-      // scroll-scrubbed props: the note, the QR sticker, the price tag and the labels are stuck on one after another
-      const q = (a: number, b: number) => sm((p - a) / (b - a));
-      s.style.setProperty("--q0", q(0.24, 0.31).toFixed(3));
-      s.style.setProperty("--q1", q(0.4, 0.47).toFixed(3));
-      s.style.setProperty("--q2", q(0.47, 0.56).toFixed(3));
-      s.style.setProperty("--q3", q(0.56, 0.66).toFixed(3));
-
-      // card: flips to its back, then makes room for the two products
-      const dr = desk.getBoundingClientRect();
-      const mv = q(0.68, 0.78);
-      const narrow = dr.width < 560;
-      const x = mix(dr.width / 2, dr.width * (narrow ? 0.19 : 0.2), mv);
-      const y = mix(
-        dr.height / 2 - (card.offsetWidth || 0) * 0.03,
-        dr.height * (narrow ? 0.5 : 0.52),
-        mv,
-      );
-      const sc = mix(1, narrow ? 0.5 : 0.6, mv);
-      const ry = 180 * q(0.34, 0.4);
-      card.style.left = `${x}px`;
-      card.style.top = `${y}px`;
-      card.style.scale = String(sc);
-      card.style.rotate = `${-3 * mv}deg`;
-      flip.style.transform = `rotateY(${ry}deg)`;
-
-      const show = q(0.7, 0.78);
-      const dim = q(0.84, 0.9);
-      boxEl.style.opacity = String(show * (1 - 0.55 * dim));
-      envEl.style.opacity = String(show);
-      boxEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 - 0.05 * dim})`;
-      envEl.style.transform = `translateY(${(1 - show) * 36}px) scale(${1 + 0.06 * dim})`;
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-    };
-  }, []);
+  const shown = text.trim() ? text : SAMPLE;
+  const fs = shown.length <= 36 ? 1 : shown.length <= 62 ? 0.82 : 0.68;
+  const linkBad = qr && link.trim() !== "" && !/^https?:\/\/\S+$/i.test(link.trim());
+  const family = MESSAGE_FONTS[font].cssFamily;
+  const total = qr ? QR_MEMORY_PRICE : 0;
+  const kindLabel = KINDS.find((k) => k.id === kind)?.label ?? "";
+  const writing = (
+    <p
+      key={`${target}-${font}`}
+      className="ab-tc-msg"
+      style={{ fontFamily: family, "--fs": fs } as React.CSSProperties}
+    >
+      {shown}
+    </p>
+  );
 
   return (
-    <section id="ab-touch" className="ab-tc" ref={track} aria-labelledby="ab-touch-h">
-      <div className="ab-tc-stage" ref={stage} data-step="1">
-        <header className="ab-tc-head">
-          <p className="ab-mark">THE ART OF PERSONAL TOUCH</p>
-          <h2 id="ab-touch-h" className="ab-h">
+    <section id="ab-touch" className="ab-tc" aria-labelledby="ab-touch-h">
+      <div className="ab-wrap">
+        <header className="ab-head ab-head-center">
+          <p className="ab-mark" data-ab>
+            THE ART OF PERSONAL TOUCH
+          </p>
+          <h2 id="ab-touch-h" className="ab-h" data-ab>
             PERSONALIZATION <em>guide</em>
           </h2>
+          <p className="ab-tc-lead" data-ab>
+            Thử gửi lời nhắn của bạn ngay tại đây: gõ chữ, chọn nơi viết, thêm mã QR, rồi xem sản
+            phẩm thay đổi.
+          </p>
         </header>
 
-        <div className="ab-tc-desk">
-          <figure className="ab-tc-prod" data-p="box">
-            <div className="ab-tc-pimg">
-              <img src={box} alt="Hộp mica Signature Bloom" width={899} height={900} />
-            </div>
-            <figcaption>Signature Bloom</figcaption>
-          </figure>
-          <figure className="ab-tc-prod" data-p="card">
-            <div className="ab-tc-pimg">
-              <img src={card} alt="Bloom Card" width={900} height={874} />
-            </div>
-            <figcaption>Bloom Card</figcaption>
-          </figure>
-
-          <div className="ab-tc-card">
-            <div className="ab-tc-flip">
-              <div className="ab-tc-face ab-tc-front">
-                <img
-                  className="ab-tc-paper"
-                  src={paper}
-                  alt=""
-                  width={572}
-                  height={683}
-                  aria-hidden="true"
-                />
-                <div className="ab-tc-text" aria-label="Ba kiểu chữ viết tay">
-                  {MESSAGE_FONT_ORDER.map((id) => (
-                    <p
-                      key={id}
-                      className="ab-tc-line"
-                      style={{ fontFamily: MESSAGE_FONTS[id].cssFamily }}
-                    >
-                      <span />
-                      <span className="ab-tc-rest" />
-                    </p>
-                  ))}
-                </div>
-                <p className="ab-tc-count">
-                  <span className="ab-tc-fname" /> · <b>0</b>/{PERSONAL_MESSAGE_MAX_LENGTH} ký tự
-                </p>
-                <span className="ab-tc-free">MIỄN PHÍ</span>
-                <div className="ab-tc-note">
-                  <i aria-hidden="true" />
-                  <b>Miễn phí</b>
-                  <span>Viết lên thiệp, hoặc trực tiếp lên mặt hộp mica bằng bút trắng</span>
-                </div>
+        <div className="ab-tc-lab">
+          <div className="ab-tc-viewwrap">
+            <div className="ab-tc-view" data-mode={target} aria-label="Xem trước sản phẩm">
+              <div className="ab-tc-obj" data-k="card">
+                <img src={paper} alt="" aria-hidden="true" className="ab-tc-paper" />
+                {target === "card" && writing}
+                {target === "card" && qr && (
+                  <div className="ab-tc-qrs" key="qr-card">
+                    <Qr />
+                  </div>
+                )}
+                {target === "card" && qr && (
+                  <div className="ab-tc-tag" key="tag-card">
+                    <i aria-hidden="true" />
+                    <small>QR MEMORY</small>
+                    <b>+{formatVND(QR_MEMORY_PRICE)}</b>
+                  </div>
+                )}
+                {target === "card" && qr && (
+                  <span className="ab-tc-kind" key={`kind-card-${kind}`}>
+                    {kindLabel}
+                  </span>
+                )}
               </div>
-              <div className="ab-tc-face ab-tc-back">
+              <div className="ab-tc-obj" data-k="mica">
                 <img
-                  className="ab-tc-paper"
-                  src={paper}
+                  src={box}
                   alt=""
-                  width={572}
-                  height={683}
                   aria-hidden="true"
+                  width={899}
+                  height={900}
+                  className="ab-tc-boxpic"
                 />
-                <div className="ab-tc-sticker">
-                  <Qr />
-                </div>
-                <ul className="ab-tc-kinds">
-                  {["https://", "Video", "Hình ảnh", "Album", "Bài hát"].map((k, i) => (
-                    <li key={k} style={{ "--i": i } as React.CSSProperties}>
-                      {k}
-                    </li>
-                  ))}
-                </ul>
-                <div className="ab-tc-tag">
-                  <i aria-hidden="true" />
-                  <small>QR MEMORY</small>
-                  <b>+{formatVND(QR_MEMORY_PRICE)}</b>
-                </div>
+                {target === "mica" && writing}
+                {target === "mica" && qr && (
+                  <div className="ab-tc-qrs" key="qr-mica">
+                    <Qr />
+                  </div>
+                )}
+                {target === "mica" && qr && (
+                  <div className="ab-tc-tag" key="tag-mica">
+                    <i aria-hidden="true" />
+                    <small>QR MEMORY</small>
+                    <b>+{formatVND(QR_MEMORY_PRICE)}</b>
+                  </div>
+                )}
+                {target === "mica" && qr && (
+                  <span className="ab-tc-kind" key={`kind-mica-${kind}`}>
+                    {kindLabel}
+                  </span>
+                )}
               </div>
+              <p className="ab-tc-view-note">
+                {target === "card" ? "Viết lên thiệp" : "Viết trực tiếp lên mặt hộp mica"} ·{" "}
+                {MESSAGE_FONTS[font].label}
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="ab-tc-caps" aria-live="polite">
-          {CAPTIONS.map((c, i) => (
-            <div key={c.k} className="ab-tc-cap" data-n={i + 1}>
-              <span className="ab-tc-n">0{i + 1} / 04</span>
-              <h3>{c.k}</h3>
-              <p className="ab-tc-title">{c.t}</p>
-              <p className="ab-tc-desc">{c.d}</p>
-            </div>
-          ))}
+          <div className="ab-tc-steps">
+            <section className="ab-tc-step" data-ab>
+              <header>
+                <span className="ab-tc-no">1</span>
+                <h3>Bạn muốn viết lời nhắn ở đâu?</h3>
+                <span className="ab-tc-badge">MIỄN PHÍ</span>
+              </header>
+              <div className="ab-tc-opts" role="radiogroup" aria-label="Nơi viết lời nhắn">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={target === "card"}
+                  className="ab-tc-opt"
+                  onClick={() => setTarget("card")}
+                >
+                  <img src={paper} alt="" aria-hidden="true" />
+                  <b>Lên thiệp</b>
+                  <small>Cửa hàng viết lên tấm thiệp đi kèm</small>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={target === "mica"}
+                  className="ab-tc-opt"
+                  onClick={() => setTarget("mica")}
+                >
+                  <img src={box} alt="" aria-hidden="true" />
+                  <b>Lên mặt hộp mica</b>
+                  <small>Viết trực tiếp bằng bút trắng</small>
+                </button>
+              </div>
+              <p className="ab-tc-hint">Bloom Card cũng mang được lời nhắn riêng.</p>
+            </section>
+
+            <section className="ab-tc-step" data-ab>
+              <header>
+                <span className="ab-tc-no">2</span>
+                <h3>Gõ lời nhắn và chọn kiểu chữ</h3>
+                <span className="ab-tc-badge">MIỄN PHÍ</span>
+              </header>
+              <label className="ab-tc-label" htmlFor="ab-tc-text">
+                Lời nhắn của bạn
+              </label>
+              <textarea
+                id="ab-tc-text"
+                className="ab-tc-input"
+                rows={3}
+                maxLength={PERSONAL_MESSAGE_MAX_LENGTH}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={SAMPLE}
+              />
+              <p className="ab-tc-count">
+                {text.length}/{PERSONAL_MESSAGE_MAX_LENGTH} ký tự
+              </p>
+              <div className="ab-tc-fonts" role="radiogroup" aria-label="Kiểu chữ">
+                {MESSAGE_FONT_ORDER.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={font === id}
+                    className="ab-tc-font"
+                    style={{ fontFamily: MESSAGE_FONTS[id].cssFamily }}
+                    onClick={() => setFont(id)}
+                  >
+                    {MESSAGE_FONTS[id].label}
+                  </button>
+                ))}
+              </div>
+              <p className="ab-tc-hint">
+                Cửa hàng sẽ kiểm tra chính tả trước khi viết. Phần xem trước chỉ để bạn thử, nội
+                dung không được gửi đi hay lưu lại.
+              </p>
+            </section>
+
+            <section className="ab-tc-step" data-ab>
+              <header>
+                <span className="ab-tc-no">3</span>
+                <h3>Thêm QR Memory</h3>
+                <span className="ab-tc-badge ab-tc-badge-paid">+{formatVND(QR_MEMORY_PRICE)}</span>
+              </header>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={qr}
+                className="ab-tc-switch"
+                onClick={() => setQr((v) => !v)}
+              >
+                <i aria-hidden="true" />
+                <span>{qr ? "Đã thêm mã QR" : "Gắn mã QR dẫn tới kỷ niệm của bạn"}</span>
+              </button>
+              {qr && (
+                <div className="ab-tc-qrbox">
+                  <label className="ab-tc-label" htmlFor="ab-tc-link">
+                    Liên kết (http:// hoặc https://)
+                  </label>
+                  <input
+                    id="ab-tc-link"
+                    className="ab-tc-input"
+                    inputMode="url"
+                    value={link}
+                    onChange={(e) => setLink(e.target.value)}
+                    placeholder="https://..."
+                    aria-invalid={linkBad}
+                  />
+                  {linkBad && (
+                    <p className="ab-tc-err">Liên kết cần bắt đầu bằng http:// hoặc https://.</p>
+                  )}
+                  <div className="ab-tc-kinds" role="radiogroup" aria-label="Loại nội dung">
+                    {KINDS.map((k) => (
+                      <button
+                        key={k.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={kind === k.id}
+                        className="ab-tc-chip"
+                        onClick={() => setKind(k.id)}
+                      >
+                        {k.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="ab-tc-hint">
+                    Cửa hàng tạo mã QR và đính kèm vào sản phẩm. Để trống cũng được, bạn ghi chú gửi
+                    liên kết sau.
+                  </p>
+                </div>
+              )}
+            </section>
+
+            <section className="ab-tc-slip" data-ab aria-live="polite">
+              <p className="ab-tc-slip-t">TÓM TẮT</p>
+              <dl>
+                <div>
+                  <dt>Lời nhắn · {target === "card" ? "lên thiệp" : "lên mặt hộp mica"}</dt>
+                  <dd>Miễn phí</dd>
+                </div>
+                <div>
+                  <dt>QR Memory</dt>
+                  <dd>{qr ? `+${formatVND(QR_MEMORY_PRICE)}` : "—"}</dd>
+                </div>
+                <div className="ab-tc-slip-sum">
+                  <dt>Chi phí thêm</dt>
+                  <dd>{total === 0 ? "0 ₫" : formatVND(total)}</dd>
+                </div>
+              </dl>
+              <p className="ab-tc-hint">
+                Lời nhắn, kiểu chữ và liên kết được điền ở bước thông tin khi đặt hàng.
+              </p>
+              <Link to="/shop" search={{ line: undefined }} className="btn-bloom">
+                ORDER NOW
+              </Link>
+            </section>
+          </div>
         </div>
       </div>
     </section>
