@@ -1,7 +1,6 @@
 import { useState } from "react";
 
-import deskImg from "@/assets/home/garden-ch5-desk.webp.asset.json";
-
+import { CanopyWind } from "@/components/brand/CanopyWind";
 import { ChapterLabel, CHAPTERS, FlowerMark, vars } from "./shared";
 
 const LETTERS = [
@@ -104,7 +103,9 @@ export function LettersChapter() {
       aria-labelledby="gh-five-title"
     >
       <div className="gh-five-bg" aria-hidden="true">
-        <img src={deskImg.url} alt="" width={1920} height={1088} loading="lazy" />
+        <div className="gh-five-sticky">
+          <CanopyWind />
+        </div>
       </div>
       <div className="gh-wrap gh-five-layout">
         <header className="gh-five-head">
