@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import box from "@/assets/about/care-box.webp";
 import card from "@/assets/about/care-card.webp";
+import paper from "@/assets/about/touch-card.webp";
 import {
   MESSAGE_FONTS,
   MESSAGE_FONT_ORDER,
@@ -76,8 +77,6 @@ function Qr() {
 export function AboutTouch() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const lens = MESSAGE_FONT_ORDER.map((id) => MESSAGE_FONTS[id].sample.length);
-  const total = lens.reduce((a, b) => a + b, 0);
 
   useEffect(() => {
     const t = track.current;
@@ -96,19 +95,24 @@ export function AboutTouch() {
       const p = clamp((pin - r.top) / Math.max(1, span));
       const step = reduce ? 4 : p < 0.3 ? 1 : p < 0.55 ? 2 : p < 0.78 ? 3 : 4;
       const write = reduce || step > 1 ? 1 : clamp(p / 0.24);
-      let n = Math.round(write * total);
-      const key = `${step}|${n}`;
+      const phase = Math.min(2, Math.floor(write * 3));
+      const part = clamp(write * 3 - phase);
+      const id = MESSAGE_FONT_ORDER[phase] ?? MESSAGE_FONT_ORDER[0]!;
+      const full = MESSAGE_FONTS[id].sample;
+      const take = Math.round(part * full.length);
+      const key = `${step}|${phase}|${take}`;
       if (key === last) return;
       last = key;
       s.dataset["step"] = String(step);
-      if (count) count.textContent = String(Math.round(write * total));
-      MESSAGE_FONT_ORDER.forEach((id, i) => {
-        const el = lines[i];
-        if (!el) return;
-        const len = lens[i] ?? 0;
-        const take = Math.max(0, Math.min(len, n));
-        n -= len;
-        el.textContent = MESSAGE_FONTS[id].sample.slice(0, take);
+      if (count) count.textContent = String(take);
+      lines.forEach((el, i) => {
+        el.dataset["on"] = i === phase ? "" : "no";
+        if (i !== phase) return;
+        const [x, y] = el.children as unknown as HTMLElement[];
+        if (x && y) {
+          x.textContent = full.slice(0, take);
+          y.textContent = full.slice(take);
+        }
       });
     };
     const on = () => {
@@ -122,7 +126,6 @@ export function AboutTouch() {
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -148,14 +151,24 @@ export function AboutTouch() {
           <div className="ab-tc-card">
             <div className="ab-tc-flip">
               <div className="ab-tc-face ab-tc-front">
-                <p className="ab-tc-brand">MADE TO BLOOM</p>
+                <img
+                  className="ab-tc-paper"
+                  src={paper}
+                  alt=""
+                  width={573}
+                  height={682}
+                  aria-hidden="true"
+                />
                 <div className="ab-tc-text" aria-label="Ba kiểu chữ viết tay">
                   {MESSAGE_FONT_ORDER.map((id) => (
                     <p
                       key={id}
                       className="ab-tc-line"
                       style={{ fontFamily: MESSAGE_FONTS[id].cssFamily }}
-                    />
+                    >
+                      <span />
+                      <span className="ab-tc-rest" />
+                    </p>
                   ))}
                 </div>
                 <p className="ab-tc-count">
