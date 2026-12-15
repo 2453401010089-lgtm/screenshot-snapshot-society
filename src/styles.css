@@ -317,7 +317,7 @@
 
 /* ---------- Surfaces ---------- */
 .shop-surface {
-  --shop-burgundy: #893941;
+  --shop-burgundy: var(--burgundy);
   --shop-ivory: #f8f2e8;
   --background: var(--shop-ivory);
   background: var(--shop-ivory);
