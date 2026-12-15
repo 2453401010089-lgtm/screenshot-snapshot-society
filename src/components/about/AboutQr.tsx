@@ -1,6 +1,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import qrtag from "@/assets/about/about-qrtag.webp.asset.json";
+import hats from "@/assets/about/mem-hats.webp";
+import lantern from "@/assets/about/mem-lantern.webp";
+import flags from "@/assets/about/mem-flags.webp";
+import lotus from "@/assets/about/mem-lotus.webp";
+import market from "@/assets/about/mem-market.webp";
+import train from "@/assets/about/mem-train.webp";
 import bride from "@/assets/story/touch-bride.webp";
 import cake from "@/assets/story/touch-cake.webp";
 import candle from "@/assets/story/touch-candle.webp";
@@ -39,14 +45,17 @@ const HELP = [
   },
 ];
 
-// the moments that fly out of the phone: [photo, x (rem), y (rem), tilt (deg)] around the phone's centre
+// the photos that fly out of the phone: [photo, x (rem), y (rem), tilt (deg)] around the phone's centre
 const MOMENTS = [
-  [candle, -12.5, -10, -8],
-  [picnic, 12.5, -11, 7],
-  [cake, -13.5, 4, 5],
-  [bride, 13, 3, -6],
-  [grad, 8, -15.5, 3],
+  [hats, -12.5, -10, -8],
+  [market, 12.5, -11, 7],
+  [flags, -13.5, 4, 5],
+  [train, 13, 3, -6],
+  [lotus, 8, -15.5, 3],
 ] as const;
+
+// every photo the sample memory page shows, one after another
+const ALBUM = [candle, hats, picnic, market, cake, flags, bride, train, grad, lotus, lantern];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -115,7 +124,6 @@ export function AboutQr() {
       <div className="ab-wrap ab-qx-head">
         <header className="ab-head">
           <p className="ab-mark" data-ab>
-            <span>N° 01</span>
             THE DIGITAL MEMORY INSTRUCTION BOARD
           </p>
           <h2 id="ab-qr-h" className="ab-h" data-ab>
@@ -170,8 +178,11 @@ export function AboutQr() {
                   </span>
                   <div className="ab-qx-mem" aria-hidden="true">
                     <p>KỶ NIỆM MẪU</p>
-                    <div className="ab-qx-pic">
-                      {MOMENTS.map(([src], i) => (
+                    <div
+                      className="ab-qx-pic"
+                      style={{ "--n": ALBUM.length } as React.CSSProperties}
+                    >
+                      {ALBUM.map((src, i) => (
                         <img key={i} src={src} alt="" style={{ "--i": i } as React.CSSProperties} />
                       ))}
                     </div>

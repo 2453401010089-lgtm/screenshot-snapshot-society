@@ -89,10 +89,9 @@ const CLAIM_STEPS = [
   "Đổi mới hoặc khắc phục",
 ];
 
-function Mark({ no, children }: { no: string; children: ReactNode }) {
+function Mark({ children }: { no?: string; children: ReactNode }) {
   return (
     <p className="ab-mark" data-ab>
-      <span>N° {no}</span>
       {children}
     </p>
   );

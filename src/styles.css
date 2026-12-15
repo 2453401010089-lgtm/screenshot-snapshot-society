@@ -9444,18 +9444,18 @@ li:hover > .fa-spot {
   opacity: 0;
 }
 .ab-qx-stage[data-step="4"] .ab-qx-pic img {
-  animation: ab-qx-cycle 7.5s ease-in-out infinite;
+  animation: ab-qx-cycle calc(var(--n) * 1.5s) ease-in-out infinite;
   animation-delay: calc(var(--i) * 1.5s + 0.7s);
 }
 @keyframes ab-qx-cycle {
   0% {
     opacity: 0;
   }
-  5%,
-  20% {
+  1.6%,
+  8% {
     opacity: 1;
   }
-  26%,
+  10.5%,
   100% {
     opacity: 0;
   }
