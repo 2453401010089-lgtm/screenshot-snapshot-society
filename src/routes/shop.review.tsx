@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { ProductPortrait } from "@/components/shop/ProductPortrait";
 import { OrderLines } from "@/components/shop/OrderLines";
-import { LINES, computeOrder } from "@/lib/catalog";
+import { LINES, QR_MEMORY_PRICE, computeOrder, formatVND } from "@/lib/catalog";
 import { useOrder } from "@/lib/order-store";
 
 export const Route = createFileRoute("/shop/review")({
@@ -24,8 +24,8 @@ function ReviewStep() {
   const { selection } = useOrder();
   const summary = computeOrder(selection);
   const services = [
-    selection.withMessage ? "Viết lời nhắn trên thiệp" : null,
-    selection.qrMemory ? "QR Memory" : null,
+    selection.withMessage ? `Viết lời nhắn lên ${selection.line === "card" ? "thiệp" : "hộp"} (miễn phí)` : null,
+    selection.qrMemory ? `QR Memory (+${formatVND(QR_MEMORY_PRICE)})` : null,
   ].filter(Boolean);
 
   return (
