@@ -10350,6 +10350,9 @@ li:hover > .fa-spot {
 .ab-sh-fee text {
   fill: var(--ivory);
   letter-spacing: 0.12em;
+  stroke: none;
+  paint-order: normal;
+  font-weight: 600;
 }
 .ab-sh-shadow {
   fill: rgb(74 20 36 / 0.26);
