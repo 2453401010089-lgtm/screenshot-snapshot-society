@@ -119,7 +119,6 @@ export function Touch() {
                   <span>Chúc bạn một ngày</span>
                   <span>thật dịu dàng,</span>
                   <span>mình luôn ở đây.</span>
-                  <span className="tt-sign">— mình</span>
                 </p>
               </div>
               <div className="tt-face tt-back">
@@ -187,7 +186,7 @@ export function Touch() {
               quen.
             </p>
             <p className="tt-p tt-last" data-at="3">
-              Để bên cạnh đóa hoa, còn có một câu chuyện chỉ thuộc về hai người.
+              Để bên cạnh đóa hoa, còn có một câu chuyện chỉ thuộc về những người thương yêu.
             </p>
           </div>
         </div>
