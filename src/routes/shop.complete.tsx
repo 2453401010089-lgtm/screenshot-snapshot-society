@@ -69,8 +69,7 @@ function CompleteStep() {
           <div className="mt-8 flex items-start gap-3 border border-olive/40 bg-card px-5 py-4 text-sm text-ink">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
             <p>
-              Email xác nhận tự động tới <strong>{customer.email}</strong> chưa được gửi vì tên miền gửi email của
-              cửa hàng chưa được kết nối. Bạn vui lòng lưu lại mã đơn <strong>{lastOrder.orderCode}</strong> để đối
+              Email xác nhận tự động tới <strong>{customer.email}</strong> chưa gửi được. Bạn vui lòng lưu lại mã đơn <strong>{lastOrder.orderCode}</strong> để đối
               chiếu khi cần.
             </p>
           </div>
