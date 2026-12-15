@@ -320,7 +320,7 @@ export function computeOrder(sel: Selection): OrderSummary {
   }
 
   if (sel.withMessage) {
-    items.push({ label: "PERSONAL MESSAGE", detail: "Viết lời nhắn bằng bút trắng", price: 0 });
+    items.push({ label: "PERSONAL MESSAGE", detail: sel.line === "card" ? "Viết lên tấm thiệp Bloom Card" : "Viết lên hộp/túi hoặc thiệp riêng", price: 0 });
   }
   if (sel.qrMemory) {
     items.push({ label: "QR MEMORY", detail: "Mã QR gắn kèm sản phẩm", price: QR_MEMORY_PRICE });

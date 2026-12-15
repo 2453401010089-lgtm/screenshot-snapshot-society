@@ -123,7 +123,7 @@ function InformationStep() {
     e.preventDefault();
     if (submitting) return;
     setSubmitError(null);
-    const parsed = customerSchema.safeParse(customer);
+    const parsed = customerSchema.safeParse(selection.withMessage ? customer : { ...customer, cardMessage: "" });
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -228,6 +228,7 @@ function InformationStep() {
         </div>
         <DeliverySchedule date={customer.deliveryDate} time={customer.deliveryTime} onDate={(v) => setField("deliveryDate", v)} onTime={(v) => setField("deliveryTime", v)} dateError={errors.deliveryDate} timeError={errors.deliveryTime} />
 
+        {selection.withMessage && (
         <div className="mt-8">
           <div className="flex items-baseline justify-between">
             <label htmlFor="cardMessage" className="eyebrow block text-[0.62rem] text-muted-foreground">
@@ -248,6 +249,12 @@ function InformationStep() {
             className="field-bloom resize-none"
           />
           {errors.cardMessage && <p className="mt-2 text-xs text-destructive">{errors.cardMessage}</p>}
+          {selection.line !== "card" && (
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              Lời nhắn sẽ được viết trực tiếp lên hộp/túi. Nếu bạn muốn viết riêng ra một tấm thiệp nhỏ, hãy ghi
+              “viết ra thiệp riêng” vào ô Ghi chú đơn hàng bên dưới.
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             {MESSAGE_FONT_ORDER.map((fontId: MessageFontId) => (
               <button
@@ -265,6 +272,7 @@ function InformationStep() {
             ))}
           </div>
         </div>
+        )}
 
         {selection.qrMemory && (
           <div className="mt-8">
