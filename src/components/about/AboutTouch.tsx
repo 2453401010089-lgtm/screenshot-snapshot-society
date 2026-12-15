@@ -239,8 +239,8 @@ export function AboutTouch() {
                   className="ab-tc-paper"
                   src={paper}
                   alt=""
-                  width={573}
-                  height={682}
+                  width={572}
+                  height={683}
                   aria-hidden="true"
                 />
                 <div className="ab-tc-text" aria-label="Ba kiểu chữ viết tay">
@@ -265,8 +265,8 @@ export function AboutTouch() {
                   className="ab-tc-paper"
                   src={paper}
                   alt=""
-                  width={573}
-                  height={682}
+                  width={572}
+                  height={683}
                   aria-hidden="true"
                 />
                 <div className="ab-tc-sticker">
