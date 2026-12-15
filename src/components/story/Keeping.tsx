@@ -47,7 +47,7 @@ export function Keeping() {
   useEffect(() => {
     const section = root.current;
     const stage = section?.querySelector<HTMLElement>(".kc-stage");
-    const photo = section?.querySelector<HTMLImageElement>(".kc-photo");
+    const photo = section?.querySelector<HTMLElement>(".kc-photo");
     const dark = section?.querySelector<HTMLElement>(".kc-dark");
     const veil = section?.querySelector<HTMLElement>(".kc-veil");
     const dust = section?.querySelector<HTMLCanvasElement>(".kc-dust");
@@ -117,6 +117,7 @@ export function Keeping() {
       stage.style.setProperty("--edge", `${(1 - clamp(reveal)) * 38}%`);
 
       const now = Math.round(at);
+      photo.toggleAttribute("data-write", Math.abs(at - 1) < 0.3 && lit > 0.8);
       const settled = Math.abs(at - now) < 0.3 && lit > 0.8;
       texts.forEach((el, i) => el.toggleAttribute("data-on", settled && i === now));
       if (settled && now !== view) view = now;
@@ -185,13 +186,20 @@ export function Keeping() {
     <>
       <section ref={root} className="kc" aria-label="The art of keeping">
         <div className="kc-stage">
-          <img
-            className="kc-photo"
-            src={corner}
-            width={W}
-            height={H}
-            alt="Một góc bàn buổi tối: hộp hoa mica, tấm thiệp để trống và vài cuốn sách dưới ánh đèn ấm"
-          />
+          <div className="kc-photo">
+            <img
+              className="kc-img"
+              src={corner}
+              width={W}
+              height={H}
+              alt="Một góc bàn buổi tối: hộp hoa mica, tấm thiệp để trống và vài cuốn sách dưới ánh đèn ấm"
+            />
+            <p className="kc-hand" aria-hidden="true">
+              <span>Gửi bạn,</span>
+              <span>một điều mình vẫn</span>
+              <span>luôn muốn nói…</span>
+            </p>
+          </div>
           <canvas className="kc-dust" aria-hidden="true" />
           <span className="kc-scrim" aria-hidden="true" />
           <span className="kc-dark" aria-hidden="true" />
