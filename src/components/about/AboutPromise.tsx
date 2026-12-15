@@ -28,21 +28,24 @@ const STEPS = [
 const TILT = [-4, 3, -2, 4];
 
 /** Warranty as a printed, stamped slip that rises out of a printer slot. */
-const LEAF_COLORS = ["#8cb83a", "#a6c94a", "#6e9a2c", "#b7d45e", "#7fae35"];
-const WIND_LEAVES = Array.from({ length: 16 }, (_, i) => {
+const LEAF_COLORS = ["#8cb83a", "#a6c94a", "#6e9a2c", "#b7d45e", "#7fae35", "#5f8a28"];
+const WIND_LEAVES = Array.from({ length: 24 }, (_, i) => {
   const r = (n: number) => {
     const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
     return x - Math.floor(x);
   };
+  const big = r(2);
   return {
-    t: Math.round(6 + r(1) * 84),
-    s: Math.round(34 + r(2) * 30),
+    ox: Math.round(38 + r(1) * 50),
+    oy: Math.round(22 + r(9) * 50),
+    s: Math.round(12 + big * big * 64),
     c: LEAF_COLORS[Math.floor(r(3) * LEAF_COLORS.length)] as string,
-    d: Math.round(120 + r(4) * 90) / 10,
-    dl: -Math.round(r(5) * 200) / 10,
-    dy: Math.round((r(6) - 0.4) * 160),
-    r0: Math.round(r(7) * 360),
-    r1: Math.round(r(8) * 720 - 180),
+    d: Math.round(70 + r(4) * 90) / 10,
+    dl: -Math.round(r(5) * 150) / 10,
+    dx: -Math.round(6 + r(6) * 78),
+    dy: Math.round(18 + r(10) * 82),
+    wob: Math.round((r(11) - 0.5) * 24),
+    r1: Math.round(r(8) * 900 - 300),
   };
 });
 
@@ -106,25 +109,29 @@ export function AboutPromise() {
     <section id="ab-promise" className="ab-pm" aria-labelledby="ab-promise-h">
       <div className="ab-pm-bgwrap" aria-hidden="true">
         <div className="ab-pm-bg">
-          <img className="ab-pm-canopy" src={canopy} alt="" />
-          <div className="ab-pm-wind">
-            {WIND_LEAVES.map((l, i) => (
-              <i
-                key={i}
-                style={
-                  {
-                    "--t": `${l.t}%`,
-                    "--s": `${l.s}px`,
-                    "--c": l.c,
-                    "--d": `${l.d}s`,
-                    "--dl": `${l.dl}s`,
-                    "--dy": `${l.dy}px`,
-                    "--r0": `${l.r0}deg`,
-                    "--r1": `${l.r1}deg`,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
+          <div className="ab-pm-tree">
+            <img className="ab-pm-canopy" src={canopy} alt="" />
+            <div className="ab-pm-wind">
+              {WIND_LEAVES.map((l, i) => (
+                <i
+                  key={i}
+                  style={
+                    {
+                      "--ox": `${l.ox}%`,
+                      "--oy": `${l.oy}%`,
+                      "--s": `${l.s}px`,
+                      "--c": l.c,
+                      "--d": `${l.d}s`,
+                      "--dl": `${l.dl}s`,
+                      "--dx": `${l.dx}vw`,
+                      "--dy": `${l.dy}vh`,
+                      "--wob": `${l.wob}vh`,
+                      "--r1": `${l.r1}deg`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
