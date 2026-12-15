@@ -1284,7 +1284,6 @@
   letter-spacing: 0;
   color: var(--gh-wine);
 }
-.gh-four .gh-title em,
 .gh-five .gh-title em {
   color: var(--gh-gold);
 }
@@ -1867,8 +1866,7 @@
   overflow: hidden;
   box-shadow: var(--gh-shadow);
 }
-.gh-letter-photo img,
-.gh-give-figure img {
+.gh-letter-photo img {
   display: block;
   width: 100%;
   height: calc(100% + 96px);
@@ -2071,109 +2069,6 @@
   pointer-events: none;
 }
 
-/* 04 — THE ART OF GIVING */
-.gh-four {
-  padding: 24svh 0 22svh;
-  color: var(--gh-ivory);
-}
-.gh-four-head {
-  width: fit-content;
-  margin-left: auto;
-  margin-right: clamp(0rem, 6vw, 6rem);
-}
-.gh-give {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 1.5rem;
-  align-items: center;
-  margin-top: clamp(7rem, 15vw, 13rem);
-}
-.gh-give-figure {
-  overflow: hidden;
-  box-shadow: var(--gh-shadow);
-}
-.gh-give-word {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(3rem, 10.5vw, 10rem);
-  line-height: 0.95;
-  white-space: nowrap;
-  color: color-mix(in oklab, var(--gh-ivory) 10%, transparent);
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--gh-ivory) 88%, transparent);
-}
-.gh-give-text {
-  display: flex;
-  gap: 1rem;
-  max-width: 22rem;
-  font-size: 0.98rem;
-  line-height: 1.9;
-}
-.gh-give-text span {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: 1.3rem;
-  line-height: 1.35;
-  color: var(--gh-gold);
-}
-.gh-give[data-v="1"] .gh-give-figure {
-  grid-area: 1 / 8 / 3 / 13;
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px 0 0;
-}
-.gh-give[data-v="1"] .gh-give-word {
-  grid-area: 1 / 1 / 2 / 10;
-  align-self: end;
-}
-.gh-give[data-v="1"] .gh-give-text {
-  grid-area: 2 / 2 / 3 / 7;
-  align-self: start;
-  margin-top: 1.5rem;
-}
-.gh-give[data-v="2"] .gh-give-figure {
-  grid-area: 1 / 1 / 3 / 6;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-.gh-give[data-v="2"] .gh-give-word {
-  grid-area: 1 / 4 / 2 / 13;
-  align-self: end;
-  text-align: right;
-}
-.gh-give[data-v="2"] .gh-give-text {
-  grid-area: 2 / 8 / 3 / 12;
-  align-self: start;
-  margin-top: 1.5rem;
-}
-.gh-give[data-v="3"] .gh-give-figure {
-  grid-area: 2 / 4 / 3 / 13;
-  aspect-ratio: 16 / 9;
-}
-.gh-give[data-v="3"] .gh-give-word {
-  grid-area: 1 / 1 / 2 / 11;
-  margin-bottom: -0.36em;
-}
-.gh-give[data-v="3"] .gh-give-text {
-  grid-area: 2 / 1 / 3 / 4;
-  align-self: end;
-}
-.gh-give[data-v="4"] .gh-give-figure {
-  grid-area: 1 / 2 / 3 / 7;
-  aspect-ratio: 4 / 5;
-  rotate: -2deg;
-}
-.gh-give[data-v="4"] .gh-give-word {
-  grid-area: 1 / 6 / 2 / 13;
-  align-self: end;
-}
-.gh-give[data-v="4"] .gh-give-text {
-  grid-area: 2 / 8 / 3 / 12;
-  align-self: start;
-  margin-top: 1.5rem;
-}
-
 /* 05 — LETTERS FROM THE GARDEN: a writing desk that dissolves in and out of the garden */
 .gh-five {
   z-index: 1;
@@ -2192,47 +2087,74 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 85% 12%, oklch(0.3 0.08 14 / 0.7), transparent 70%),
+    var(--gh-wine-deep);
 }
-.gh-five-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.gh-five-sticky {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 5rem);
 }
-.gh-five-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--gh-wine-deep) 62%, transparent),
-    color-mix(in oklab, var(--gh-wine-deep) 12%, transparent) 46%,
-    color-mix(in oklab, var(--gh-wine-deep) 40%, transparent)
-  );
+.gh-five-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.gh-five-head .gh-title {
+  font-size: clamp(2.7rem, 4.6vw, 4.6rem);
+}
+.gh-five-head {
+  position: sticky;
+  top: 16svh;
+}
+.gh-five-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2.2rem;
+  max-width: 30rem;
+}
+.gh-five-tags li {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in oklab, var(--gh-ivory) 38%, transparent);
+  border-radius: 999px;
+  opacity: 0.85;
 }
 .gh-letters {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 3.5rem 1.5rem;
-  margin-top: clamp(4rem, 8vw, 7rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.2rem clamp(1rem, 2.4vw, 2.2rem);
+  padding-bottom: 6rem;
+}
+.gh-letters li:nth-child(even) {
+  position: relative;
+  top: 6rem;
+}
+.gh-letters li:nth-child(4n + 2) {
+  margin-left: -1.2rem;
+}
+.gh-letters li:nth-child(4n + 3) {
+  margin-right: -1.2rem;
 }
 .gh-letters li[data-kind="postcard"] {
-  grid-column: 1 / 6;
-  --ar: 3 / 2;
+  --ar: 4 / 3;
 }
 .gh-letters li[data-kind="envelope"] {
-  grid-column: 8 / 11;
-  margin-top: 5rem;
-  --ar: 4 / 5;
+  --ar: 5 / 4;
 }
-.gh-letters li[data-kind="sheet"] {
-  grid-column: 2 / 5;
-  margin-top: -1.5rem;
+.gh-letters li[data-kind="sheet"],
+.gh-letters li[data-kind="kraft"],
+.gh-letters li[data-kind="parchment"] {
   --ar: 4 / 5;
 }
 .gh-letters li[data-kind="note"] {
-  grid-column: 6 / 11;
-  margin-top: 2.5rem;
-  --ar: 3 / 2;
+  --ar: 1 / 1;
 }
 .gh-mail {
   display: block;
@@ -2292,7 +2214,7 @@
   max-width: 12em;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
   line-height: 1.15;
 }
 .gh-mail-open {
@@ -2314,8 +2236,8 @@
 }
 .gh-mail-body {
   font-family: "Dancing Script", cursive;
-  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
-  line-height: 1.42;
+  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+  line-height: 1.4;
 }
 .gh-mail-sign {
   margin-top: 1rem;
@@ -2397,6 +2319,48 @@ li[data-kind="sheet"] .gh-mail-stamp {
   width: auto;
   height: auto;
 }
+li[data-kind="kraft"] .gh-mail-front,
+li[data-kind="kraft"] .gh-mail-back {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      oklch(0.5 0.05 60 / 0.05) 0 2px,
+      transparent 2px 7px
+    ),
+    oklch(0.74 0.07 68);
+}
+li[data-kind="kraft"] .gh-mail-front::before {
+  content: "";
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: oklch(0.42 0.06 55 / 0.55);
+}
+li[data-kind="kraft"] .gh-mail-stamp {
+  border-color: var(--gh-wine-deep);
+  color: var(--gh-wine-deep);
+}
+li[data-kind="parchment"] .gh-mail-front,
+li[data-kind="parchment"] .gh-mail-back {
+  border-radius: 0.6rem 2rem 0.5rem 1.6rem;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, oklch(0.6 0.09 70 / 0.3)),
+    oklch(0.9 0.05 85);
+}
+li[data-kind="parchment"] .gh-mail-stamp {
+  border: 0;
+  border-radius: 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  color: var(--gh-ivory);
+  background: var(--gh-wine);
+  box-shadow: 0 5px 10px -4px oklch(0.1 0.02 30 / 0.6);
+}
+li[data-kind="parchment"] .gh-mail-stamp svg {
+  width: 1.3rem;
+}
 li[data-kind="note"] .gh-mail-front {
   background:
     linear-gradient(
@@ -2460,103 +2424,6 @@ li[data-kind="note"] .gh-mail-stamp {
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.8rem;
-}
-
-/* Chapter progress */
-.gh-progress {
-  position: fixed;
-  top: 50%;
-  right: 1.25rem;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  translate: 0 -50%;
-  color: var(--gh-ivory);
-  transition:
-    color 0.9s ease,
-    opacity 0.6s ease;
-}
-.gh-progress[data-tone="dark"] {
-  color: var(--gh-ink);
-}
-.gh-progress[data-hidden="true"] {
-  opacity: 0;
-  pointer-events: none;
-}
-.gh-progress button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  height: 2rem;
-  font-size: 0.6rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  color: inherit;
-  cursor: pointer;
-}
-.gh-progress-no {
-  opacity: 0.55;
-  transition: opacity 0.5s ease;
-}
-.gh-progress-mark {
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-}
-.gh-progress-mark svg {
-  width: 0.36rem;
-  height: 0.36rem;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.5;
-  transition:
-    width 0.6s var(--ease-bloom),
-    height 0.6s var(--ease-bloom),
-    opacity 0.6s ease,
-    rotate 0.9s var(--ease-bloom),
-    background 0.4s ease;
-}
-.gh-progress-mark svg path,
-.gh-progress-mark svg circle {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.gh-progress button[aria-current="step"] .gh-progress-no,
-.gh-progress button:hover .gh-progress-no {
-  opacity: 1;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  rotate: 72deg;
-  opacity: 1;
-  background: transparent;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg path {
-  opacity: 0.92;
-}
-.gh-progress button[aria-current="step"] .gh-progress-mark svg circle {
-  opacity: 1;
-}
-.gh-progress-name {
-  padding: 0.4rem 0.7rem;
-  white-space: nowrap;
-  color: var(--gh-ivory);
-  background: var(--gh-wine-deep);
-  opacity: 0;
-  translate: 8px 0;
-  pointer-events: none;
-  transition:
-    opacity 0.4s ease,
-    translate 0.5s var(--ease-bloom);
-}
-.gh-progress button:hover .gh-progress-name,
-.gh-progress button:focus-visible .gh-progress-name {
-  opacity: 1;
-  translate: 0 0;
 }
 
 /* BLOOM MATCHER */
@@ -2866,61 +2733,35 @@ li[data-kind="note"] .gh-mail-stamp {
     width: 40vw;
     bottom: -12svh;
   }
-  .gh-four {
-    padding: 18svh 0 16svh;
-  }
-  .gh-four-head {
-    margin-inline: 0;
-  }
-  .gh-give {
-    display: block;
-    margin-top: 6rem;
-  }
-  .gh-give .gh-give-figure {
-    width: 76%;
-  }
-  .gh-give[data-v="1"] .gh-give-figure,
-  .gh-give[data-v="3"] .gh-give-figure {
-    margin-left: auto;
-  }
-  .gh-give[data-v="3"] .gh-give-figure {
-    width: 92%;
-    aspect-ratio: 5 / 4;
-  }
-  .gh-give .gh-give-word {
-    margin: -0.55em 0 0;
-    font-size: 14vw;
-    text-align: left;
-  }
-  .gh-give[data-v="2"] .gh-give-word,
-  .gh-give[data-v="4"] .gh-give-word {
-    text-align: right;
-  }
-  .gh-give .gh-give-text {
-    margin-top: 1.2rem;
-  }
-  .gh-give[data-v="2"] .gh-give-text,
-  .gh-give[data-v="4"] .gh-give-text {
-    margin-left: auto;
-  }
   .gh-five {
     padding: 26svh 0 30svh;
+  }
+  .gh-five-layout {
+    display: block;
+  }
+  .gh-five-head {
+    position: static;
+  }
+  .gh-five-tags {
+    display: none;
   }
   .gh-letters {
     display: flex;
     flex-direction: column;
     gap: 2.2rem;
+    margin-top: 3rem;
+    padding-bottom: 0;
   }
   .gh-letters li {
-    width: 88%;
-    margin-top: 0 !important;
-    --ar: 4 / 3 !important;
+    width: 84%;
+    top: 0 !important;
+    margin: 0 !important;
   }
   .gh-letters li:nth-child(even) {
     align-self: flex-end;
   }
   .gh-mail-body {
-    font-size: 1.22rem;
+    font-size: 1.18rem;
   }
   .gh-six {
     min-height: 112svh;
@@ -2935,17 +2776,6 @@ li[data-kind="note"] .gh-mail-stamp {
   .gh-six-bloom,
   .gh-six-end {
     margin-left: 0;
-  }
-  .gh-progress {
-    right: 0.1rem;
-  }
-  .gh-progress button {
-    width: 1.5rem;
-    height: 1.75rem;
-  }
-  .gh-progress-no,
-  .gh-progress-name {
-    display: none;
   }
   .gh-matcher {
     right: 16px;
@@ -13363,4 +13193,14 @@ li:hover > .fa-spot {
   .sr-load span::after {
     animation: none;
   }
+}
+
+/* Closing chapter: a richer burgundy so the primary button reads on the sunset photo */
+.gh-six-actions .gh-btn:not(.gh-btn-line) {
+  background: oklch(0.36 0.12 14);
+  border-color: color-mix(in oklab, var(--gh-ivory) 45%, transparent);
+  box-shadow: 0 14px 30px -14px oklch(0.15 0.06 14 / 0.8);
+}
+.gh-six-actions .gh-btn:not(.gh-btn-line):hover {
+  background: oklch(0.3 0.1 14);
 }

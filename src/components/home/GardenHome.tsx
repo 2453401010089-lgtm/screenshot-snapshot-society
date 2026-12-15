@@ -8,12 +8,11 @@ import meadowImg from "@/assets/home/garden-ch6-meadow.webp.asset.json";
 
 import { BloomMatcher } from "./BloomMatcher";
 import { FeelingChapter } from "./FeelingChapter";
-import { GivingChapter } from "./GivingChapter";
 import { HeroBloom } from "./HeroBloom";
 import { LetterChapter } from "./LetterChapter";
 import { LettersChapter } from "./LettersChapter";
 import { TypedNotes } from "./TypedNotes";
-import { ChapterLabel, CHAPTERS, DriftingPetals, FlowerMark, vars } from "./shared";
+import { ChapterLabel, CHAPTERS, DriftingPetals, vars } from "./shared";
 
 /** The three cinematic backdrops; chapters 03 and 05 are paper and wood that slide over them. */
 const STAGES = [
@@ -54,7 +53,7 @@ function useGardenScroll(root: RefObject<HTMLDivElement | null>, enabled: boolea
         if (!still) chapter.style.setProperty("--t", Math.max(0, -rect.top / vh).toFixed(3));
       });
       const stage =
-        (tops[4] ?? 1) <= 0 ? 6 : (tops[2] ?? 1) <= 0 ? 4 : 1; // chapters 01 and 02 share one wall, so nothing cross-fades
+        (tops[3] ?? 1) <= 0 ? 6 : (tops[2] ?? 1) <= 0 ? 4 : 1; // chapters 01 and 02 share one wall, so nothing cross-fades
       const finished = lastBottom < vh * 0.35;
 
       if (!still) {
@@ -134,7 +133,7 @@ export function GardenHome({ entered }: { entered: boolean }) {
     if (!entered) setQuestionReady(false);
     else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setQuestionReady(true);
   }, [entered]);
-  const { active, stage, finished } = useGardenScroll(root, entered);
+  const { active, stage } = useGardenScroll(root, entered);
   useReveals(root, entered);
 
   // Backdrops load only for the current space and the one that follows it.
@@ -147,7 +146,6 @@ export function GardenHome({ entered }: { entered: boolean }) {
   }, [stage, entered]);
 
   const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ block: "start" });
-  const tone = CHAPTERS[active - 1]?.tone ?? "light";
 
   return (
     <div ref={root} className="gh" data-stage={stage}>
@@ -227,21 +225,20 @@ export function GardenHome({ entered }: { entered: boolean }) {
 
       <FeelingChapter />
       <LetterChapter />
-      <GivingChapter />
       <LettersChapter />
 
       {/* 06 — KEEP BLOOMING */}
       <section
-        id={CHAPTERS[5].id}
-        data-chapter="6"
+        id={CHAPTERS[4].id}
+        data-chapter="5"
         data-par
-        data-active={active === 6}
+        data-active={active === 5}
         className="gh-ch gh-six"
         aria-labelledby="gh-six-title"
       >
         <DriftingPetals set="light" />
         <div className="gh-wrap gh-six-body">
-          <ChapterLabel index={5} />
+          <ChapterLabel index={4} />
           <h2 id="gh-six-title" className="gh-six-title" data-reveal="lines">
             <span className="gh-line">
               <span>LET YOUR</span>
@@ -271,28 +268,6 @@ export function GardenHome({ entered }: { entered: boolean }) {
           </div>
         </div>
       </section>
-
-      <nav className="gh-progress" aria-label="Chapters" data-tone={tone} data-hidden={finished || !entered}>
-        {CHAPTERS.map((chapter, i) => (
-          <button
-            key={chapter.id}
-            type="button"
-            aria-current={active === i + 1 ? "step" : undefined}
-            aria-label={`CHAPTER ${chapter.no} — ${chapter.name}`}
-            onClick={() => goTo(chapter.id)}
-          >
-            <span className="gh-progress-name" aria-hidden="true">
-              {chapter.name}
-            </span>
-            <span className="gh-progress-no" aria-hidden="true">
-              {chapter.no}
-            </span>
-            <span className="gh-progress-mark" aria-hidden="true">
-              <FlowerMark />
-            </span>
-          </button>
-        ))}
-      </nav>
 
       {entered && <BloomMatcher />}
     </div>

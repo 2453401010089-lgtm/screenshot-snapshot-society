@@ -9,17 +9,16 @@ export const CHAPTERS = [
   { no: "01", id: "the-garden-opens", name: "THE GARDEN OPENS", tone: "dark" },
   { no: "02", id: "find-your-feeling", name: "FIND YOUR FEELING", tone: "dark" },
   { no: "03", id: "a-letter-in-bloom", name: "A LETTER IN BLOOM", tone: "dark" },
-  { no: "04", id: "the-art-of-giving", name: "THE ART OF GIVING", tone: "light" },
-  { no: "05", id: "letters-from-the-garden", name: "LETTERS FROM THE GARDEN", tone: "light" },
-  { no: "06", id: "keep-blooming", name: "KEEP BLOOMING", tone: "dark" },
+  { no: "04", id: "letters-from-the-garden", name: "LETTERS FROM THE GARDEN", tone: "light" },
+  { no: "05", id: "keep-blooming", name: "KEEP BLOOMING", tone: "dark" },
 ] as const;
 
-export function ChapterLabel({ index }: { index: 0 | 1 | 2 | 3 | 4 | 5 }) {
+export function ChapterLabel({ index }: { index: 0 | 1 | 2 | 3 | 4 }) {
   const chapter = CHAPTERS[index];
   return (
     <p className="gh-label" data-reveal="rise">
       <span>
-        {index <= 5 ? "\n" : <>CHAPTER {chapter.no} <span aria-hidden="true">·</span> {chapter.name}</>}
+        {index <= 4 ? "\n" : <>CHAPTER {chapter.no} <span aria-hidden="true">·</span> {chapter.name}</>}
       </span>
     </p>
   );
