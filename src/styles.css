@@ -7045,136 +7045,103 @@ li:hover > .fa-spot {
   }
 }
 
-/* Our Story — the cover: a garden seen through the title */
-.sc {
+/* Our Story — one day at a window */
+.ws {
   position: relative;
-  height: 330svh;
-  background: #3a0e1b;
+  height: 620svh;
 }
-.sc-stage {
+.ws-stage {
   position: sticky;
   top: 5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   height: calc(100svh - 5rem);
   overflow: hidden;
-  background: #3a0e1b;
-}
-.sc-bed,
-.sc-wall {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.sc-bed {
-  object-fit: cover;
-  scale: var(--zoom, 1.14);
-}
-/* the flowers never sit quite still */
-.sc-bed {
-  animation: sc-drift 14s ease-in-out infinite alternate;
-}
-@keyframes sc-drift {
-  from {
-    translate: -1.6% -1%;
-  }
-  to {
-    translate: 1.6% 1%;
-  }
-}
-.sc-intro {
-  position: absolute;
-  inset: auto 1.5rem 6%;
-  margin-inline: auto;
-  max-width: 40rem;
-  text-align: center;
-  color: #f8ecdf;
-  opacity: var(--intro, 1);
-}
-.sc-intro p {
-  line-height: 1.8;
-}
-.sc-intro span {
-  display: block;
-  margin-top: 1rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #d9b47c;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sc {
-    height: calc(100svh - 5rem);
-  }
-  .sc-bed {
-    animation: none;
-  }
-}
-
-.sc-shade {
-  position: absolute;
-  inset: 0;
-  background: #3a0e1b;
-  opacity: var(--dim, 0);
-}
-
-/* Our Story — Beyond the Bloom */
-.bb {
-  position: relative;
-  height: 640svh;
-  background: #3a0e1b;
-}
-.bb-stage {
-  position: sticky;
-  top: 5rem;
-  height: calc(100svh - 5rem);
-  overflow: hidden;
-  color: #f8ecdf;
-  transition: color 0.5s;
-}
-.bb[data-cream] .bb-stage {
+  background: #e3d0b8;
   color: #4a1524;
+  transition:
+    color 0.6s,
+    background-color 0.6s;
 }
-.bb-canvas {
+.ws[data-night] .ws-stage {
+  color: #fbeedd;
+  background: #252033;
+}
+.ws-frame {
+  position: relative;
+  width: 100%;
+}
+.ws-still,
+.ws-frame canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.bb-kicker {
-  position: absolute;
-  top: 1.25rem;
-  left: 1.5rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  opacity: 0.8;
+.ws-still {
+  object-fit: cover;
+  object-position: 68% 82%;
 }
-.bb-line {
+.ws-text {
   position: absolute;
-  inset: auto 1.5rem 4%;
-  margin-inline: auto;
-  max-width: 44rem;
-  text-align: center;
+  left: 21%;
+  bottom: 9%;
+  width: min(25%, 25rem);
+  min-height: 12rem;
+}
+.ws-line,
+.ws-end {
+  position: absolute;
+  inset: auto 0 0;
+}
+.ws-line {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.7vw, 1.45rem);
-  line-height: 1.55;
-  text-shadow: 0 1px 14px rgb(40 6 16 / 0.75);
+  font-size: clamp(1.6rem, 2.9vw, 2.7rem);
+  line-height: 1.4;
+  text-shadow: 0 0 22px rgb(245 232 214 / 0.85);
+}
+.ws-line span {
+  display: inline-block;
+  margin-right: 0.26em;
   opacity: 0;
 }
-.bb-line--big {
-  max-width: 52rem;
-  font-size: clamp(1.35rem, 2.7vw, 2.3rem);
+.ws[data-night] .ws-line {
+  text-shadow: 0 2px 20px rgb(10 8 24 / 0.8);
 }
-.bb[data-cream] .bb-line {
-  text-shadow: 0 1px 14px rgb(240 226 214 / 0.9);
+.ws-end {
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 0 20px rgb(245 232 214 / 0.95);
+}
+.ws-end .ws-brand {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  line-height: 1.2;
+}
+.ws-end p + p {
+  margin: 0.8rem 0 1.4rem;
+  line-height: 1.7;
+}
+.ws-end a {
+  text-shadow: none;
+}
+/* a phone: words above, picture below */
+.ws[data-narrow] .ws-frame {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+}
+.ws[data-narrow] .ws-text {
+  inset: 2rem 1.5rem auto;
+  width: auto;
+  text-align: center;
+}
+.ws[data-narrow] .ws-line,
+.ws[data-narrow] .ws-end {
+  inset: 0 0 auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bb {
+  .ws {
     height: calc(100svh - 5rem);
-  }
-}
-@media (max-width: 640px) {
-  .bb-line {
-    inset-inline: 1.25rem 4.75rem;
   }
 }
