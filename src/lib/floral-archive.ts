@@ -4,6 +4,7 @@ import {
   FLOWERS,
   PACKAGING,
   SIGNATURES,
+  SIGNATURE_ORDER,
   getSignatureDesign,
   type CardDesignId,
   type FlowerId,
@@ -28,27 +29,33 @@ export interface Artwork {
   pick: Partial<Selection>;
 }
 
-export const ROOMS: Record<LineId, { no: string; anchor: string; name: string; theme: string; intro: string }> = {
+export const ROOMS: Record<
+  LineId,
+  { no: string; anchor: string; name: string; theme: string; intro: string }
+> = {
   card: {
     no: "01",
     anchor: "bloom-card",
     name: "BLOOM CARD",
     theme: "THE ART OF SENTIMENTS",
-    intro: "Mười lăm tấm thiệp hoa, mỗi tấm là một lời nhắn được đóng khung và treo lên như một bức tranh.",
+    intro:
+      "Mười lăm tấm thiệp hoa, mỗi tấm là một lời nhắn được đóng khung và treo lên như một bức tranh.",
   },
   single: {
     no: "02",
     anchor: "single-bloom",
     name: "SINGLE BLOOM",
     theme: "THE BOTANICAL EDITORIAL",
-    intro: "Năm loài hoa trong ba dáng bao bì mica, sắp đặt giữa những tầng hoa như một bộ ảnh nghệ thuật.",
+    intro:
+      "Năm loài hoa trong ba dáng bao bì mica, sắp đặt giữa những tầng hoa như một bộ ảnh nghệ thuật.",
   },
   signature: {
     no: "03",
     anchor: "signature-bloom",
     name: "SIGNATURE BLOOM",
     theme: "THE FLORAL CAMPAIGN",
-    intro: "Mười lăm bản phối mang dấu ấn riêng của MADE TO BLOOM, lần lượt bước ra trong năm khung hình.",
+    intro:
+      "Mười lăm bản phối mang dấu ấn riêng của MADE TO BLOOM, lần lượt bước ra trong năm khung hình.",
   },
 };
 
@@ -56,9 +63,21 @@ export const ROOMS: Record<LineId, { no: string; anchor: string; name: string; t
 export const BOTANICAL_ORDER: FlowerId[] = ["rose", "tulip", "lily", "sunflower", "hydrangea"];
 
 const CARD_RATIOS: Record<CardDesignId, number> = {
-  "rose-whisper": 1, "velvet-letter": 0.8, "meadow-note": 0.8, "coral-sun": 0.8, "card-05": 0.83,
-  "card-06": 0.8, "card-07": 1, "card-08": 1, "card-09": 1.19, "card-10": 1.04,
-  "card-11": 1, "card-12": 0.84, "card-13": 1, "card-14": 1, "card-15": 0.8,
+  "rose-whisper": 1,
+  "velvet-letter": 0.8,
+  "meadow-note": 0.8,
+  "coral-sun": 0.8,
+  "card-05": 0.83,
+  "card-06": 0.8,
+  "card-07": 1,
+  "card-08": 1,
+  "card-09": 1.19,
+  "card-10": 1.04,
+  "card-11": 1,
+  "card-12": 0.84,
+  "card-13": 1,
+  "card-14": 1,
+  "card-15": 0.8,
 };
 
 const SINGLE_MESSAGES: Record<FlowerId, Record<PackagingId, string>> = {
@@ -88,7 +107,10 @@ const SINGLE_MESSAGES: Record<FlowerId, Record<PackagingId, string>> = {
     rect: "Một lời cảm ơn, nói bằng cả trái tim.",
   },
 };
-const SINGLE_WIDE: Partial<Record<`${FlowerId}:${PackagingId}`, number>> = { "lily:rect": 0.867, "rose:rect": 0.867 };
+const SINGLE_WIDE: Partial<Record<`${FlowerId}:${PackagingId}`, number>> = {
+  "lily:rect": 0.867,
+  "rose:rect": 0.867,
+};
 
 const SIGNATURE_MESSAGES: Record<SignatureId, Record<PackagingId, string>> = {
   "velvet-hour": {
@@ -118,23 +140,50 @@ const SIGNATURE_MESSAGES: Record<SignatureId, Record<PackagingId, string>> = {
   },
 };
 const SIGNATURE_WIDE: Partial<Record<`${SignatureId}:${PackagingId}`, number>> = {
-  "velvet-hour:rect": 1, "garden-light:rect": 1, "blue-reverie:rect": 1, "garden-light:bag": 0.8,
+  "velvet-hour:rect": 1,
+  "garden-light:rect": 1,
+  "blue-reverie:rect": 1,
+  "garden-light:bag": 0.8,
 };
 
 /** ROOM 02 displays, in walking order: one packaging style per display, the five flowers inside it. */
 const ZONES: [PackagingId, string, string][] = [
-  ["bag", "MICA FLOWER BAG", "Năm loài hoa trong dáng túi có quai — nhẹ, trong, sẵn sàng để trao tay."],
+  [
+    "bag",
+    "MICA FLOWER BAG",
+    "Năm loài hoa trong dáng túi có quai — nhẹ, trong, sẵn sàng để trao tay.",
+  ],
   ["rect", "RECTANGULAR MICA BOX", "Một khu vườn nhỏ được giữ trọn sau lớp mica trong suốt."],
   ["round", "ROUND MICA BOX", "Hộp tròn ôm lấy đóa hoa, thắt nơ như một món quà đã gói sẵn."],
 ];
 
 /** ROOM 03 campaign: five looks of three pieces; the first piece of each look is its lead. */
 const LOOKS: [SignatureId, PackagingId][][] = [
-  [["garden-light", "round"], ["velvet-hour", "bag"], ["coral-reverie", "rect"]],
-  [["ivory-muse", "rect"], ["garden-light", "rect"], ["velvet-hour", "round"]],
-  [["ivory-muse", "round"], ["coral-reverie", "bag"], ["ivory-muse", "bag"]],
-  [["blue-reverie", "rect"], ["blue-reverie", "bag"], ["garden-light", "bag"]],
-  [["velvet-hour", "rect"], ["blue-reverie", "round"], ["coral-reverie", "round"]],
+  [
+    ["garden-light", "round"],
+    ["velvet-hour", "bag"],
+    ["coral-reverie", "rect"],
+  ],
+  [
+    ["ivory-muse", "rect"],
+    ["garden-light", "rect"],
+    ["velvet-hour", "round"],
+  ],
+  [
+    ["ivory-muse", "round"],
+    ["coral-reverie", "bag"],
+    ["ivory-muse", "bag"],
+  ],
+  [
+    ["blue-reverie", "rect"],
+    ["blue-reverie", "bag"],
+    ["garden-light", "bag"],
+  ],
+  [
+    ["velvet-hour", "rect"],
+    ["blue-reverie", "round"],
+    ["coral-reverie", "round"],
+  ],
 ];
 
 export const CARD_ARTWORKS: Artwork[] = CARD_ORDER.map((id) => ({
@@ -174,19 +223,34 @@ function signature(id: SignatureId, packaging: PackagingId): Artwork {
   };
 }
 
-export const BOTANICAL_ZONES: { packaging: PackagingId; name: string; vi: string; note: string; artworks: Artwork[] }[] =
-  ZONES.map(([packaging, name, note]) => ({
-    packaging,
-    name,
-    vi: PACKAGING[packaging].label,
-    note,
-    artworks: BOTANICAL_ORDER.map((flower) => single(flower, packaging)),
-  }));
-
-export const CAMPAIGN_LOOKS: { lead: Artwork; support: Artwork[] }[] = LOOKS.map(([lead, ...support]) => ({
-  lead: signature(...lead!),
-  support: support.map((piece) => signature(...piece)),
+export const BOTANICAL_ZONES: {
+  packaging: PackagingId;
+  name: string;
+  vi: string;
+  note: string;
+  artworks: Artwork[];
+}[] = ZONES.map(([packaging, name, note]) => ({
+  packaging,
+  name,
+  vi: PACKAGING[packaging].label,
+  note,
+  artworks: BOTANICAL_ORDER.map((flower) => single(flower, packaging)),
 }));
+
+export const CAMPAIGN_LOOKS: { lead: Artwork; support: Artwork[] }[] = LOOKS.map(
+  ([lead, ...support]) => ({
+    lead: signature(...lead!),
+    support: support.map((piece) => signature(...piece)),
+  }),
+);
+
+/** The five signature sets in catalogue order: each one a bag, a round box and a rectangular box. */
+export const SIGNATURE_SETS: { lead: Artwork; support: Artwork[] }[] = SIGNATURE_ORDER.map(
+  (id) => ({
+    lead: signature(id, "bag"),
+    support: [signature(id, "round"), signature(id, "rect")],
+  }),
+);
 
 /** All 45 pieces in the order a visitor walks past them; the detail window steps through this list. */
 export const ARTWORKS: Artwork[] = [

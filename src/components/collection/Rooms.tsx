@@ -1,28 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import fgLily from "@/assets/collection/archive-fg-lily.webp.asset.json";
 import fgRoses from "@/assets/collection/archive-fg-roses.webp.asset.json";
 import zoneBag from "@/assets/collection/archive-r2-a.webp.asset.json";
 import zoneRect from "@/assets/collection/archive-r2-b.webp.asset.json";
 import zoneRound from "@/assets/collection/archive-r2-c.webp.asset.json";
-import look1 from "@/assets/collection/archive-r3-1.webp.asset.json";
-import look2 from "@/assets/collection/archive-r3-2.webp.asset.json";
-import look3 from "@/assets/collection/archive-r3-3.webp.asset.json";
-import look4 from "@/assets/collection/archive-r3-4.webp.asset.json";
-import look5 from "@/assets/collection/archive-r3-5.webp.asset.json";
-import campaignCover from "@/assets/collection/archive-r3-cover.webp.asset.json";
 import room1 from "@/assets/collection/archive-room1.webp.asset.json";
 import type { LineId } from "@/lib/catalog";
 import {
   BOTANICAL_ZONES,
-  CAMPAIGN_LOOKS,
+  SIGNATURE_SETS,
   CARD_ARTWORKS,
   ROOMS,
   type Artwork,
 } from "@/lib/floral-archive";
 
-import { CinemaLook } from "./CinemaLook";
 import { Rail } from "./Rail";
+import { WaterCampaign } from "./WaterCampaign";
 
 type Open = (art: Artwork) => void;
 
@@ -104,17 +97,6 @@ function Bloom({ src, at }: { src: string; at: string }) {
   );
 }
 
-/** A few petals that cross the frame once, when a new space opens. */
-function PetalBurst({ count = 6 }: { count?: number }) {
-  return (
-    <div className="fa-burst" data-reveal aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <i key={i} style={order(i)} />
-      ))}
-    </div>
-  );
-}
-
 const FRAMES = ["gold", "ivory", "walnut"] as const;
 
 export function CardRoom({ onOpen }: { onOpen: Open }) {
@@ -192,72 +174,10 @@ export function BotanicalRoom({ onOpen }: { onOpen: Open }) {
   );
 }
 
-const LOOK_ART = [look1.url, look2.url, look3.url, look4.url, look5.url];
-const LOOK_TONE = ["dark", "dark", "light", "dark", "dark"];
-
 export function CampaignRoom({ onOpen }: { onOpen: Open }) {
   return (
-    <section className="fa-room fa-r3" data-room="signature" aria-labelledby="signature-bloom">
-      <div className="fa-act fa-r3-cover" data-tone="dark">
-        <Backdrop src={campaignCover.url} />
-        <PetalBurst />
-        <RoomHead room="signature" />
-      </div>
-      {CAMPAIGN_LOOKS.map((look, n) => {
-        if (n === 0) {
-          const round = look.support.find((a) => /tròn/i.test(a.detail ?? "")) ?? look.support[0];
-          const rect =
-            look.support.find((a) => /chữ nhật/i.test(a.detail ?? "")) ?? look.support[1];
-          if (round && rect) {
-            return (
-              <CinemaLook
-                key={look.lead.id}
-                lead={look.lead}
-                round={round}
-                rect={rect}
-                backdrop={LOOK_ART[0] ?? look1.url}
-                onOpen={onOpen}
-              />
-            );
-          }
-        }
-        return (
-          <article
-            key={look.lead.id}
-            className="fa-act fa-look"
-            data-look={n + 1}
-            data-tone={LOOK_TONE[n]}
-          >
-            <Backdrop src={LOOK_ART[n] ?? look1.url} />
-            {n === 3 && <Bloom src={fgLily.url} at="look-corner" />}
-            {(n === 2 || n === 4) && <PetalBurst count={5} />}
-            <div className="fa-look-set">
-              <header className="fa-look-head" data-reveal>
-                <p className="fa-look-no">
-                  LOOK {String(n + 1).padStart(2, "0")} <span aria-hidden="true">/</span> 05
-                </p>
-                <h3>{look.lead.name}</h3>
-                <p className="fa-look-line">{look.lead.message}</p>
-              </header>
-              {[look.lead, ...look.support].map((art, i) => (
-                <div
-                  key={art.id}
-                  className="fa-look-item"
-                  data-role={["lead", "a", "b"][i]}
-                  data-reveal
-                  style={order(i + 1)}
-                >
-                  <Piece art={art} onOpen={onOpen} className="fa-shot" />
-                  <p className="fa-look-cap">
-                    {i > 0 && <b>{art.name}</b>}
-                    <span>{art.detail}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          </article>
-        );
-      })}
+    <section className="fa-room fa-r3" data-room="signature">
+      <WaterCampaign looks={SIGNATURE_SETS} onOpen={onOpen} />
     </section>
   );
 }
