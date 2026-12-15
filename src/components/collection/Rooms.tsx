@@ -22,6 +22,7 @@ import {
 } from "@/lib/floral-archive";
 
 import { Rail } from "./Rail";
+import { SignatureShowroom } from "./showroom/SignatureShowroom";
 
 type Open = (art: Artwork) => void;
 
@@ -194,9 +195,9 @@ export function BotanicalRoom({ onOpen }: { onOpen: Open }) {
 const LOOK_ART = [look1.url, look2.url, look3.url, look4.url, look5.url];
 const LOOK_TONE = ["dark", "dark", "light", "dark", "dark"];
 
-export function CampaignRoom({ onOpen }: { onOpen: Open }) {
+function CampaignGallery({ onOpen }: { onOpen: Open }) {
   return (
-    <section className="fa-room fa-r3" data-room="signature" aria-labelledby="signature-bloom">
+    <>
       <div className="fa-act fa-r3-cover" data-tone="dark">
         <Backdrop src={campaignCover.url} />
         <PetalBurst />
@@ -238,6 +239,15 @@ export function CampaignRoom({ onOpen }: { onOpen: Open }) {
           </div>
         </article>
       ))}
+    </>
+  );
+}
+
+/** ROOM 03: a 3D showroom where the browser can draw one, and the photographed looks where it cannot. */
+export function CampaignRoom({ onOpen }: { onOpen: Open }) {
+  return (
+    <section className="fa-room fa-r3" data-room="signature" aria-label="SIGNATURE BLOOM">
+      <SignatureShowroom fallback={<CampaignGallery onOpen={onOpen} />} />
     </section>
   );
 }
