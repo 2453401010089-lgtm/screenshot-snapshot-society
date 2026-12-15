@@ -8567,6 +8567,18 @@ li:hover > .fa-spot {
   translate: 0 0;
 }
 
+/* fireflies: far ones sit behind the letter, near ones glow in front of it */
+.fin-ff {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fin-ff--front {
+  z-index: 3;
+}
+
 /* the camera and the scene (670 x 570 units, one unit = one scene px) */
 .env-cam {
   position: absolute;

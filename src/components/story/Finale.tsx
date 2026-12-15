@@ -23,9 +23,210 @@ function Ink({ text, from = 0 }: { text: string; from?: number }) {
   );
 }
 
+type Fly = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  z: number; // 0 far .. 1 near
+  speed: number;
+  turn: number;
+  phase: number;
+  period: number;
+  start: number;
+  tint: number;
+  mate: number; // keeps the pen company while the words are written
+};
+
+function sprite(inner: string, mid: string): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext("2d");
+  if (g) {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, inner);
+    gr.addColorStop(0.18, mid);
+    gr.addColorStop(0.5, "rgba(255,170,90,0.14)");
+    gr.addColorStop(1, "rgba(255,150,80,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+  }
+  return c;
+}
+
+/** Fireflies pour out of the envelope when it opens, and keep the pen company while the words are written. */
+function useFireflies(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const section = root.current;
+    const stage = section?.querySelector<HTMLElement>(".fin-stage");
+    const back = section?.querySelector<HTMLCanvasElement>(".fin-ff--back");
+    const front = section?.querySelector<HTMLCanvasElement>(".fin-ff--front");
+    const bctx = back?.getContext("2d");
+    const fctx = front?.getContext("2d");
+    if (!section || !stage || !back || !front || !bctx || !fctx) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      back.hidden = true;
+      front.hidden = true;
+      return;
+    }
+    const sprites = [
+      sprite("rgba(255,252,230,1)", "rgba(255,214,120,0.8)"),
+      sprite("rgba(255,244,214,1)", "rgba(255,190,120,0.75)"),
+    ];
+
+    let w = 0;
+    let h = 0;
+    let flies: Fly[] = [];
+    let raf = 0;
+    let last = 0;
+    let fade = 0;
+    let released = false;
+    let lastStep = -2;
+    let stepAt = 0;
+    let dead = false;
+
+    const size = () => {
+      const r = stage.getBoundingClientRect();
+      w = r.width;
+      h = r.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      for (const [c, g] of [
+        [back, bctx],
+        [front, fctx],
+      ] as const) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(stage);
+
+    const release = (now: number) => {
+      const slot = section.querySelector<HTMLElement>(".env-slot");
+      const s = stage.getBoundingClientRect();
+      const r = slot?.getBoundingClientRect();
+      const ox = r ? r.left - s.left + r.width / 2 : w / 2;
+      const oy = r ? r.top - s.top + r.height * 0.4 : h * 0.6;
+      const n = w < h ? 46 : 96;
+      flies = Array.from({ length: n }, (_, i) => {
+        const z = i % 10 === 0 ? 0.85 + Math.random() * 0.15 : Math.random() ** 1.6 * 0.75;
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+        const sp = 5 + Math.random() * 8;
+        return {
+          x: ox + (Math.random() - 0.5) * 40,
+          y: oy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          z,
+          speed: 0.18 + z * 0.5 + Math.random() * 0.2,
+          turn: 0.6 + Math.random() * 1.2,
+          phase: Math.random() * 6.28,
+          period: 1800 + Math.random() * 2800,
+          start: now + i * 28,
+          tint: i % 2,
+          mate: i % 9 === 0 && z < 0.8 ? 1 : 0,
+        };
+      });
+      released = true;
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(48, now - (last || now)) / 16.67;
+      last = now;
+      const step = Number(section.dataset["step"] ?? "-1");
+      if (step !== lastStep) {
+        lastStep = step;
+        stepAt = now;
+        if (step >= 1 && !released) release(now);
+        if (step < 1) released = false;
+      }
+      const target = step >= 1 ? 1 : 0;
+      fade += (target - fade) * 0.04 * dt;
+      bctx.clearRect(0, 0, w, h);
+      fctx.clearRect(0, 0, w, h);
+      if (fade < 0.01 && !flies.length) return;
+      if (fade < 0.01 && step < 1) flies = [];
+
+      // where the pen is: the word being written right now
+      let penX = -1;
+      let penY = -1;
+      if (step >= 3) {
+        const words = section.querySelectorAll<HTMLElement>(`[data-at="${step}"] .fin-w`);
+        const idx = Math.floor((now - stepAt - 1400) / 110);
+        const el = words[Math.max(0, Math.min(words.length - 1, idx))];
+        if (el && idx >= 0 && idx < words.length + 6) {
+          const r = el.getBoundingClientRect();
+          const s = stage.getBoundingClientRect();
+          penX = r.left - s.left + r.width;
+          penY = r.top - s.top + r.height * 0.6;
+        }
+      }
+
+      bctx.globalCompositeOperation = "lighter";
+      fctx.globalCompositeOperation = "lighter";
+      for (const f of flies) {
+        if (now < f.start) continue;
+        const age = (now - f.start) / 1000;
+        const t = now * 0.001;
+        // heading wanders smoothly; launch speed fades into a slow float
+        const ang =
+          f.phase + Math.sin(t * f.turn + f.phase) * 2.2 + Math.sin(t * 0.37 * f.turn) * 1.4;
+        const lift = step >= 5 ? -0.12 : 0;
+        f.vx += (Math.cos(ang) * f.speed - f.vx) * 0.03 * dt;
+        f.vy += (Math.sin(ang) * f.speed * 0.8 - 0.06 + lift - f.vy) * 0.03 * dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.mate && penX >= 0) {
+          const k = 0.045 * dt;
+          f.x += (penX + Math.cos(t * 2 + f.phase) * 26 - f.x) * k;
+          f.y += (penY + Math.sin(t * 2.6 + f.phase) * 20 - 6 - f.y) * k;
+        }
+        // keep them in the picture
+        if (f.x < -20) f.vx += 0.2 * dt;
+        if (f.x > w + 20) f.vx -= 0.2 * dt;
+        if (f.y < -20) f.y = h + 10;
+        if (f.y > h + 30) f.vy -= 0.2 * dt;
+
+        const blink = 0.5 + 0.5 * Math.sin((now / f.period) * 6.28 + f.phase);
+        const glow = 0.2 + 0.8 * blink ** 1.6;
+        const appear = Math.min(1, age * 2.5);
+        const r = 2.2 + f.z * 12;
+        const a = glow * appear * fade * (f.z > 0.8 ? 0.4 : 0.55 + (1 - f.z) * 0.4);
+        const g = f.z > 0.55 ? fctx : bctx;
+        g.globalAlpha = Math.min(1, a);
+        g.drawImage(sprites[f.tint]!, f.x - r * 3, f.y - r * 3, r * 6, r * 6);
+      }
+      bctx.globalAlpha = 1;
+      fctx.globalAlpha = 1;
+    };
+
+    const io = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting && !raf && !dead) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      } else if (!e?.isIntersecting) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+    io.observe(section);
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+    };
+  }, [root]);
+}
+
 /** The ending: an envelope opens, a letter slides out, the camera moves in and the words are written. */
 export function Finale() {
   const root = useRef<HTMLElement | null>(null);
+  useFireflies(root);
 
   useEffect(() => {
     const section = root.current;
@@ -79,6 +280,8 @@ export function Finale() {
       <div className="fin-stage">
         <span className="fin-glow" aria-hidden="true" />
 
+        <canvas className="fin-ff fin-ff--back" aria-hidden="true" />
+
         <h2 id="fin-title" className="fin-title">
           LET YOUR FEELINGS <span>BLOOM</span>
         </h2>
@@ -124,6 +327,8 @@ export function Finale() {
             </div>
           </div>
         </div>
+
+        <canvas className="fin-ff fin-ff--front" aria-hidden="true" />
 
         <Link to="/collection" className="fin-cta">
           EXPLORE COLLECTION
