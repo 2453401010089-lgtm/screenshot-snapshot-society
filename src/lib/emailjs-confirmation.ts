@@ -7,7 +7,7 @@ import type { PlacedOrder } from "./order-schema";
  * These three values are public by design (they ship to the browser). Fill them in from the
  * EmailJS dashboard: Email Services -> Service ID, Email Templates -> Template ID, Account -> Public Key.
  */
-export const EMAILJS_SERVICE_ID = "";
+export const EMAILJS_SERVICE_ID = "service_sqgdm28";
 export const EMAILJS_TEMPLATE_ID = "";
 export const EMAILJS_PUBLIC_KEY = "";
 
