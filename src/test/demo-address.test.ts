@@ -1,31 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { createDemoAddressSuggestions } from "@/lib/demo-address";
-import { calculateShippingFee, haversineDistanceKm, VERIFIED_STORE_COORDS } from "@/lib/delivery";
 
-describe("Offline academic checkout suggestions", () => {
-  it("keeps the typed house number and street across three related choices", () => {
-    const results = createDemoAddressSuggestions("12/3A Nguyễn Huệ");
-    expect(results).toHaveLength(3);
-    expect(results.every((item) => item.name === "12/3A Nguyễn Huệ")).toBe(true);
-    expect(new Set(results.map((item) => item.fullAddress)).size).toBe(3);
+import { calculateShippingFee, haversineDistanceKm, VERIFIED_STORE_COORDS } from "@/lib/delivery";
+import { createDemoAddressSuggestions } from "@/lib/demo-address";
+
+const texts = (q: string) => createDemoAddressSuggestions(q).map((r) => r.fullAddress);
+
+describe("Instant address suggestions", () => {
+  it("puts exactly what was typed first, without adding other districts", () => {
+    expect(texts("123 quốc lộ 13, tp thủ đức")[0]).toBe("123 Quốc Lộ 13, TP. Thủ Đức");
+    expect(texts("123 quốc lộ 13 quận thủ đức")[0]).toBe("123 Quốc Lộ 13, TP. Thủ Đức");
+    expect(texts("12/3a nguyễn huệ q7")[0]).toBe("12/3A Nguyễn Huệ, Quận 7");
   });
-  it("preserves the entered ward and district in the first choice", () => {
-    expect(createDemoAddressSuggestions("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1")[0]?.fullAddress)
-      .toBe("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1, TP. Hồ Chí Minh [MÔ PHỎNG]");
+  it("then offers real wards of the typed district only", () => {
+    const rest = texts("123 quốc lộ 13 quận thủ đức").slice(1);
+    expect(rest.length).toBeGreaterThanOrEqual(3);
+    expect(
+      rest.every((t) => t.startsWith("123 Quốc Lộ 13, Phường ") && t.endsWith("TP. Thủ Đức")),
+    ).toBe(true);
   });
-  it("offers sample street choices when only a house number is entered", () => {
-    expect(createDemoAddressSuggestions("49")[0]?.name).toBe("49 Đinh Tiên Hoàng");
+  it("suggests wards of several districts when only a street is typed", () => {
+    const list = texts("49 đinh tiên hoàng");
+    expect(list[0]).toBe("49 Đinh Tiên Hoàng");
+    expect(list).toContain("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1");
   });
-  it("labels every generated destination as simulated", () => {
-    const results = createDemoAddressSuggestions("49 Đinh Tiên Hoàng");
-    expect(results.every((item) => item.source === "demo" && item.fullAddress.endsWith("[MÔ PHỎNG]"))).toBe(true);
+  it("predicts matching streets while the customer is still typing", () => {
+    const list = texts("123 quốc");
+    expect(list[0]).toBe("123 Quốc");
+    expect(list.some((t) => t.startsWith("123 Quốc Lộ 13, Phường "))).toBe(true);
+    expect(texts("nguyễn huệ")[1]).toBe("Nguyễn Huệ, Phường Bến Nghé, Quận 1");
   });
-  it("uses only the existing 0 and 15000 shipping amounts for sample positions", () => {
+  it("keeps a typed ward and district as the only choice", () => {
+    expect(texts("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1")).toEqual([
+      "49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1",
+    ]);
+  });
+  it("never shows a simulation label", () => {
+    expect(texts("123 quốc lộ 13").some((t) => /mô phỏng/i.test(t))).toBe(false);
+  });
+  it("is free near the shop and 15.000đ in Thủ Đức", () => {
     const store = VERIFIED_STORE_COORDS;
     if (!store) throw new Error("Store coordinates required");
-    const fees = createDemoAddressSuggestions("49 Đinh Tiên Hoàng").map((item) =>
-      calculateShippingFee(haversineDistanceKm(store, item)));
-    expect(fees).toEqual([0, 15000, 15000]);
+    const fee = (q: string) =>
+      calculateShippingFee(haversineDistanceKm(store, createDemoAddressSuggestions(q)[0]!));
+    expect(fee("49 Đinh Tiên Hoàng, Quận 1")).toBe(0);
+    expect(fee("123 quốc lộ 13 thủ đức")).toBe(15000);
+    expect(fee("5 nguyễn thị thập quận 7")).toBe(15000);
   });
   it("clears suggestions for an empty input", () => {
     expect(createDemoAddressSuggestions(" ")).toEqual([]);
