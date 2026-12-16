@@ -210,6 +210,93 @@ function tidy(text: string): string {
     .join(" ");
 }
 
+/** Well-known streets, used to "predict" what the customer is typing, like a ride-hailing app. */
+const STREETS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
+  ["Đinh Tiên Hoàng", ["q1", "binhthanh"]],
+  ["Nguyễn Huệ", ["q1"]],
+  ["Lê Lợi", ["q1"]],
+  ["Đồng Khởi", ["q1"]],
+  ["Nguyễn Thị Minh Khai", ["q1", "q3"]],
+  ["Điện Biên Phủ", ["binhthanh", "q3"]],
+  ["Võ Văn Tần", ["q3"]],
+  ["Cách Mạng Tháng 8", ["q3", "q10", "tanbinh"]],
+  ["Nam Kỳ Khởi Nghĩa", ["q3", "q1"]],
+  ["Hai Bà Trưng", ["q1", "q3"]],
+  ["Lý Tự Trọng", ["q1"]],
+  ["Pasteur", ["q1", "q3"]],
+  ["Trần Hưng Đạo", ["q1", "q5"]],
+  ["Nguyễn Trãi", ["q5", "q1"]],
+  ["An Dương Vương", ["q5", "q6"]],
+  ["Hùng Vương", ["q5", "q10"]],
+  ["Lê Văn Sỹ", ["q3", "phunhuan", "tanbinh"]],
+  ["Phan Xích Long", ["phunhuan"]],
+  ["Hoàng Văn Thụ", ["phunhuan", "tanbinh"]],
+  ["Cộng Hòa", ["tanbinh"]],
+  ["Trường Chinh", ["tanbinh", "q12", "tanphu"]],
+  ["Quang Trung", ["govap", "q12"]],
+  ["Phạm Văn Đồng", ["govap", "binhthanh", "thuduc"]],
+  ["Nguyễn Văn Linh", ["q7"]],
+  ["Nguyễn Thị Thập", ["q7"]],
+  ["Huỳnh Tấn Phát", ["q7"]],
+  ["Lê Văn Lương", ["q7"]],
+  ["Võ Văn Kiệt", ["q1", "q5", "q6", "q8"]],
+  ["Xô Viết Nghệ Tĩnh", ["binhthanh"]],
+  ["Bạch Đằng", ["binhthanh", "tanbinh"]],
+  ["Nơ Trang Long", ["binhthanh"]],
+  ["Quốc Lộ 13", ["thuduc", "binhthanh"]],
+  ["Quốc Lộ 1A", ["thuduc", "q12", "binhtan"]],
+  ["Võ Nguyên Giáp", ["thuduc"]],
+  ["Xa Lộ Hà Nội", ["thuduc"]],
+  ["Kha Vạn Cân", ["thuduc"]],
+  ["Lê Văn Việt", ["thuduc"]],
+  ["Nguyễn Duy Trinh", ["thuduc"]],
+  ["Tôn Đản", ["q4"]],
+  ["Nguyễn Tất Thành", ["q4"]],
+  ["Lý Thái Tổ", ["q10", "q3"]],
+  ["3 Tháng 2", ["q10", "q11"]],
+  ["Lạc Long Quân", ["q11", "tanbinh"]],
+  ["Âu Cơ", ["tanbinh", "tanphu"]],
+  ["Lũy Bán Bích", ["tanphu"]],
+  ["Tân Kỳ Tân Quý", ["tanphu", "binhtan"]],
+  ["Kinh Dương Vương", ["binhtan", "q6"]],
+  ["Nguyễn Oanh", ["govap"]],
+  ["Phan Văn Trị", ["govap", "binhthanh"]],
+  ["Lê Quang Định", ["binhthanh", "govap"]],
+  ["Nguyễn Xí", ["binhthanh"]],
+  ["Lê Đức Thọ", ["govap"]],
+  ["Tô Ký", ["q12"]],
+  ["Hà Huy Giáp", ["q12"]],
+];
+
+const WARD_FOR_STREET: Readonly<Record<string, string>> = {
+  "Nguyễn Huệ": "Phường Bến Nghé",
+  "Lê Lợi": "Phường Bến Thành",
+  "Đồng Khởi": "Phường Bến Nghé",
+  "Lý Tự Trọng": "Phường Bến Nghé",
+  Pasteur: "Phường Bến Nghé",
+  "Nguyễn Thị Minh Khai": "Phường Đa Kao",
+  "Hai Bà Trưng": "Phường Tân Định",
+  "Quốc Lộ 13": "Phường Hiệp Bình Phước",
+  "Phạm Văn Đồng": "Phường 1",
+};
+
+/** Streets starting with, or containing, what was typed. Prefix matches rank first. */
+function predictStreets(typedStreet: string): Array<readonly [string, ReadonlyArray<string>]> {
+  const q = stripMarks(typedStreet).trim();
+  if (q.length < 2) return [];
+  const starts: Array<readonly [string, ReadonlyArray<string>]> = [];
+  const contains: Array<readonly [string, ReadonlyArray<string>]> = [];
+  for (const entry of STREETS) {
+    const name = stripMarks(entry[0]);
+    if (name.startsWith(q)) starts.push(entry);
+    else if (
+      name.split(" ").some((w, i, arr) => name.includes(q) && arr.slice(i).join(" ").startsWith(q))
+    )
+      contains.push(entry);
+  }
+  return [...starts, ...contains];
+}
+
 const HAS_CITY = /h[oồ]\s*ch[ií]\s*minh|ho chi minh|tp\.?\s*hcm|tphcm/i;
 const HAS_WARD = /\b(?:ph[uư][oờ]ng|p\.)\s*\w+/i;
 const ONLY_HOUSE_NUMBER = /^(?:số\s+)?\d+[a-z]?(?:[/-]\d+[a-z]?)*$/i;
@@ -270,11 +357,25 @@ export function createDemoAddressSuggestions(query: string): AddressSuggestion[]
       results.push(make(i + 1, `${street}, ${ward}, ${first.label}`, first, house, street));
     });
   } else {
-    (["q1", "q3", "binhthanh", "phunhuan"] as const).forEach((key, i) => {
-      const d = DISTRICTS[key] as District;
-      const ward = d.wards[0] as string;
-      results.push(make(i + 1, `${street}, ${ward}, ${d.label}`, d, house, street));
-    });
+    const houseMatch = /^((?:số\s+)?\d+[a-z]?(?:[/-]\d+[a-z]?)*)\s+(.*)$/i.exec(street);
+    const houseText = houseMatch ? tidy(houseMatch[1] ?? "") : "";
+    const typedName = houseMatch ? (houseMatch[2] ?? "") : street;
+    const predicted = predictStreets(typedName);
+    if (predicted.length > 0) {
+      // Predictions: the streets that match what is being typed, each with a real ward.
+      predicted.slice(0, 5).forEach(([name, keys], i) => {
+        const d = DISTRICTS[keys[0] as string] as District;
+        const ward = WARD_FOR_STREET[name] ?? (d.wards[0] as string);
+        const line = houseText ? `${houseText} ${name}` : name;
+        results.push(make(i + 1, `${line}, ${ward}, ${d.label}`, d, Boolean(houseText), line));
+      });
+    } else {
+      (["q1", "q3", "binhthanh", "phunhuan"] as const).forEach((key, i) => {
+        const d = DISTRICTS[key] as District;
+        const ward = d.wards[0] as string;
+        results.push(make(i + 1, `${street}, ${ward}, ${d.label}`, d, house, street));
+      });
+    }
   }
   return results;
 }

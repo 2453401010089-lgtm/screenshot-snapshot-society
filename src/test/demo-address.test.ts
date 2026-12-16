@@ -23,6 +23,12 @@ describe("Instant address suggestions", () => {
     expect(list[0]).toBe("49 Đinh Tiên Hoàng");
     expect(list).toContain("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1");
   });
+  it("predicts matching streets while the customer is still typing", () => {
+    const list = texts("123 quốc");
+    expect(list[0]).toBe("123 Quốc");
+    expect(list.some((t) => t.startsWith("123 Quốc Lộ 13, Phường "))).toBe(true);
+    expect(texts("nguyễn huệ")[1]).toBe("Nguyễn Huệ, Phường Bến Nghé, Quận 1");
+  });
   it("keeps a typed ward and district as the only choice", () => {
     expect(texts("49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1")).toEqual([
       "49 Đinh Tiên Hoàng, Phường Tân Định, Quận 1",

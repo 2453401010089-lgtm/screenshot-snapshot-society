@@ -113,8 +113,17 @@ export function AddressAutocomplete({
                 idx === activeIndex ? "bg-muted text-burgundy" : "hover:bg-muted/60"
               }`}
             >
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-burgundy/70" />
-              <span className="min-w-0 flex-1 font-medium text-ink">{item.fullAddress}</span>
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                <MapPin className="h-4 w-4 text-burgundy" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium text-ink">{item.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {item.fullAddress.startsWith(`${item.name}, `)
+                    ? item.fullAddress.slice(item.name.length + 2)
+                    : "TP. Hồ Chí Minh"}
+                </span>
+              </span>
             </button>
           ))}
         </div>
