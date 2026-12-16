@@ -8,7 +8,7 @@ import type { PlacedOrder } from "./order-schema";
  * EmailJS dashboard: Email Services -> Service ID, Email Templates -> Template ID, Account -> Public Key.
  */
 export const EMAILJS_SERVICE_ID = "service_sqgdm28";
-export const EMAILJS_TEMPLATE_ID = "";
+export const EMAILJS_TEMPLATE_ID = "template_850ah02";
 export const EMAILJS_PUBLIC_KEY = "";
 
 const SHOP_EMAIL = "madetobloom.official@gmail.com";
