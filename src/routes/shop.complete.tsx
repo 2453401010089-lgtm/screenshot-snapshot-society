@@ -1,9 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { FallingPetals } from "@/components/brand/Petals";
 import { OrderLines } from "@/components/shop/OrderLines";
-import { computeOrder } from "@/lib/catalog";
+import { computeOrder, type OrderSummary } from "@/lib/catalog";
+import { emailJsConfigured, sendEmailJsConfirmation } from "@/lib/emailjs-confirmation";
+import type { PlacedOrder } from "@/lib/order-schema";
 import { formatDateVi, formatDistanceKm } from "@/lib/delivery";
 import { useOrder } from "@/lib/order-store";
 
@@ -61,19 +64,7 @@ function CompleteStep() {
           </p>
         </div>
 
-        {lastOrder.emailStatus === "sent" ? (
-          <p className="mt-8 border border-border bg-card px-5 py-4 text-center text-sm text-ink">
-            Email xác nhận đơn hàng đã được gửi tới <strong>{customer.email}</strong>.
-          </p>
-        ) : (
-          <div className="mt-8 flex items-start gap-3 border border-olive/40 bg-card px-5 py-4 text-sm text-ink">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
-            <p>
-              Email xác nhận tự động tới <strong>{customer.email}</strong> chưa gửi được. Bạn vui lòng lưu lại mã đơn <strong>{lastOrder.orderCode}</strong> để đối
-              chiếu khi cần.
-            </p>
-          </div>
-        )}
+        <ConfirmationNotice order={lastOrder} summary={summary} />
 
         <div className="mt-10 grid gap-8 border border-border bg-card p-6 md:grid-cols-[220px_1fr] md:p-10">
           <img src={summary.image} alt={summary.productName} className="aspect-[3/4] w-full object-cover" />
@@ -140,6 +131,67 @@ function CompleteStep() {
           <Link to="/shop" search={{ line: undefined }} className="btn-line">NEW ORDER</Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+type MailState = "idle" | "sending" | "sent" | "failed";
+
+/** Shows whether the confirmation email went out; falls back to sending it from the browser through EmailJS. */
+function ConfirmationNotice({ order, summary }: { order: PlacedOrder; summary: OrderSummary }) {
+  const alreadySent = order.emailStatus === "sent";
+  const [state, setState] = useState<MailState>(alreadySent ? "sent" : "idle");
+  const started = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (alreadySent || !emailJsConfigured() || started.current === order.orderCode) return;
+    started.current = order.orderCode;
+    const key = `mtb-mail-sent:${order.orderCode}`;
+    try {
+      if (sessionStorage.getItem(key)) {
+        setState("sent");
+        return;
+      }
+    } catch {
+      /* storage unavailable: just send */
+    }
+    setState("sending");
+    sendEmailJsConfirmation(order, summary)
+      .then((ok) => {
+        setState(ok ? "sent" : "failed");
+        if (ok) {
+          try {
+            sessionStorage.setItem(key, "1");
+          } catch {
+            /* ignore */
+          }
+        }
+      })
+      .catch(() => setState("failed"));
+  }, [alreadySent, order, summary]);
+
+  if (state === "sent") {
+    return (
+      <p className="mt-8 border border-border bg-card px-5 py-4 text-center text-sm text-ink">
+        Email xác nhận đơn hàng đã được gửi tới <strong>{order.customer.email}</strong>. Nếu chưa thấy, bạn
+        kiểm tra thêm thư mục Spam nhé.
+      </p>
+    );
+  }
+  if (state === "sending") {
+    return (
+      <p className="mt-8 border border-border bg-card px-5 py-4 text-center text-sm text-ink">
+        Đang gửi email xác nhận tới <strong>{order.customer.email}</strong>...
+      </p>
+    );
+  }
+  return (
+    <div className="mt-8 flex items-start gap-3 border border-olive/40 bg-card px-5 py-4 text-sm text-ink">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
+      <p>
+        Email xác nhận tự động tới <strong>{order.customer.email}</strong> chưa gửi được. Bạn vui lòng lưu lại
+        mã đơn <strong>{order.orderCode}</strong> để đối chiếu khi cần.
+      </p>
     </div>
   );
 }
