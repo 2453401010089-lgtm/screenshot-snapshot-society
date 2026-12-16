@@ -50,3 +50,16 @@ describe("Instant address suggestions", () => {
     expect(createDemoAddressSuggestions(" ")).toEqual([]);
   });
 });
+
+describe("landmark suggestions", () => {
+  it.each([
+    ["đại học luật", "2 Nguyễn Tất Thành"],
+    ["bach khoa", "268 Lý Thường Kiệt"],
+    ["landmark", "720A Điện Biên Phủ"],
+    ["tan son nhat", "Trường Sơn"],
+    ["vincom", "72 Lê Thánh Tôn"],
+  ])("%s shows its address", (typed, address) => {
+    const rows = createDemoAddressSuggestions(typed);
+    expect(rows.some((r) => r.fullAddress.includes(address))).toBe(true);
+  });
+});

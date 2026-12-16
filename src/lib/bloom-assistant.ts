@@ -558,4 +558,4 @@ export async function shippingQuote(address: string, signal?: AbortSignal): Prom
 }
 
 export const quoteText = (c: QuoteCard) =>
-  `${c.fee === 0 ? "Miễn phí giao hoa" : `Phí giao hoa ${formatVND(c.fee).replace(" VNĐ", "đ")}`} (cách tiệm khoảng ${formatDistanceKm(c.km)}, tính đường chim bay). Giờ giao cửa hàng sẽ xác nhận lại với bạn.`;
+  `${c.fee === 0 ? "Miễn phí giao hoa" : `Phí giao hoa ${formatVND(c.fee).replace(" VNĐ", "đ")}`} (cách tiệm khoảng ${formatDistanceKm(c.km)}). Giờ giao cửa hàng sẽ xác nhận lại với bạn.`;
