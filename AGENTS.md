@@ -42,4 +42,4 @@ use the editor.
 - OUR STORY (`src/components/story/StoryBook.tsx`, CSS `.os*`) is a static art-book page: one IntersectionObserver for reveals, CSS scroll-driven drift only as progressive enhancement, product photos taken from the shared catalog and shown uncropped as prints, so it stays light and cannot show something the shop does not sell.
 - ABOUT US (`src/components/about/AboutHandbook.tsx`, CSS `.ab*`) is a static six-plate handbook: one IntersectionObserver for reveals, CSS-only motion, delivery/message/QR figures read from `src/lib/delivery.ts` and the shared catalog so the guide cannot drift from checkout rules.
 
-- Checkout demo uses a client-safe local suggestion module with explicitly simulated destinations; retain server-side shipping recomputation and label saved addresses as demo so sample coordinates are never represented as verified geocoding.
+- Checkout suggestions use map results filtered by the entered district and retain the entered house number; never fabricate wards or coordinates, and keep server-side shipping recomputation.

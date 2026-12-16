@@ -33,7 +33,7 @@ interface PhotonFeature {
 
 const PHOTON_URL = "https://photon.komoot.io/api/";
 const HCMC_CENTER = { lat: 10.7769, lon: 106.7009 };
-const CACHE_PREFIX = "mtb-addr-cache-v2:";
+const CACHE_PREFIX = "mtb-addr-cache-v3:";
 const memoryCache = new Map<string, AddressSuggestion[]>();
 
 const HOUSE_NUMBER_PREFIX_RE = /^(?:số\s+)?(\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*)(?:[,\s]+)(.+)$/i;
@@ -58,19 +58,35 @@ export function applyHouseNumberToSuggestion(
   item: AddressSuggestion,
   houseNumber: string | null,
 ): AddressSuggestion {
-  if (!houseNumber || item.hasHouseNumber || !item.inSupportedArea) return item;
+  if (!houseNumber || !item.inSupportedArea) return item;
+  const removeOldNumber = (text: string) => text.replace(/^(?:số\s+)?\d+[a-zA-Z]?(?:[/-]\d+[a-zA-Z]?)*\s+/, "");
   const prefix = `${houseNumber.trim()} `;
   const lowerPrefix = prefix.toLowerCase();
-  const nextName = item.name.toLowerCase().startsWith(lowerPrefix) ? item.name : `${prefix}${item.name}`;
+  const nextName = item.name.toLowerCase().startsWith(lowerPrefix) ? item.name : `${prefix}${removeOldNumber(item.name)}`;
   const nextFull = item.fullAddress.toLowerCase().startsWith(lowerPrefix)
     ? item.fullAddress
-    : `${prefix}${item.fullAddress}`;
+    : `${prefix}${removeOldNumber(item.fullAddress)}`;
   return {
     ...item,
     name: nextName,
     fullAddress: nextFull,
     hasHouseNumber: true,
   };
+}
+
+/** Only map-provided locations: never append a guessed ward or district. */
+export function matchEnteredAddress(items: AddressSuggestion[], query: string): AddressSuggestion[] {
+  const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  const entered = normalize(query);
+  const district = /(?:quan\s+|q\.?\s*)(\d{1,2})\b/.exec(entered)?.[1];
+  const named = ["thu duc", "binh thanh", "tan binh", "tan phu", "go vap", "phu nhuan", "binh tan", "binh chanh", "hoc mon", "cu chi", "nha be", "can gio"].find((name) => entered.includes(name));
+  const { houseNumber } = extractHouseNumberPrefix(query);
+  return items.filter((item) => {
+    const address = normalize(item.fullAddress);
+    if (named && !address.includes(named)) return false;
+    if (district && !new RegExp(`(?:quan\\s+|q\\.?\\s*)${district}\\b`).test(address)) return false;
+    return item.inSupportedArea;
+  }).map((item) => applyHouseNumberToSuggestion(item, houseNumber));
 }
 
 function cacheKey(query: string): string {

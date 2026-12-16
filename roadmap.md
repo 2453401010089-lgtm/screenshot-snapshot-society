@@ -13,3 +13,5 @@
 - [ ] Email xác nhận gửi thật: chờ kết nối tên miền gửi email (tồn tại trước lượt này)
 
 - [x] Gợi ý địa chỉ demo không phụ thuộc mạng, giữ số nhà và kiểm tra chọn địa chỉ / phí ship
+
+- [x] Thay gợi ý ghép quận cố định bằng kết quả bản đồ, giữ số nhà và kiểm tra khu vực nhập
