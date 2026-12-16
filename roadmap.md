@@ -11,3 +11,5 @@
 - [x] Giai đoạn ABOUT US: sổ tay thương hiệu sáu khu vực, kiểm thử máy tính, máy tính bảng và điện thoại
 - [ ] Nội dung bảo hành ở ABOUT US là bản nháp: chờ nhóm duyệt hoặc gửi chính sách chính thức (khi đó cập nhật cả câu trả lời của chat)
 - [ ] Email xác nhận gửi thật: chờ kết nối tên miền gửi email (tồn tại trước lượt này)
+
+- [x] Gợi ý địa chỉ demo không phụ thuộc mạng, giữ số nhà và kiểm tra chọn địa chỉ / phí ship

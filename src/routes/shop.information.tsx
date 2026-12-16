@@ -244,13 +244,13 @@ function InformationStep() {
         <div aria-live="polite" className="mt-3 text-xs leading-6 text-muted-foreground">
           {quote ? (
             <p className="text-burgundy">
-              Khoảng cách đường chim bay: {formatDistanceKm(quote.distanceKm)} ·{" "}
+              {customer.address.endsWith("[MÔ PHỎNG]") ? "Khoảng cách và phí mô phỏng: " : "Khoảng cách đường chim bay: "}{formatDistanceKm(quote.distanceKm)} ·{" "}
               {quote.shippingFee === 0 ? "Miễn phí giao hoa (≤ 3,0 km)" : "Phí giao hoa 15.000 VNĐ (> 3,0 km)"}
             </p>
           ) : (
             <p>Chỉ giao trong khu vực TP. Hồ Chí Minh. Khoảng cách tính theo đường chim bay từ cửa hàng (49 Đinh Tiên Hoàng, Tân Định).</p>
           )}
-          <p className="mt-1">© OpenStreetMap contributors</p>
+          {!customer.address.endsWith("[MÔ PHỎNG]") && <p className="mt-1">© OpenStreetMap contributors</p>}
         </div>
         <DeliverySchedule date={customer.deliveryDate} time={customer.deliveryTime} onDate={(v) => setField("deliveryDate", v)} onTime={(v) => setField("deliveryTime", v)} dateError={errors.deliveryDate} timeError={errors.deliveryTime} />
 

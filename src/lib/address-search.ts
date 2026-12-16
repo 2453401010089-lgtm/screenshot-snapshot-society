@@ -8,7 +8,7 @@ export interface AddressSuggestion {
   lng: number;
   hasHouseNumber: boolean;
   inSupportedArea: boolean;
-  source: "photon" | "nominatim";
+  source: "photon" | "nominatim" | "demo";
 }
 
 interface PhotonProperties {
