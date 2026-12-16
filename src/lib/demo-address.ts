@@ -1,4 +1,5 @@
 import type { AddressSuggestion } from "./address-search";
+import { searchDemoPlaces } from "./demo-places";
 
 /**
  * Instant, offline address suggestions for the checkout (no map service needed).
@@ -346,6 +347,26 @@ export function createDemoAddressSuggestions(query: string): AddressSuggestion[]
         ? street
         : tidy(entered);
   const results: AddressSuggestion[] = [make(0, typedFull, first, house, street)];
+
+  // Well-known places (universities, schools, malls...) pop up with their full address.
+  if (!HAS_WARD.test(entered)) {
+    const places = searchDemoPlaces(streetRaw || entered);
+    if (places.length > 0) {
+      places.forEach((place, i) => {
+        results.push({
+          id: `place-${i}-${place.name}`,
+          name: place.name,
+          fullAddress: `${place.name}, ${place.address}`,
+          lat: place.lat,
+          lng: place.lng,
+          hasHouseNumber: true,
+          inSupportedArea: true,
+          source: "demo",
+        });
+      });
+      return results;
+    }
+  }
 
   // The customer already gave a ward: nothing more to suggest.
   if (found && HAS_WARD.test(entered)) return results;

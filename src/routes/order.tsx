@@ -174,7 +174,7 @@ function OrderLookupPage() {
             <dd className="text-ink">
               {formatDateVi(order.deliveryDate)} · {order.deliveryTime} (giờ Việt Nam)
             </dd>
-            <dt className="text-muted-foreground">Khoảng cách đường chim bay</dt>
+            <dt className="text-muted-foreground">Khoảng cách</dt>
             <dd className="text-ink">{formatDistanceKm(order.distanceKm)}</dd>
             {order.cardMessage && (
               <>
