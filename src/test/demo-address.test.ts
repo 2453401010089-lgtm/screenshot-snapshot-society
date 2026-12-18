@@ -82,3 +82,28 @@ describe("outer districts", () => {
     expect(rows[0]?.fullAddress).toContain("Huyện Củ Chi");
   });
 });
+
+describe("wider coverage", () => {
+  it("knows many more streets", () => {
+    for (const q of ["huỳnh thị hai", "tô ký", "nguyễn oanh", "phạm văn bạch", "quách điêu"]) {
+      expect(createDemoAddressSuggestions(q).length).toBeGreaterThan(1);
+    }
+  });
+  it("prices a known street by where it really is", () => {
+    const store = VERIFIED_STORE_COORDS;
+    if (!store) throw new Error("Store coordinates required");
+    const row = createDemoAddressSuggestions("12 quách điêu")[0]!;
+    expect(calculateShippingFee(haversineDistanceKm(store, row))).toBe(15000);
+  });
+  it.each([
+    ["nhi đồng 2", "14 Lý Tự Trọng"],
+    ["rex", "141 Nguyễn Huệ"],
+    ["suoi tien", "120 Xa lộ Hà Nội"],
+    ["huflit", "828 Sư Vạn Hạnh"],
+    ["chợ bình tây", "57A Tháp Mười"],
+  ])("%s shows its address", (typed, address) => {
+    expect(createDemoAddressSuggestions(typed).some((r) => r.fullAddress.includes(address))).toBe(
+      true,
+    );
+  });
+});
