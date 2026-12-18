@@ -124,6 +124,11 @@ export function AddressAutocomplete({
                     : "TP. Hồ Chí Minh"}
                 </span>
               </span>
+              {!item.inSupportedArea && (
+                <span className="mt-0.5 shrink-0 rounded-full border border-border px-2 py-0.5 text-[0.65rem] text-muted-foreground">
+                  Ngoài vùng giao
+                </span>
+              )}
             </button>
           ))}
         </div>
