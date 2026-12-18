@@ -63,3 +63,22 @@ describe("landmark suggestions", () => {
     expect(rows.some((r) => r.fullAddress.includes(address))).toBe(true);
   });
 });
+
+describe("outer districts", () => {
+  it("puts a Hóc Môn address in Hóc Môn, far from the shop", () => {
+    for (const typed of ["335 huỳnh thị na đông thạnh hóc môn", "335 huỳnh thị na đông thạnh"]) {
+      const rows = createDemoAddressSuggestions(typed);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.fullAddress).toBe("335 Huỳnh Thị Na, Xã Đông Thạnh, Huyện Hóc Môn");
+      const store = VERIFIED_STORE_COORDS;
+      if (!store) throw new Error("Store coordinates required");
+      const km = haversineDistanceKm(store, rows[0]!);
+      expect(km).toBeGreaterThan(10);
+      expect(calculateShippingFee(km)).toBe(15000);
+    }
+  });
+  it("lists communes when only the district is typed", () => {
+    const rows = createDemoAddressSuggestions("12 nguyễn ảnh thủ củ chi");
+    expect(rows[0]?.fullAddress).toContain("Huyện Củ Chi");
+  });
+});

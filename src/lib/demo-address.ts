@@ -147,6 +147,72 @@ const DISTRICTS: Record<string, District> = {
       "Phường An Lạc A",
     ],
   },
+  hocmon: {
+    label: "Huyện Hóc Môn",
+    lat: 10.8887,
+    lng: 106.5944,
+    wards: [
+      "Thị trấn Hóc Môn",
+      "Xã Đông Thạnh",
+      "Xã Tân Hiệp",
+      "Xã Tân Xuân",
+      "Xã Tân Thới Nhì",
+      "Xã Bà Điểm",
+      "Xã Xuân Thới Sơn",
+      "Xã Xuân Thới Thượng",
+      "Xã Xuân Thới Đông",
+      "Xã Thới Tam Thôn",
+      "Xã Nhị Bình",
+      "Xã Trung Chánh",
+    ],
+  },
+  cuchi: {
+    label: "Huyện Củ Chi",
+    lat: 10.9733,
+    lng: 106.4934,
+    wards: [
+      "Thị trấn Củ Chi",
+      "Xã Tân An Hội",
+      "Xã Phước Thạnh",
+      "Xã Tân Thông Hội",
+      "Xã Phú Hòa Đông",
+      "Xã Trung An",
+      "Xã Bình Mỹ",
+    ],
+  },
+  nhabe: {
+    label: "Huyện Nhà Bè",
+    lat: 10.6955,
+    lng: 106.7366,
+    wards: [
+      "Thị trấn Nhà Bè",
+      "Xã Phú Xuân",
+      "Xã Phước Kiển",
+      "Xã Hiệp Phước",
+      "Xã Long Thới",
+      "Xã Nhơn Đức",
+    ],
+  },
+  binhchanh: {
+    label: "Huyện Bình Chánh",
+    lat: 10.687,
+    lng: 106.5937,
+    wards: [
+      "Thị trấn Tân Túc",
+      "Xã Vĩnh Lộc A",
+      "Xã Vĩnh Lộc B",
+      "Xã Bình Hưng",
+      "Xã Phạm Văn Hai",
+      "Xã Lê Minh Xuân",
+      "Xã Tân Kiên",
+    ],
+  },
+  cangio: {
+    label: "Huyện Cần Giờ",
+    lat: 10.4113,
+    lng: 106.9546,
+    wards: ["Thị trấn Cần Thạnh", "Xã Bình Khánh", "Xã An Thới Đông", "Xã Long Hòa", "Xã Thạnh An"],
+  },
   thuduc: {
     label: "TP. Thủ Đức",
     lat: 10.8494,
@@ -174,9 +240,39 @@ const DISTRICT_PATTERNS: Array<[RegExp, string]> = [
   [/\b(?:quan\s*)?tan\s*phu\b/, "tanphu"],
   [/\b(?:quan\s*)?go\s*vap\b/, "govap"],
   [/\b(?:quan\s*)?binh\s*tan\b/, "binhtan"],
+  [/\b(?:huyen\s*)?hoc\s*mon\b/, "hocmon"],
+  [/\b(?:huyen\s*)?cu\s*chi\b/, "cuchi"],
+  [/\b(?:huyen\s*)?nha\s*be\b/, "nhabe"],
+  [/(?<!hiep\s)\b(?:huyen\s*)?binh\s*chanh\b/, "binhchanh"],
+  [/\b(?:huyen\s*)?can\s*gio\b/, "cangio"],
 ];
 
-function findDistrict(text: string): { key: string; start: number; end: number } | null {
+const OUTER = ["hocmon", "cuchi", "nhabe", "binhchanh", "cangio"] as const;
+const wardCore = (ward: string) => stripMarks(ward.replace(/^(?:Thị trấn|Xã|Phường)\s+/, ""));
+
+/** Finds a commune/town of a district inside typed text; returns it with the text left over. */
+function extractWard(text: string, district: District): { ward: string; rest: string } | null {
+  const plain = stripMarks(text);
+  for (const ward of district.wards) {
+    const core = wardCore(ward);
+    const m = new RegExp(`(?:\\b(?:xa|thi tran|phuong|p\\.?)\\s*)?\\b${core}\\b`).exec(plain);
+    if (m) {
+      const rest = `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`;
+      return {
+        ward,
+        rest: rest
+          .replace(/\s+/g, " ")
+          .replace(/[,\s]+$/, "")
+          .trim(),
+      };
+    }
+  }
+  return null;
+}
+
+function findDistrict(
+  text: string,
+): { key: string; start: number; end: number; byWard?: boolean } | null {
   const plain = stripMarks(text);
   for (const [pattern, key] of DISTRICT_PATTERNS) {
     const m = pattern.exec(plain);
@@ -187,6 +283,14 @@ function findDistrict(text: string): { key: string; start: number; end: number }
     const n = Number(num[1]);
     const key = n === 2 || n === 9 ? "thuduc" : `q${n}`;
     if (DISTRICTS[key]) return { key, start: num.index, end: num.index + num[0].length };
+  }
+  // Only a commune of an outer district was typed ("... Đông Thạnh"): that tells us the district.
+  for (const key of OUTER) {
+    const district = DISTRICTS[key] as District;
+    for (const ward of district.wards) {
+      const m = new RegExp(`\\b${wardCore(ward)}\\b`).exec(plain);
+      if (m) return { key, start: m.index, end: m.index, byWard: true };
+    }
   }
   return null;
 }
@@ -299,7 +403,7 @@ function predictStreets(typedStreet: string): Array<readonly [string, ReadonlyAr
 }
 
 const HAS_CITY = /h[oồ]\s*ch[ií]\s*minh|ho chi minh|tp\.?\s*hcm|tphcm/i;
-const HAS_WARD = /\b(?:ph[uư][oờ]ng|p\.)\s*\w+/i;
+const HAS_WARD = /\b(?:ph[uư][oờ]ng|x[aã]|th[iị] tr[aấ]n|p\.)\s*\w+/i;
 const ONLY_HOUSE_NUMBER = /^(?:số\s+)?\d+[a-z]?(?:[/-]\d+[a-z]?)*$/i;
 
 function make(
@@ -337,6 +441,17 @@ export function createDemoAddressSuggestions(query: string): AddressSuggestion[]
 
   const defaultDistrict = DISTRICTS["q1"] as District;
   const first = found ? (DISTRICTS[found.key] as District) : defaultDistrict;
+
+  // A commune/town of the district was typed: show one clean, complete address.
+  if (found && !HAS_WARD.test(entered)) {
+    const district = DISTRICTS[found.key] as District;
+    const hit = extractWard(streetRaw, district);
+    if (hit) {
+      const line = tidy((hit.rest.split(",")[0] ?? hit.rest).trim()) || street;
+      const text = `${line}, ${hit.ward}, ${district.label}`;
+      return [make(0, text, district, house, line)];
+    }
+  }
 
   // 1) Exactly what the customer typed (tidied), never with extra districts added.
   const wardGiven = HAS_WARD.test(entered);
