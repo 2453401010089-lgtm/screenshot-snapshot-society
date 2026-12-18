@@ -27,6 +27,9 @@ import { submitOrder } from "@/lib/order.functions";
 import { customerSchema, type CustomerInfo } from "@/lib/order-schema";
 import { useOrder } from "@/lib/order-store";
 
+const OUT_OF_ZONE_MESSAGE =
+  "Địa chỉ này nằm ngoài khu vực giao hàng. Hiện tiệm chỉ giao trong nội thành TP. Hồ Chí Minh, bạn vui lòng chọn địa chỉ khác nhé.";
+
 export const Route = createFileRoute("/shop/information")({
   head: () => ({
     meta: [
@@ -103,6 +106,7 @@ function InformationStep() {
   };
 
   const handleAddressSelect = (suggestion: AddressSuggestion) => {
+    const inZone = isWithinHcmc({ lat: suggestion.lat, lng: suggestion.lng }, suggestion.fullAddress);
     setCustomer({
       ...customer,
       address: suggestion.fullAddress,
@@ -110,13 +114,12 @@ function InformationStep() {
       deliveryLat: suggestion.lat,
       deliveryLng: suggestion.lng,
     });
-    if (errors.address) {
-      setErrors((e) => {
-        const next = { ...e };
-        delete next.address;
-        return next;
-      });
-    }
+    setErrors((e) => {
+      const next = { ...e };
+      if (inZone) delete next.address;
+      else next.address = OUT_OF_ZONE_MESSAGE;
+      return next;
+    });
   };
 
   // bring the first field with a problem into view: the form is long and errors can sit off-screen
@@ -248,7 +251,7 @@ function InformationStep() {
               {quote.shippingFee === 0 ? "Miễn phí giao hoa (≤ 3,0 km)" : "Phí giao hoa 15.000 VNĐ (> 3,0 km)"}
             </p>
           ) : (
-            <p>Chỉ giao trong khu vực TP. Hồ Chí Minh. Phí giao hoa tính theo khoảng cách từ cửa hàng (49 Đinh Tiên Hoàng, Tân Định).</p>
+            <p>Chỉ giao trong nội thành TP. Hồ Chí Minh. Phí giao hoa tính theo khoảng cách từ cửa hàng (49 Đinh Tiên Hoàng, Tân Định).</p>
           )}
         </div>
         <DeliverySchedule date={customer.deliveryDate} time={customer.deliveryTime} onDate={(v) => setField("deliveryDate", v)} onTime={(v) => setField("deliveryTime", v)} dateError={errors.deliveryDate} timeError={errors.deliveryTime} />

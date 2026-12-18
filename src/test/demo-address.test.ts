@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateShippingFee, haversineDistanceKm, VERIFIED_STORE_COORDS } from "@/lib/delivery";
+import {
+  calculateShippingFee,
+  haversineDistanceKm,
+  isWithinHcmc,
+  VERIFIED_STORE_COORDS,
+} from "@/lib/delivery";
 import { createDemoAddressSuggestions } from "@/lib/demo-address";
 
 const texts = (q: string) => createDemoAddressSuggestions(q).map((r) => r.fullAddress);
@@ -104,6 +109,32 @@ describe("wider coverage", () => {
   ])("%s shows its address", (typed, address) => {
     expect(createDemoAddressSuggestions(typed).some((r) => r.fullAddress.includes(address))).toBe(
       true,
+    );
+  });
+});
+
+describe("delivery zone", () => {
+  it("still suggests outer districts but marks them outside the zone", () => {
+    const rows = createDemoAddressSuggestions("335 huỳnh thị na đông thạnh hóc môn");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.inSupportedArea).toBe(false);
+    expect(isWithinHcmc({ lat: rows[0]!.lat, lng: rows[0]!.lng }, rows[0]!.fullAddress)).toBe(
+      false,
+    );
+  });
+  it("keeps inner districts and Hiệp Bình Chánh (Thủ Đức) deliverable", () => {
+    for (const q of ["49 đinh tiên hoàng q1", "123 quốc lộ 13 thủ đức"]) {
+      const r = createDemoAddressSuggestions(q)[0]!;
+      expect(isWithinHcmc({ lat: r.lat, lng: r.lng }, r.fullAddress)).toBe(true);
+    }
+    expect(
+      isWithinHcmc(
+        { lat: 10.85, lng: 106.72 },
+        "1 Võ Văn Ngân, Phường Hiệp Bình Chánh, TP. Thủ Đức",
+      ),
+    ).toBe(true);
+    expect(isWithinHcmc({ lat: 10.69, lng: 106.59 }, "Xã Vĩnh Lộc A, Huyện Bình Chánh")).toBe(
+      false,
     );
   });
 });

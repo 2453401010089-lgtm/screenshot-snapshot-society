@@ -1,4 +1,5 @@
 import type { AddressSuggestion } from "./address-search";
+import { isOuterDistrictLabel } from "./delivery";
 import { searchDemoPlaces } from "./demo-places";
 
 /**
@@ -968,7 +969,7 @@ function make(
     lat: district.lat,
     lng: district.lng,
     hasHouseNumber,
-    inSupportedArea: true,
+    inSupportedArea: !isOuterDistrictLabel(text),
     source: "demo",
   };
 }
@@ -1027,7 +1028,7 @@ export function createDemoAddressSuggestions(query: string): AddressSuggestion[]
           lat: place.lat,
           lng: place.lng,
           hasHouseNumber: true,
-          inSupportedArea: true,
+          inSupportedArea: !isOuterDistrictLabel(place.address),
           source: "demo",
         });
       });

@@ -60,6 +60,24 @@ export function calculateShippingFee(distanceKm: number): number {
   return distanceKm <= FREE_SHIPPING_RADIUS_KM ? 0 : STANDARD_SHIPPING_FEE;
 }
 
+/** The shop delivers inside the city only: the outer districts (huyện) are outside the delivery zone. */
+const OUTER_DISTRICT_WORDS = [
+  "hóc môn",
+  "hoc mon",
+  "củ chi",
+  "cu chi",
+  "nhà bè",
+  "nha be",
+  "cần giờ",
+  "can gio",
+];
+export function isOuterDistrictLabel(label: string): boolean {
+  const lower = label.toLowerCase();
+  if (OUTER_DISTRICT_WORDS.some((w) => lower.includes(w))) return true;
+  // "Bình Chánh" is a district, but "Hiệp Bình Chánh" is a ward of Thủ Đức.
+  return /(?<!hiệp\s)(?<!hiep\s)\bb[iì]nh ch[aá]nh\b/i.test(lower);
+}
+
 /** Checks whether coordinates (and optional geocoder label) are inside Ho Chi Minh City. */
 export function isWithinHcmc(coords: Coords, label?: string): boolean {
   const inBounds =
@@ -109,6 +127,7 @@ export function isWithinHcmc(coords: Coords, label?: string): boolean {
     "duc hoa",
   ];
   if (outsideKeywords.some((k) => lower.includes(k))) return false;
+  if (isOuterDistrictLabel(lower)) return false;
 
   const hcmcKeywords = [
     "hồ chí minh",
