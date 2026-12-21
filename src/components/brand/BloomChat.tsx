@@ -219,9 +219,6 @@ export function BloomChat() {
     void navigate({ to: "/shop", search: { line: sel.line ?? "card" } });
   };
 
-  // Home has its own corner companion, BLOOM MATCHER, so the chat stays on the other pages.
-  if (location.pathname === "/") return null;
-
   const last = msgs[msgs.length - 1];
   const chips: Chip[] = last && last.role === "assistant" ? (last.chips ?? []) : [];
 
