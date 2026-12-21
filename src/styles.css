@@ -2574,6 +2574,7 @@ li[data-kind="note"] .gh-mail-stamp {
   .gh-six-end {
     margin-left: 0;
   }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .gh {
