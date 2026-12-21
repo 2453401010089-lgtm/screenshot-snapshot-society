@@ -6,7 +6,6 @@ import wallImg from "@/assets/home/garden-ch2-wall.webp.asset.json";
 import petalsImg from "@/assets/home/garden-ch4-petals.webp.asset.json";
 import meadowImg from "@/assets/home/garden-ch6-meadow.webp.asset.json";
 
-import { BloomMatcher } from "./BloomMatcher";
 import { FeelingChapter } from "./FeelingChapter";
 import { HeroBloom } from "./HeroBloom";
 import { LetterChapter } from "./LetterChapter";
@@ -268,8 +267,6 @@ export function GardenHome({ entered }: { entered: boolean }) {
           </div>
         </div>
       </section>
-
-      {entered && <BloomMatcher />}
     </div>
   );
 }
